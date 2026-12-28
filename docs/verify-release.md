@@ -48,8 +48,13 @@ cosign verify-blob wpsecscan.exe \
 
 The pattern is pinned to the release-attestation workflow path and accepts
 any git ref, because that workflow can run on a release (`refs/tags/...`)
-or be started by hand from `main` (`refs/heads/main`). The v2.9.1 assets
-were signed from `refs/heads/main`.
+or be started by hand from `main` (`refs/heads/main`). It would also
+accept a run of that workflow from another branch of this repository.
+The v2.9.1 assets were signed from `refs/heads/main`.
+
+Tested on 28 December 2026 with cosign 3.1.7 on the v2.9.1
+`wpsecscan.exe`: the command prints `Verified OK`, after two notices that
+`--signature` and `--certificate` are deprecated.
 
 ## GitHub build-provenance attestation verify
 
@@ -62,9 +67,10 @@ separate attestation file on the release page.
 gh attestation verify wpsecscan.exe --owner bryanflowers
 ```
 
-A successful run prints the workflow run and commit that attested the
-file. It does not prove that the file was built from the tagged source
-in that run.
+A successful run exits with status 0. Add `--format json` to see the
+workflow, the git ref, the commit and the run that attested the file.
+It does not prove that the file was built from the tagged source in
+that run.
 
 ## Build from source yourself (most paranoid)
 

@@ -66,5 +66,5 @@ webinar.
 ## Post-webinar (within 48h)
 
 - Upload recording to YouTube + Internet Archive
-- Post chat-based Q&A in the discussion thread
+- Publish the chat-based Q&A with the recording
 - Newsletter feature in next month's edition

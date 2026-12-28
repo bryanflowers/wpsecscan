@@ -49,7 +49,7 @@ test in `tests/test_round_<latest>.py` or a new file.
   no auto-discovery of "all WordPress sites in /16".
 - **Supply-chain attacks.** Self-explanatory.
 
-If you're unsure, **open a discussion or draft PR first** before doing the
+If you're unsure, **open an issue or draft PR first** before doing the
 work — easier to redirect early.
 
 ## New-check checklist

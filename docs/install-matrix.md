@@ -62,4 +62,4 @@ build-provenance attestations. See [verify-release.md](verify-release.md).
 |---------|-------------|
 | pip | PyPI 2FA + Sigstore (since PEP 740) |
 | .exe / wheel / sdist direct | `gh attestation verify` + Sigstore `.sig`/`.pem` + `SHA256SUMS.txt` (see verify-release.md) |
-| source | `git` tag, or rebuild and compare (see verify-release.md) |
+| source | `git` tag; install from source (see verify-release.md) |

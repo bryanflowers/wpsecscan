@@ -12,7 +12,7 @@ _(none yet — first responsible disclosure earns this slot)_
 1. Find a real vulnerability in WPSecScan (the scanner itself, not in
    plugins/themes we scan)
 2. Report it per [SECURITY.md](SECURITY.md) — email
-   contact@wpsecscan.com with "WPSecScan security disclosure" in the
+   contact@wpsecscan.com with "WPSecScan security report" in the
    subject
 3. Wait for our acknowledgment + patch (the steps are in [SECURITY.md](SECURITY.md);
    we cannot promise a reply time)
