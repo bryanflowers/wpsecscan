@@ -15,7 +15,7 @@ PyPI: <https://pypi.org/project/wpsecscan/>. Needs Python 3.10+.
 
 ## Windows binaries (no Python needed)
 
-1. Download `wpsecscan.exe` and `wpsecscan-gui.exe` (each about 31 MB) from
+1. Download `wpsecscan.exe` and `wpsecscan-gui.exe` (each about 22 MB) from
    <https://github.com/bryanflowers/wpsecscan/releases/latest>
 2. Drop them into `C:\Tools\` (or any folder on your PATH).
 3. Verify them (the binaries are not code-signed, so SmartScreen will warn):
@@ -60,6 +60,6 @@ build-provenance attestations. See [verify-release.md](verify-release.md).
 
 | Channel | Verifies as |
 |---------|-------------|
-| pip | PyPI 2FA + Sigstore (since PEP 740) |
+| pip | For v2.9.1 the wheel and the sdist on PyPI have the same SHA-256 as the signed release assets (compare with `SHA256SUMS.txt`); PyPI itself holds no attestation for them |
 | .exe / wheel / sdist direct | `gh attestation verify` + Sigstore `.sig`/`.pem` + `SHA256SUMS.txt` (see verify-release.md) |
 | source | `git` tag; install from source (see verify-release.md) |
