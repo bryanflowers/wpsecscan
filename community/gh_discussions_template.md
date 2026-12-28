@@ -2,6 +2,9 @@
 
 Round-64 #132 — copy these into the repo's Discussions settings.
 
+**Status:** GitHub Discussions is switched off in this repository. This file
+is a template for the day it is switched on.
+
 ## Categories
 
 ### 📣 Announcements (announcement)
@@ -18,7 +21,7 @@ Round-64 #132 — copy these into the repo's Discussions settings.
 
 ### 🛡️ Security (security)
 *PUBLIC security discussion only. Real vulnerabilities go to
-bryaninbangkok@gmail.com or GitHub Security Advisories — see SECURITY.md.*
+contact@wpsecscan.com or GitHub Security Advisories — see SECURITY.md.*
 
 ### 🎓 Show & tell (show-and-tell)
 *Share how you use WPSecScan: writeups, dashboards, integrations.*

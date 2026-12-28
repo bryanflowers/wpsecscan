@@ -79,4 +79,4 @@ WPSecScan's AGPLv3+ licence (from v1.9.0 onward). Optional deps:
 ## Reporting a vulnerable dependency
 
 If a dep we use gets a CVE, please open an issue or email
-bryaninbangkok@gmail.com — we'll bump the floor and cut a patch release.
+contact@wpsecscan.com — we'll bump the floor and cut a patch release.

@@ -545,7 +545,7 @@ See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 (SaaS, web UI, paid scanning tier), you must publish your modified source
 under the same AGPLv3+ terms. Private internal use and modifications stay
 private. For commercial-distribution licensing terms outside AGPLv3,
-contact bryaninbangkok@gmail.com.
+email contact@wpsecscan.com.
 
 This tool is for **defensive use** on sites you own. Use against third-party
 sites without explicit written permission is illegal in most jurisdictions

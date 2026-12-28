@@ -26,7 +26,7 @@ Match within bucket; if no match, fall back to "anyone available".
 ## Pair lifecycle
 
 1. Sign up at `/community/scan-buddy` (TBD)
-2. Wait for a match (auto, max 7 days, else manual)
+2. Wait for a match (automatic if possible, otherwise by hand)
 3. Both parties get an intro email with the other's signup details
 4. Schedule a kickoff call within 14 days
 5. Monthly check-ins

@@ -52,5 +52,5 @@ First Sunday of the month following this CTF release.
 
 ## Future rounds
 
-Round 2: Magento/WooCommerce-focused. Round 3: headless WP. Subscribe
-to GitHub Discussions for announcements.
+Round 2: Magento/WooCommerce-focused. Round 3: headless WP. Watch the
+repository for new rounds.

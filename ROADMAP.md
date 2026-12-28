@@ -34,10 +34,10 @@ Round-64 #126 — last updated 2026-05-24 for v2.2.0 release.
 
 ## How to influence the roadmap
 
-- GitHub Discussions: <https://github.com/bryanflowers/wpsecscan/discussions>
+- GitHub issues: <https://github.com/bryanflowers/wpsecscan/issues>
 - "Request a check" voting page (Round-64 #130)
 - Discord: TBD
-- Direct email: bryaninbangkok@gmail.com
+- Direct email: contact@wpsecscan.com
 
 ## Things we will NOT do
 

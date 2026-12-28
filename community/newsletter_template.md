@@ -1,7 +1,6 @@
 # WPSecScan monthly threat-intel newsletter — template
 
-Round-64 #127 — copy this template each month, fill the placeholders,
-publish to the mailing list + GitHub Discussions.
+Round-64 #127 — copy this template, fill the placeholders and publish it.
 
 ---
 
@@ -57,4 +56,4 @@ If you're a dev:
 
 ### Subscribe
 
-<https://github.com/bryanflowers/wpsecscan/discussions/categories/announcements>
+{{Link to the place where this newsletter is published}}

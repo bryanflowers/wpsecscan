@@ -14,7 +14,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [
-    { name = "Bryan", email = "bryaninbangkok@gmail.com" },
+    { name = "Bryan", email = "contact@wpsecscan.com" },
 ]
 keywords = [
     "wordpress", "security", "scanner", "pentest", "defensive",

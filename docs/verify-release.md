@@ -5,9 +5,9 @@ Round-64 Group D — every release ships with:
 | Artifact | What it proves |
 |----------|----------------|
 | **SHA256SUMS.txt** | byte-for-byte integrity of every binary |
-| **`<binary>.sig` + `<binary>.pem`** | Sigstore keyless signature — proves the .exe was built from `bryanflowers/wpsecscan` via our GitHub Action, not by a third party |
-| **GitHub build-provenance attestation** | GitHub artifact attestation recording the workflow run that produced the file; check with `gh attestation verify` |
-| **`sbom.cyclonedx.json`** | Full Software Bill of Materials in CycloneDX format |
+| **`<binary>.sig` + `<binary>.pem`** | Sigstore keyless signature — shows that the file was signed by a run of the release-attestation workflow in `bryanflowers/wpsecscan`, not by a third party. The workflow signs the assets already attached to the release; it does not build them |
+| **GitHub build-provenance attestation** | GitHub artifact attestation recording the workflow run that attested the file; check with `gh attestation verify` |
+| **`sbom.cyclonedx.json`** | CycloneDX list of the Python packages in the environment of the workflow run that signed the release. It is not a list of the scanner's own dependencies |
 
 ## Quick verify (recommended)
 
@@ -15,8 +15,8 @@ Just check the SHA256:
 
 ```bash
 # Linux / macOS / Git Bash on Windows
-sha256sum -c SHA256SUMS.txt
-# OK if every line ends "OK"
+sha256sum -c --ignore-missing SHA256SUMS.txt
+# prints "OK" for each file you downloaded
 ```
 
 PowerShell:
@@ -28,8 +28,8 @@ Get-FileHash wpsecscan.exe -Algorithm SHA256
 
 ## Full Sigstore verify (paranoid mode)
 
-This proves the .exe was signed by our release-attestation GitHub Action
-on a tag — not by a malicious lookalike.
+This checks that the .exe was signed by a run of our release-attestation
+GitHub Action — not by a workflow in another repository.
 
 ```bash
 # Install cosign once (e.g. via your OS package manager or the Sigstore
@@ -40,11 +40,16 @@ go install github.com/sigstore/cosign/v2/cmd/cosign@latest
 cosign verify-blob wpsecscan.exe \
   --signature wpsecscan.exe.sig \
   --certificate wpsecscan.exe.pem \
-  --certificate-identity-regexp 'https://github.com/bryanflowers/wpsecscan/\.github/workflows/release-attestation\.yml@refs/tags/.*' \
+  --certificate-identity-regexp 'https://github\.com/bryanflowers/wpsecscan/\.github/workflows/release-attestation\.yml@refs/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
 # Output: "Verified OK"
 ```
+
+The pattern is pinned to the release-attestation workflow path and accepts
+any git ref, because that workflow can run on a release (`refs/tags/...`)
+or be started by hand from `main` (`refs/heads/main`). The v2.9.1 assets
+were signed from `refs/heads/main`.
 
 ## GitHub build-provenance attestation verify
 
@@ -57,37 +62,25 @@ separate attestation file on the release page.
 gh attestation verify wpsecscan.exe --owner bryanflowers
 ```
 
-A successful run prints the workflow and commit that produced the file.
+A successful run prints the workflow run and commit that attested the
+file. It does not prove that the file was built from the tagged source
+in that run.
 
-## Reproducible build verify (most paranoid)
+## Build from source yourself (most paranoid)
 
-Round-64 #33 — anyone can rebuild WPSecScan and prove the .exe matches
-ours bit-for-bit. The PyInstaller build is mostly deterministic when
-you control:
-- Python version (3.12 exactly)
-- PyInstaller version (pinned in `build.ps1`)
-- SOURCE_DATE_EPOCH env var (set to the tag's commit time)
-- Build host arch (`x86_64-linux` for our published Linux build)
+The strongest check is not to run our binary at all: clone the tagged
+source, read it, and install it. We have not shown that the published
+.exe can be rebuilt byte for byte, so do not treat a different hash on
+your own PyInstaller build as a sign of tampering.
 
 ```bash
-# Pin the version
-git checkout v2.8.5
-
-# Set the deterministic timestamp
-export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
-
-# Build
-python -m venv .venv
-.venv/bin/pip install -e . pyinstaller==6.13.0
-.venv/bin/pyinstaller --noconfirm wpsecscan.spec
-
-# Compare
-sha256sum dist/wpsecscan.exe
-# Should match the SHA in our SHA256SUMS.txt
+git clone --branch v2.9.1 https://github.com/bryanflowers/wpsecscan.git
+cd wpsecscan
+python -m venv .venv && .venv/bin/pip install -e .
+.venv/bin/wpsecscan --help
 ```
 
-If the SHAs differ, please open an issue with both checksums + your
-environment (`python --version`, `pip freeze`).
+On Windows use `.venv\Scripts\pip` and `.venv\Scripts\wpsecscan`.
 
 ## The WP companion plugin
 
@@ -100,11 +93,11 @@ tagged repository checkout.
 
 WPSecScan publishes:
 - ✓ **GitHub build-provenance attestations** on release artifacts (round-64 #32)
-- ✓ **Sigstore keyless signatures** on every artifact (round-64 #34)
+- ✓ **Sigstore keyless signatures** on the executables, the wheel and the sdist (round-64 #34)
 - ✓ **CycloneDX SBOM** per release (round-64 #35)
-- ✓ **OSSF Scorecard** badge (round-64 #36) — see badge on README
-- ✓ **CII Best Practices** badge (round-64 #37 — application in progress)
+- ✓ **OSSF Scorecard** workflow (round-64 #36) — `.github/workflows/ossf-scorecard.yml`
 - ✓ **security.txt** at `.well-known/security.txt` (round-64 #38)
+- ⏳ **CII Best Practices** badge (round-64 #37 — no badge yet)
 - ⏳ **Annual third-party audit** (round-64 #39 — planned for v3.0)
 - ⏳ **E&O insurance** (round-64 #40 — under consideration)
 - ⏳ **EV code-signing certificate** (round-64 #31 — pending budget approval)

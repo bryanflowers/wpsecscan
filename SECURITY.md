@@ -6,7 +6,7 @@ If you find a security issue **in the scanner** (path traversal in the API
 server, RCE in a custom-plugin loader, credential leak in the audit-log,
 etc.), please **do not** open a public GitHub issue.
 
-**Where to report:** email **bryaninbangkok@gmail.com** with the subject
+**Where to report:** email **contact@wpsecscan.com** with the subject
 line `WPSecScan security report` and as much detail as you'd put in a
 public CVE writeup — repro steps, affected version, attack scenario,
 suggested fix if you have one.
@@ -17,12 +17,15 @@ private channel between you and the maintainers.
 
 ## What to expect
 
-| Step | Timeline | What happens |
-|------|----------|--------------|
-| Initial reply | within 5 business days | Confirmation that the report arrived + first triage |
-| Severity assessment | within 14 days | We classify as low / medium / high / critical and assign CVSS if applicable |
-| Patch | within 30 days for high/critical | Fix lands on `main`; CVE requested for critical issues |
-| Public disclosure | coordinated | We'll credit you in the release notes unless you ask to be anonymous |
+We read every report. WPSecScan is maintained on volunteer time, so we
+cannot promise a reply time.
+
+| Step | What happens |
+|------|--------------|
+| First reply | Confirmation that the report arrived + first triage |
+| Severity assessment | We classify as low / medium / high / critical and assign CVSS if applicable |
+| Patch | Fix lands on `main`; CVE requested for critical issues |
+| Public disclosure | Coordinated with you. We'll credit you in the release notes unless you ask to be anonymous |
 
 We follow **90-day coordinated disclosure**: if we can't fix within 90
 days, we'll discuss extension with you.

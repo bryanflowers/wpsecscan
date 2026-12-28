@@ -23,10 +23,10 @@ public spaces where an individual is representing the project.
 
 ## Enforcement
 
-Report unacceptable behaviour to **bryaninbangkok@gmail.com**.
+Report unacceptable behaviour to **contact@wpsecscan.com**.
 
-Reports are reviewed within 5 business days. Reporters' identities are
-kept confidential. The maintainers will respond with one of:
+We read every report, but we cannot promise a reply time. Reporters'
+identities are kept confidential. The maintainers will respond with one of:
 
 - No action (the report doesn't describe a Covenant violation)
 - Private warning to the participant

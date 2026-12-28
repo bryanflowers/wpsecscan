@@ -52,7 +52,7 @@ webinar.
 - Topic + speaker confirmed
 - Slides drafted
 - Demo environment tested
-- Discussion-post created on GitHub Discussions
+- Announcement published
 - Calendar invite published
 - Social posts queued
 

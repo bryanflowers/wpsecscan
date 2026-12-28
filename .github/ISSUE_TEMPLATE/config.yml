@@ -4,15 +4,15 @@ contact_links:
     url: https://github.com/bryanflowers/wpsecscan/security/advisories/new
     about: |
       DO NOT file a public issue. Use GitHub Security Advisories (private)
-      or email bryaninbangkok@gmail.com.
+      or email contact@wpsecscan.com.
 
-  - name: Question / discussion
-    url: https://github.com/bryanflowers/wpsecscan/discussions
-    about: For usage questions, design ideas, or general chat.
+  - name: Question or idea
+    url: https://wpsecscan.com/feedback/
+    about: For usage questions or design ideas, use the feedback form on the website or email contact@wpsecscan.com.
 
   - name: Report a finding from a website scan
     url: https://github.com/bryanflowers/wpsecscan/issues/new?labels=triage&template=bug_report.yml
     about: |
       If you scanned a site and want to discuss the finding itself, that's
-      a question about the SITE, not about WPSecScan. Use Discussions.
+      a question about the SITE, not about WPSecScan.
       Only file a bug if WPSecScan reported something inaccurately.

@@ -81,8 +81,8 @@ If you're adding a check at `wpsecscan/checks/<id>.py`:
 3. Open the PR; the GitHub Actions tests workflow re-runs the suite.
 4. CODEOWNERS auto-requests review for any change to active-payload
    checks (`sqli.py`, `default_creds.py`, `path_traversal.py`, etc.).
-5. We aim to triage within 7 days. If you don't hear back, ping by
-   commenting `@bryanflowers ping`.
+5. We read every pull request, but we cannot promise a review time. If you
+   don't hear back, ping by commenting `@bryanflowers ping`.
 
 ## Commit style
 
@@ -108,7 +108,7 @@ Maintainers only. See `scripts/release.ps1`.
 ## Code of Conduct
 
 This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Be
-nice. Report violations to bryaninbangkok@gmail.com.
+nice. Report violations to contact@wpsecscan.com.
 
 ## Security issues
 
