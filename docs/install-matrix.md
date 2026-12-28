@@ -53,7 +53,7 @@ and run `docker compose run --rm wpsecscan`.
 
 ## Verifying
 
-Every release ships `SHA256SUMS.txt`, Sigstore signatures and GitHub
+Every release from v2.2.0 on ships `SHA256SUMS.txt`, Sigstore signatures and GitHub
 build-provenance attestations. See [verify-release.md](verify-release.md).
 
 ## Per-channel verification

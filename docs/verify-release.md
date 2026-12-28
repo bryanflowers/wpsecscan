@@ -1,6 +1,6 @@
 # Verify a WPSecScan release
 
-Round-64 Group D — every release ships with:
+Round-64 Group D — every release from v2.2.0 on ships with:
 
 | Artifact | What it proves |
 |----------|----------------|
@@ -100,7 +100,7 @@ tagged repository checkout.
 WPSecScan publishes:
 - ✓ **GitHub build-provenance attestations** on release artifacts (round-64 #32)
 - ✓ **Sigstore keyless signatures** on the executables, the wheel and the sdist (round-64 #34)
-- ✓ **CycloneDX SBOM** per release (round-64 #35)
+- ✓ **CycloneDX SBOM** per release, from v2.2.0 on (round-64 #35)
 - ✓ **OSSF Scorecard** workflow (round-64 #36) — `.github/workflows/ossf-scorecard.yml`
 - ✓ **security.txt** at `.well-known/security.txt` (round-64 #38)
 - ⏳ **CII Best Practices** badge (round-64 #37 — no badge yet)

@@ -126,7 +126,7 @@ daemon config), `[ops]` (redis for the shared CVE-DB cache), or
    (e.g. `C:\Tools\` or `C:\Users\<you>\bin\`).
 3. Done. No Python, no installer, no admin rights needed.
 
-Each release also carries `SHA256SUMS.txt`, Sigstore `.sig`/`.pem` files and
+Each release from v2.2.0 on also carries `SHA256SUMS.txt`, Sigstore `.sig`/`.pem` files and
 a CycloneDX SBOM; see [docs/verify-release.md](docs/verify-release.md) to
 check them.
 
