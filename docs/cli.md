@@ -19,7 +19,7 @@ Before a first scan, read [first-scan.md](first-scan.md#before-you-scan): two de
 |------|---------|
 | `--aggressive` | Enable aggressive (active-payload) checks. Without recorded ownership they are skipped (below). They are also dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set; the report does not say so. `only` with `--aggressive` does not drop them. `refix` cannot run most of them and still says `PASS` |
 | `--owned` | Mark this target as owned / authorised for this run |
-| `--prove` | Send extra read-only requests for SQL injection and SSRF findings; the result is a hint, not proof (needs `--aggressive`; see [proof](proof.md)) |
+| `--prove` | Send extra read-only requests for findings of the checks `sqli` and `ssrf`; the result is a hint, not proof (needs `--aggressive`; see [proof](proof.md)) |
 | `--deep-throttle` | Add the deep login-throttle mapping check. It misses some locks, for example one that drops the connection |
 | `wpsecscan only CHECK_ID URL` | Run just one check against a URL. `core_cves`, `plugin_cves` and `theme_cves` find no known vulnerabilities by version this way, because no other check has looked for the version, plugins and themes first |
 | `wpsecscan check disable ID` / `enable ID` | Persistently skip / re-enable a check |
@@ -55,7 +55,7 @@ takes `-` as the password itself and reads no login from the environment.
 | `--format F[,F...]` / `--output` | `json`, `html`, `csv`, `md`, `xlsx`, `sarif`, `burp`, `docx`, `exec-pdf` |
 | `--json-only` / `--html-only` | Write only the JSON or only the HTML report |
 | `--csv`, `--sarif`, `--md`, `--xlsx` | Also write that format |
-| `--burp-export`, `--exec-pdf`, `--docx` | A list of the hosts in the report in XML (Burp cannot load it, and it also holds sites of other companies that a finding links to), one-page executive summary (PDF with reportlab, otherwise HTML), Word report (`.docx` with python-docx, otherwise RTF). Excel and `.docx` fail when a finding quotes a binary file |
+| `--burp-export`, `--exec-pdf`, `--docx` | A list in XML of the scanned host and the hosts that findings link to (Burp cannot load it, and it can hold sites of other companies), one-page executive summary (PDF with reportlab, otherwise HTML), Word report (`.docx` with python-docx, otherwise RTF). Excel and `.docx` fail when a finding quotes a binary file |
 | `--sbom OUT.json` | Write a CycloneDX list of the Python packages installed beside the scanner and exit (no scan) |
 | `--quiet` | Show no findings in the terminal (still writes report files). In v2.9.1 a normal WordPress site needs it: without it the scan stops before it writes a report ([first-scan](first-scan.md#cli)) |
 | `--tldr` | One-line score and finding count. With `--file` only the first site is scanned. With `--site-concurrency` above 1 all sites are scanned, but no score line is printed |

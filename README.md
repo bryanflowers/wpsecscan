@@ -43,8 +43,9 @@ services about your site.
 Against a small test shop we counted about 1,050 requests in one scan. A login
 limiter or firewall on your site may block your address for a while.
 
-Two default checks can do more than you expect. Switch them off first if one of
-these fits your site:
+Every scan also asks for cloud buckets with names guessed from your address, which can
+belong to strangers. Two more default checks can do more than you expect. Switch them off
+first if one of these fits your site:
 
 - **Your address ends in two short parts, or is a free subdomain** (for example
   `shop.example.co.uk` or `myblog.wordpress.com`). The `subdomains` check takes
@@ -80,7 +81,7 @@ Optional extras, for example `pip install "wpsecscan[yaml]"` (after a pipx insta
 | Extra | For |
 |-------|-----|
 | `[pdf]` | PDF output (reportlab); without it the executive report is an HTML file |
-| `[browser]` | the headless DOM-XSS check (Playwright; also run `playwright install chromium`; see [docs/install.md](docs/install.md) for Linux) |
+| `[browser]` | the headless DOM-XSS check (Playwright; also run `playwright install chromium`; for pipx or Linux see [docs/install.md](docs/install.md)) |
 | `[yaml]` | YAML files: daemon config, policy, workflows and your own templates |
 | `[ui]` | the tray icon of the GUI (Python 3.10 to 3.14) |
 | `[ops]` | redis, for the `wpsecscan worker` URL queue |
@@ -102,7 +103,7 @@ the computer that signed the release, not the contents of the `.exe`.
 ### Option C: build the binaries
 
 Needs Python 3.10 to 3.13. In PowerShell, in the project folder (if Windows refuses to run
-scripts, first run `Set-ExecutionPolicy -Scope Process RemoteSigned`):
+scripts, first run `Set-ExecutionPolicy -Scope Process Bypass`):
 
 ```powershell
 .\build.ps1
@@ -169,8 +170,10 @@ wpsecscan --demo
 ```
 
 **Exit codes**: `0` = nothing above low · `1` = medium findings · `2` = critical or
-high findings · `130` = Ctrl+C. An error can also end with 1 or 2: make sure that a
-report was written. With `--fail-on critical|high|medium` a finished scan ends with 2
+high findings · `130` = Ctrl+C. An error can also end with 1 or 2. A site that
+cannot be reached still gets a report with a score, and exit code 0 with `--fail-on critical`
+or `high`: read the report before you trust a green result.
+With `--fail-on critical|high|medium` a finished scan ends with 2
 when a finding is at least that severe, and with 0 when none is. With `--tldr` a scan of
 one site ends with 1 when a finding is at least as severe as `--fail-on` (one level only;
 without it, high), otherwise with 0.
@@ -193,36 +196,41 @@ without it, high), otherwise with 0.
 [FEATURES.md](FEATURES.md) lists every check with its known limits, and
 [docs/checks/](docs/checks/README.md) has one page per check. In short:
 
-- **Versions and users**: WordPress core, plugins and themes with versions; user
+- **Versions and users**: WordPress core, plugins and themes linked from your pages, with
+  versions (the version of a plugin can be wrong); user
   names through `?author=` and the REST API. A site that hides its core version but keeps
   `readme.html` is wrongly reported as outdated.
 - **Exposed files**: `.env`, `wp-config.php.bak`, `.git/config`, `debug.log`,
   backup files, phpinfo, Adminer and others; WebDAV and OPTIONS methods;
   debug, test, staging and preview parameters.
 - **Login**: `wp-login.php`, XML-RPC methods and `system.multicall`, rate limit,
-  OAuth2/OIDC discovery, SAML endpoints, weak HS256 secrets of JWT tokens.
-- **Transport and headers**: TLS version, certificate expiry, HSTS, CSP,
-  X-Frame-Options, Referrer-Policy, Permissions-Policy, cookie flags.
+  OAuth2/OIDC discovery. Checks for SAML and JWT exist, but normally find nothing on WordPress.
+- **Transport and headers**: certificate expiry, a missing TLS 1.3, HSTS, CSP,
+  X-Frame-Options, Referrer-Policy, Permissions-Policy, cookie flags. That a server still
+  accepts old TLS versions is normally missed.
 - **APIs**: REST namespaces and write methods, WPGraphQL introspection, CORS
   including the `null` origin.
-- **Surroundings**: WAF and CDN detection, SPF, DMARC and DKIM, security.txt,
+- **Surroundings**: WAF and CDN detection, SPF, DMARC and DKIM (for an address such as
+  `shop.example.co.uk` it looks at `co.uk`), security.txt,
   certificate-transparency subdomains, public S3 buckets, source maps,
   JavaScript library versions, missing SRI hashes. Source maps and library versions are
   mostly missed on WordPress, which adds `?ver=` to the addresses.
-- **Known CVEs**: installed versions against a local list. The program ships a
-  small list; `wpsecscan --update-db` replaces it with the aggregated feed. See
-  [what the feed holds today](https://wpsecscan.com/docs/#cve-feed). JSON report
+- **Known CVEs** of plugins (those of WordPress core and themes are not matched): installed
+  versions against a local list. The program ships a list with 26 entries; `wpsecscan --update-db`
+  replaces it with the aggregated feed, which lacks 23 of them. See
+  [what the feed held on 28 December 2026](https://wpsecscan.com/docs/#cve-feed). JSON report
   files add CISA KEV and EPSS data, except for CVEs that only WPScan reports; REST API
   results do not have them.
 - **Aggressive** (`--aggressive`, with consent): SQL injection, reflected XSS,
-  SSRF, path traversal, open redirect, template injection, NoSQL operators, path
-  bypass, parallel requests, 10 well-known default logins, 307 exploit
-  signatures, DOM-XSS in a headless browser (needs Playwright) and others.
+  open redirect, template injection, path bypass, 10 well-known default logins,
+  307 exploit signatures, DOM-XSS in a headless browser (needs Playwright) and others.
+  The probes for SSRF, path traversal, NoSQL operators and race conditions normally find nothing.
 - **Deep throttle** (`--deep-throttle`): 10 to 500 wrong logins with 5 to 60
   seconds between them, to find when your site locks an address. It uses one
   made-up user and one fixed wrong password. The rest of the scan sends up to 16
   wrong logins to the login page before it (27 with `--aggressive`), and more by
-  XML-RPC, so an early lock shows as attempt 1 or is missed. A lock that drops the connection is always missed: the
+  XML-RPC, so an early lock shows as attempt 1 or is missed. A login page that mentions
+  reCAPTCHA or Cloudflare counts as locked at attempt 1. A lock that drops the connection is always missed: the
   report then says that there is no throttling.
 - **Authenticated** (`--auth-user`, `--auth-pass`): logs in and opens
   wp-admin pages. It reports if new users become administrators by default and,
@@ -243,13 +251,13 @@ for it.
 
 | Flag | File | Content |
 |------|------|---------|
-| (default) | `wpsecscan-<host>-<ts>.html` | Report for the browser, with copy and print buttons |
+| (default) | `wpsecscan-<host>-<ts>.html` | Report for the browser, with copy and print buttons. Click "Expand all" first: closed sections are not printed |
 | (default) | `wpsecscan-<host>-<ts>.json` | All findings with confidence and tags |
 | `--csv` | `wpsecscan-<host>-<ts>.csv` | Spreadsheet; cells are escaped against formula injection |
 | `--sarif` | `wpsecscan-<host>-<ts>.sarif` | SARIF 2.1.0. GitHub code scanning rejects it, because each location is a web address and not a file of the repository |
 | `--md` | `wpsecscan-<host>-<ts>.md` | Markdown |
 | `--xlsx` | `wpsecscan-<host>-<ts>.xlsx` | Excel workbook with a sheet per OWASP category. It fails when a finding quotes a binary file, such as an exposed `backup.zip` |
-| `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | The hosts in the report as a list in XML. Burp cannot load it, and it also holds sites of other companies that a finding links to |
+| `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | The scanned host and the hosts that findings link to, as a list in XML. Burp cannot load it, and it can hold sites of other companies |
 | `--exec-pdf` | `wpsecscan-<host>-<ts>-exec.pdf` | One-page summary; an HTML file without `reportlab` |
 | `--har FILE` | `FILE` | Requests of the main HTTP client, without cookies and authorization headers. `--replay-har` sends the requests of such a file again, writes included, but without some of the query strings and with different bodies |
 
@@ -302,7 +310,7 @@ wpsecscan --daemon config.json           # own schedule, times in UTC; YAML need
 matches from an older saved scan.
 
 `schedule install` uses Task Scheduler, launchd or systemd. In v2.9.1 it works with a
-pip install, not with the `.exe`, and the weekly scan leaves no report on Windows (on macOS probably none either, not tried): see
+pip install (on Linux and macOS only if `wpsecscan` is on your PATH), not with the `.exe`, and the weekly scan leaves no report on Windows (on macOS probably none either, not tried): see
 [docs/weekly-scans.md](docs/weekly-scans.md#schedule).
 
 `sites scan`, the weekly job and `portfolio` start scans without `--quiet`, so on a normal
@@ -313,12 +321,13 @@ Linux job your home folder). The Linux job runs only while you are logged in, un
 run `loginctl enable-linger` once.
 
 `--api-server HOST:PORT` offers scans over HTTP. It needs a token of 16
-characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and can be limited to the hosts in `WPSECSCAN_API_ALLOWED_TARGETS`;
+characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and takes a list of allowed hosts, `WPSECSCAN_API_ALLOWED_TARGETS`. In v2.9.1 that list is no barrier: whoever has the token can get around it;
 see [docs/api-reference.md](docs/api-reference.md). `--daemon` and `--api-server` ignore the other
 scan options of the command line, `--proxy` among them.
 
 `wp-plugin/wpsecscan-companion/` holds the source of a WordPress plugin that lets the
-scanner read data from inside your site with a short-lived token. It is not a release
+scanner read data from inside your site with a short-lived token (set its limit to 60 uses or
+more; WordPress in a subfolder is not supported). It is not a release
 asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
 
 ---
@@ -339,7 +348,9 @@ asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
   Windows and Linux; on a Mac the menu may not open, not tried).
   Do this with "Group by OWASP" off; a mark set in that view is lost.
 - **Filters**: only new, only confirmed, by severity, and hide annotated (with "Group by
-  OWASP" off).
+  OWASP" off). In v2.9.1 rows that a filter or the search has hidden do not come back when you
+  undo it, and `info` findings are hidden from the start: switch "Group by OWASP" on to see
+  them all.
 - **Export and push**: File → Export As and File → Push to.
 - **Cancel**: a cancelled scan keeps the results it has.
 
@@ -363,7 +374,7 @@ wpsecscan [URL] [options]
 
   --aggressive                 Add the aggressive checks; needs ownership consent
   --owned                      I own this target or may test it
-  --prove                      Extra requests for SQL injection and SSRF findings (a hint, not proof)
+  --prove                      Extra requests for findings of sqli and ssrf (a hint, not proof)
                                Needs --aggressive.
   --deep-throttle              Map the login lock-out
   --auth-user / --auth-pass    Login for the authenticated check
@@ -458,7 +469,7 @@ processes, and fails when the path has a space in it: use *Copy command* then.
 
 **"DB: not loaded"** in the GUI: click *Refresh vuln DB*, or run `wpsecscan --update-db`.
 
-**A scan hangs on a slow site**: lower the time per request with `--timeout 5`.
+**A slow site gives few findings**: allow more time per request with `--timeout 60`.
 
 **Remove a scheduled task**: `wpsecscan schedule uninstall`. Tasks made in the GUI are
 listed by `schtasks /Query | findstr WPSecScan` and removed with

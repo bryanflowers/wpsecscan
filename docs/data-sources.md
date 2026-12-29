@@ -68,7 +68,7 @@ Read in the live feed on 28 December 2026 (730 entries after merge):
 | Patchstack public RSS | 0 | feed discontinued |
 | CIRCL CVE-Search | 0 | no WordPress entries in `last/100` |
 
-The feed replaces the scanner's built-in list of 26 plugins; it does not add to it.
+The feed replaces the scanner's built-in list with 26 entries; it does not add to it.
 What this means for your scan is written at https://wpsecscan.com/docs/#cve-feed.
 
 To see the current numbers, read the header of the live feed

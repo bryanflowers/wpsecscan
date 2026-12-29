@@ -281,6 +281,17 @@ README.md	loading it in Burp is not tried
 README.md	lists all options and the 66
 README.md	holds the full command. Use the environment variable or
 README.md	Tokens and passwords can come from the environment instead of
+README.md	**Transport and headers**: TLS version
+README.md	what the feed holds today
+README.md	The hosts in the report as a list in XML
+README.md	installed versions against a local list. The program ships a small list
+README.md	OAuth2/OIDC discovery, SAML endpoints
+README.md	SSRF, path traversal, open redirect, template injection, NoSQL operators
+README.md	can be limited to the hosts in
+README.md	lower the time per request with
+README.md	Two default checks can do more than you expect
+README.md	make sure that a report was written
+README.md	-Scope Process RemoteSigned
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -459,6 +470,7 @@ docs/api-reference.md	the SDKs include equivalent helpers
 docs/api-reference.md	Common codes: `scan_not_found`, `invalid_target`.
 docs/api-reference.md	The `X-Wpsec-Api-Version` response header
 docs/api-reference.md	Minimal OpenAPI 3 document
+docs/api-reference.md	for any other host returns `403` before a scan starts
 docs/api-reference.md	Past scans for a URL
 docs/auth.md	admin AJAX, site-health internals
 docs/auth.md	They are scoped per-tool
@@ -517,6 +529,7 @@ docs/cli.md	and `datadog` a short summary
 docs/cli.md	Load a named profile saved in the GUI |
 docs/cli.md	each with `https://` (`#` comments OK)
 docs/cli.md	Three ways to mark a target as owned
+docs/cli.md	A list of the hosts in the report in XML
 docs/cli.md	to one of 16 providers
 docs/cli.md	filename stem
 docs/compliance.md	The framework-audit check adds findings that map the scan results to
@@ -667,6 +680,7 @@ docs/known-limits.json	tests something else, the reuse of a session, so ignore i
 docs/known-limits.json	templates from `~/.wpsecscan/templates`; none are included, so
 docs/known-limits.json	workflows from `~/.wpsecscan/workflows`; none are included
 docs/known-limits.json	Where one of these runs and registration is open
+docs/known-limits.json	to a forged payment notice without checking
 docs/plugin-authoring.md	gets sandboxed-imported
 docs/plugin-authoring.md	plugin can't take down the others
 docs/plugin-authoring.md	- `IS_AGGRESSIVE: bool` — default `False`
@@ -831,6 +845,7 @@ site:public/schema/attest-v1.json	SHA-256 of the saved scan snapshot the attesta
 site:public/schema/share-v1.json	share-link payloads (wpsecscan share)
 site:scripts/gen-llms.py	the others run in a default scan
 site:scripts/gen-llms.py	otherwise the default scan runs and the report says why
+site:scripts/gen-llms.py	extra read-only requests for SQL injection and SSRF findings
 site:src/layouts/Base.astro	Free forever
 site:src/pages/compare.astro	Read-only proof helpers
 site:src/pages/compare.astro	automation and datadog get a short summary
@@ -839,6 +854,9 @@ site:src/pages/compare.astro	commercial use needs a paid license
 site:src/pages/compare.astro	paid plans include unlimited manual
 site:src/pages/compare.astro	a file-change monitor via the companion plugin (console
 site:src/pages/compare.astro	ones run only against targets you mark as owned
+site:src/pages/compare.astro	Webhooks: Slack & HTTP (Enterprise plan)
+site:src/pages/compare.astro	Wordfence offers manual delete and repair tools, and
+site:src/pages/compare.astro	Premium-only features are the ones the readme marks
 site:src/pages/compare.astro	credential-vault & marketplace actions
 site:src/pages/compare.astro	{release.proof_helpers} (--prove)
 site:src/pages/compare.astro	{release.push_providers} providers (wpsecscan push
@@ -853,6 +871,11 @@ site:src/pages/docs.astro	the console output remains
 site:src/pages/docs.astro	out_dir: /var/log/wpsecscan
 site:src/pages/docs.astro	add an exclusion via
 site:src/pages/docs.astro	schema of the JSON report
+site:src/pages/docs.astro	list of the hosts in the report, XML
+site:src/pages/docs.astro	the server returns <code>403</code> before a scan starts
+site:src/pages/docs.astro	for a print-friendly layout
+site:src/pages/docs.astro	For findings from the SQL injection and SSRF checks
+site:src/pages/docs.astro	can trigger scans and fetch past reports. It refuses
 site:src/pages/docs.astro	Three ways: pip, the Windows .exe
 site:src/pages/docs.astro	Walk every check with a synthetic site
 site:src/pages/docs.astro	Scan your site (passive checks only by default)
@@ -925,6 +948,13 @@ site:src/pages/index.astro	seven a short summary at most
 site:src/pages/index.astro	The JSON report marks
 site:src/pages/index.astro	pip install 'wpsecscan[yaml]'
 site:src/pages/index.astro	Otherwise the default scan runs instead and the report says why
+site:src/pages/index.astro	with an optional target allowlist
+site:src/pages/index.astro	requests for SQL injection and SSRF findings
+site:src/pages/index.astro	to every command-line scan
+site:src/pages/index.astro	all other limits are under
+site:src/pages/index.astro	and marketplace installs and checks, are written
+site:src/pages/index.astro	Release assets ship with a checksum file
+site:src/pages/index.astro	Release assets ship with
 site:src/pages/index.astro	operatingSystem: 'Windows, macOS, Linux'
 site:src/pages/index.astro	integrations (feeds, exports and push targets
 site:src/pages/index.astro	carry GitHub build-provenance attestations
@@ -961,6 +991,9 @@ site:src/pages/roadmap.astro	and from pre-release core versions
 site:src/pages/roadmap.astro	WAF auto-skip in parallel-groups scans
 site:src/pages/roadmap.astro	Fixed false results in <code>cdn_edge_audit</code>
 site:src/pages/roadmap.astro	crashed on some valid JSON
+site:src/pages/roadmap.astro	otherwise the scan runs without them and records why
+site:src/pages/roadmap.astro	among them AI plugin prompt-injection surface
+site:src/pages/roadmap.astro	The audit log still records changes
 site:src/pages/roadmap.astro	shipped, deferred, and won't-do
 site:src/pages/roadmap.astro	what is deferred and not yet scheduled
 site:src/pages/roadmap.astro	but its plans were written on
@@ -1017,5 +1050,6 @@ site:src/pages/roadmap.astro	inaugural edition
 site:src/pages/roadmap.astro	works on every subcommand
 site:src/pages/verify.astro	no extra tooling
 site:src/pages/verify.astro	On Windows use <code>.venv
+site:src/pages/verify.astro	Release assets ship with SHA256SUMS
 site:src/pages/verify.astro	PyInstaller builds are not byte-reproducible
 site:src/pages/verify.astro	will not match ours hash-for-hash
