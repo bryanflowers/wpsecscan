@@ -681,6 +681,7 @@ docs/known-limits.json	templates from `~/.wpsecscan/templates`; none are include
 docs/known-limits.json	workflows from `~/.wpsecscan/workflows`; none are included
 docs/known-limits.json	Where one of these runs and registration is open
 docs/known-limits.json	to a forged payment notice without checking
+docs/known-limits.json	It lists every saved scan as a site
 docs/plugin-authoring.md	gets sandboxed-imported
 docs/plugin-authoring.md	plugin can't take down the others
 docs/plugin-authoring.md	- `IS_AGGRESSIVE: bool` — default `False`
@@ -955,6 +956,7 @@ site:src/pages/index.astro	all other limits are under
 site:src/pages/index.astro	and marketplace installs and checks, are written
 site:src/pages/index.astro	Release assets ship with a checksum file
 site:src/pages/index.astro	Release assets ship with
+site:src/pages/index.astro	Since v2.2.0 the programs and packages of a release
 site:src/pages/index.astro	operatingSystem: 'Windows, macOS, Linux'
 site:src/pages/index.astro	integrations (feeds, exports and push targets
 site:src/pages/index.astro	carry GitHub build-provenance attestations
@@ -1051,5 +1053,6 @@ site:src/pages/roadmap.astro	works on every subcommand
 site:src/pages/verify.astro	no extra tooling
 site:src/pages/verify.astro	On Windows use <code>.venv
 site:src/pages/verify.astro	Release assets ship with SHA256SUMS
+site:src/pages/verify.astro	Since v2.2.0 release programs and packages ship
 site:src/pages/verify.astro	PyInstaller builds are not byte-reproducible
 site:src/pages/verify.astro	will not match ours hash-for-hash

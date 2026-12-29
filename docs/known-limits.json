@@ -355,7 +355,7 @@
     },
     {
       "id": "schedule",
-      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. On Linux the job runs only while you are logged in, unless you run `loginctl enable-linger` once. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
+      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, use a pip install (`sites scan` scans nothing with the `.exe`), add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. On Linux the job runs only while you are logged in, unless you run `loginctl enable-linger` once. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
       "proof": [
         "wpsecscan/__main__.py:5460",
         "wpsecscan/__main__.py:348",
@@ -3182,7 +3182,7 @@
       ]
     },
     "mobile-api": {
-      "text": "Listens on all network interfaces unless you pass `--host ADDRESS`, with a space (`--host=ADDRESS` is ignored). Needs `WPSECSCAN_MOBILE_TOKEN`. It lists every saved scan as a site of its own.",
+      "text": "Listens on all network interfaces unless you pass `--host ADDRESS`, with a space (`--host=ADDRESS` is ignored). Needs `WPSECSCAN_MOBILE_TOKEN`. It lists nearly every saved scan as a site of its own.",
       "proof": [
         "wpsecscan/__main__.py:3306"
       ]
