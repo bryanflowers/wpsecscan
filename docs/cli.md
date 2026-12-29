@@ -6,8 +6,8 @@
 
 | Flag | Purpose |
 |------|---------|
-| `URL` (positional) | Single site URL, e.g. `wpsecscan https://yoursite.com` |
-| `--file FILE` | One URL per line (`#` comments OK) |
+| `URL` (positional) | Single site URL, e.g. `wpsecscan https://yoursite.com --quiet` |
+| `--file FILE` | One URL per line, each with `https://` (`#` comments OK) |
 | `--demo` | Write sample reports with made-up findings; no check runs |
 | `--dry-run` | Print default checks (only the first 20 by name) and a count, then exit without HTTP requests |
 
@@ -54,7 +54,7 @@ YES also gives consent for that run.
 | `--csv`, `--sarif`, `--md`, `--xlsx` | Also write that format |
 | `--burp-export`, `--exec-pdf`, `--docx` | Burp-style scope list in XML (loading it in Burp is not tried), one-page executive summary (PDF with reportlab, otherwise HTML), Word report (`.docx` with python-docx, otherwise RTF). Excel and `.docx` fail when a finding quotes a binary file |
 | `--sbom OUT.json` | Write a CycloneDX list of the Python packages installed beside the scanner and exit (no scan) |
-| `--quiet` | Suppress console output (still writes report files) |
+| `--quiet` | Show no findings in the terminal (still writes report files). In v2.9.1 a normal WordPress site needs it: without it the scan stops before it writes a report ([first-scan](first-scan.md#cli)) |
 | `--tldr` | One-line score and finding count |
 | `--ai-explain-for AUDIENCE` | AI text for high and critical findings in the Markdown, CSV and auditor PDF reports |
 

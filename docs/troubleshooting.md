@@ -4,6 +4,19 @@ For network errors a scan normally prints no error name. The failed requests
 get no answer, and checks find little or nothing. What does not work in
 v2.9.1 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 
+## FATAL: closing tag '[/wp-login.php]' ...
+
+**Symptom**: a scan from the command line stops with this line, exit code 1, and
+writes no report.
+
+**Fixes**:
+- Add `--quiet`. This is needed on a normal WordPress site in v2.9.1: WordPress
+  sets its login cookie without a SameSite flag, and the terminal output cannot
+  show the text of that finding.
+- For commands that start scans themselves, such as `sites scan` and `portfolio`,
+  put a file named `.wpsecscan.toml` with the line `no_console = true` in the
+  folder you start them from.
+
 ## TLS verification failed
 
 **Symptom**: checks find little or nothing on an `https://` site.
@@ -11,7 +24,8 @@ v2.9.1 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 **Fixes**:
 - The target's certificate is invalid or expired. Verify with
   `openssl s_client -connect host:443`.
-- For known self-signed test sites only: `wpsecscan <url> --insecure`.
+- For known self-signed test sites only: `wpsecscan <url> --quiet --insecure`.
+  The login of an authenticated scan still verifies the certificate.
   Do not use `--insecure` against production targets.
 
 ## DNS lookup failed
@@ -56,7 +70,7 @@ v2.9.1 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 **Fixes**:
 - Target may be temporarily down. Verify with `curl -I <url>`.
 - Aggressive checks can trip an IDS/IPS into dropping traffic. Run the
-  default scan first: `wpsecscan <url>` (no `--aggressive`).
+  default scan first: `wpsecscan <url> --quiet` (no `--aggressive`).
   A default scan is not passive: besides page requests it sends wrong logins,
   attack test strings such as a script tag, false host names to your home page,
   POST requests such as fake payment notices, and write methods such as PUT and

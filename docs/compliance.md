@@ -19,7 +19,7 @@ mappings.
 ## Pick a framework lens
 
 ```
-WPSECSCAN_COMPLIANCE_FRAMEWORK=hitrust wpsecscan https://yoursite.com
+WPSECSCAN_COMPLIANCE_FRAMEWORK=hitrust wpsecscan https://yoursite.com --quiet
 ```
 
 Valid values: `hitrust`, `cmmc`, `nist_csf`, `cis_v8`, `iso_27001_2022`.
@@ -47,7 +47,7 @@ is written during a normal scan. A plugin file that answers with an empty page
 does not count.
 
 ```
-wpsecscan https://yoursite.com
+wpsecscan https://yoursite.com --quiet
 ```
 
 The file is `~/.wpsecscan/pci_evidence/<host>.json`.

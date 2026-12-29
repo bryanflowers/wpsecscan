@@ -99,7 +99,8 @@ the computer that signed the release, not the contents of the `.exe`.
 
 ### Option C: build the binaries
 
-Needs Python 3.10 to 3.13. In PowerShell, in the project folder:
+Needs Python 3.10 to 3.13. In PowerShell, in the project folder (if Windows refuses to run
+scripts, first run `Set-ExecutionPolicy -Scope Process RemoteSigned`):
 
 ```powershell
 .\build.ps1
@@ -114,8 +115,8 @@ and writes `dist\wpsecscan.exe` and `dist\wpsecscan-gui.exe`.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[test,yaml]"
-python run.py https://your-wp-site.com    # command line
-python run_gui.py                         # graphical interface
+python run.py https://your-wp-site.com --quiet    # command line
+python run_gui.py                                 # graphical interface
 pytest -q
 ```
 
@@ -133,27 +134,33 @@ findings that are not real.
 
 ### Command line
 
+**Add `--quiet` to every scan.** In v2.9.1 the scan of a normal WordPress site otherwise
+stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets
+its login cookie without a SameSite flag, and the terminal output cannot show that finding.
+With `--quiet` the reports are written and the terminal shows no findings. The graphical
+interface is not affected.
+
 ```powershell
 # HTML and JSON report in the current folder
-wpsecscan https://your-wp-site.com
+wpsecscan https://your-wp-site.com --quiet
 
 # Another folder: it must be inside the current folder or your user folder
-wpsecscan https://your-wp-site.com --out reports\
+wpsecscan https://your-wp-site.com --quiet --out reports\
 
 # JSON only
-wpsecscan https://your-wp-site.com --json-only
+wpsecscan https://your-wp-site.com --quiet --json-only
 
-# Several sites from a file, five at a time
-wpsecscan --file my-sites.txt --site-concurrency 5 --out reports\
+# Several sites from a file, five at a time; write each address with https://
+wpsecscan --file my-sites.txt --quiet --site-concurrency 5 --out reports\
 
 # With the aggressive checks (SQL injection, XSS, SSRF and others)
-wpsecscan https://your-wp-site.com --aggressive --owned
+wpsecscan https://your-wp-site.com --quiet --aggressive --owned
 
 # With a login; "-" asks for the password
-wpsecscan https://your-wp-site.com --auth-user admin --auth-pass -
+wpsecscan https://your-wp-site.com --quiet --auth-user admin --auth-pass -
 
 # With a WPScan API token for more plugin CVE data
-wpsecscan https://your-wp-site.com --wpscan-token <KEY>
+wpsecscan https://your-wp-site.com --quiet --wpscan-token <KEY>
 
 # See a sample report with made-up findings; no check runs
 wpsecscan --demo
@@ -171,7 +178,7 @@ without it, high), otherwise with 0.
 1. Start `wpsecscan-gui.exe` (or `wpsecscan-gui` after a pip install).
 2. Paste the address into the URL field and click **Scan**.
 3. Click a finding in the tree to read its evidence and remediation. Findings of
-   39 checks also show example attacker commands. <!-- claims-check: ignore -->
+   39 checks also show example attacker commands, but not with "Group by OWASP" on. <!-- claims-check: ignore -->
 4. The **Risk Score** badge shows 0 to 100. HTML and JSON reports are saved in
    `~/.wpsecscan/reports`.
 
@@ -196,11 +203,13 @@ without it, high), otherwise with 0.
   including the `null` origin.
 - **Surroundings**: WAF and CDN detection, SPF, DMARC and DKIM, security.txt,
   certificate-transparency subdomains, public S3 buckets, source maps,
-  JavaScript library versions, missing SRI hashes.
+  JavaScript library versions, missing SRI hashes. Source maps and library versions are
+  mostly missed on WordPress, which adds `?ver=` to the addresses.
 - **Known CVEs**: installed versions against a local list. The program ships a
   small list; `wpsecscan --update-db` replaces it with the aggregated feed. See
-  [what the feed holds today](https://wpsecscan.com/docs/#cve-feed). JSON reports
-  add CISA KEV and EPSS data, except for CVEs that only WPScan reports.
+  [what the feed holds today](https://wpsecscan.com/docs/#cve-feed). JSON report
+  files add CISA KEV and EPSS data, except for CVEs that only WPScan reports; REST API
+  results do not have them.
 - **Aggressive** (`--aggressive`, with consent): SQL injection, reflected XSS,
   SSRF, path traversal, open redirect, template injection, NoSQL operators, path
   bypass, parallel requests, 10 well-known default logins, 307 exploit
@@ -275,7 +284,7 @@ Unset the keys and the Ollama address to switch everything off; see [docs/ai.md]
 ## Scan again and again
 
 ```powershell
-wpsecscan sites add https://your-wp-site.com --weekly
+wpsecscan sites add https://your-wp-site.com --weekly   # read the note on .wpsecscan.toml below
 wpsecscan schedule install               # Mondays 03:00: scan; daily 02:00: refresh the CVE list
 wpsecscan compare https://your-wp-site.com   # difference between the last two scans
 wpsecscan kev https://your-wp-site.com       # scan, then show only CVEs known to be exploited
@@ -286,8 +295,13 @@ wpsecscan --daemon config.json           # own schedule, times in UTC; YAML need
 matches from an older saved scan.
 
 `schedule install` uses Task Scheduler, launchd or systemd. In v2.9.1 it works with a
-pip install, not with the `.exe`, and on Windows the weekly scan leaves no report (on macOS probably none either, not tried): see
+pip install, not with the `.exe`, and the weekly scan leaves no report on Windows (on macOS probably none either, not tried): see
 [docs/weekly-scans.md](docs/weekly-scans.md#schedule).
+
+`sites scan`, the weekly job and `portfolio` start scans without `--quiet`, so on a normal
+WordPress site they write no report (see [First scan](#first-scan)). Put a file named
+`.wpsecscan.toml` with the line `no_console = true` in the folder they start in (for the
+Linux job your home folder).
 
 `--api-server HOST:PORT` offers scans over HTTP. It needs a token of 16
 characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and can be limited to the hosts in `WPSECSCAN_API_ALLOWED_TARGETS`;
@@ -304,13 +318,17 @@ asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
 - **Profiles**: File → *Save current settings as profile...*; load them from File → Profiles.
 - **Recent sites**: the URL field remembers the last 20.
 - **Several sites**: Tools → Multi-target scans a list and shows one row per site with
-  the score and the change since the last scan.
+  the score and the change since the last scan. Write each address with `https://`;
+  without it the change is measured against another site.
 - **Schedule** (packaged `.exe` only): Tools → Schedule registers a daily, weekly or
   monthly task. Pick an output folder inside your user folder.
 - **Compare**: Tools → Snapshot diff compares two saved JSON reports.
 - **Risk trend**: a small text chart of past scores.
-- **Annotations**: right-click a finding to mark it as accepted risk or false positive.
-- **Filters**: only new, only confirmed, hide annotated, by severity.
+- **Annotations**: right-click a finding to mark it as accepted risk or false positive (on
+  Windows and Linux; on a Mac the menu may not open, not tried).
+  Do this with "Group by OWASP" off; a mark set in that view is lost.
+- **Filters**: only new, only confirmed, by severity, and hide annotated (with "Group by
+  OWASP" off).
 - **Export and push**: File → Export As and File → Push to.
 - **Cancel**: a cancelled scan keeps the results it has.
 
@@ -328,7 +346,8 @@ wpsecscan [URL] [options]
                                (with --file give a folder)
                                (default: current folder)
   --json-only / --html-only    Only one of the two default reports
-  --quiet, -q                  No findings table in the console
+  --quiet, -q                  No findings in the terminal; reports are still written
+                               (needed in v2.9.1, see First scan)
   --no-live                    No live dashboard (for logs and pipes)
 
   --aggressive                 Add the aggressive checks; needs ownership consent
@@ -342,7 +361,7 @@ wpsecscan [URL] [options]
   --timeout SECONDS            Per request (default 15)
   --concurrency N              Requests at the same time per host (default 10)
   --site-concurrency N         Sites at the same time with --file (default 1)
-  --insecure                   Do not verify TLS certificates
+  --insecure                   Do not verify TLS certificates (the login still does)
   --update-db                  Refresh the CVE list (exit code 75: all sources failed)
   --diff-against BASELINE.json Show what is new or resolved since a saved report
                                (prints nothing with --json-only, --format json or --tldr)
@@ -405,13 +424,16 @@ Tokens and passwords can come from the environment instead of the command line:
 
 **Windows Defender flags `wpsecscan.exe`.** The program contains file names of known web
 shells (such as `c99.php`) that it looks for on your site. Check the download first
-([docs/verify-release.md](docs/verify-release.md)). Then use the GUI (Tools → *Add
-Windows Defender exclusion...*), run `.\scripts\add-defender-exclusion.ps1`, or type in an
-administrator PowerShell:
+([docs/verify-release.md](docs/verify-release.md)). Then type in an administrator
+PowerShell:
 
 ```powershell
 Add-MpPreference -ExclusionPath 'C:\path\to\the\folder'
 ```
+
+In the GUI, Tools → *Add Windows Defender exclusion...* does the same for the folder of the
+program, but its button *Add exclusion now* fails when the path has a space in it. Use
+*Copy command* there instead.
 
 **"DB: not loaded"** in the GUI: click *Refresh vuln DB*, or run `wpsecscan --update-db`.
 

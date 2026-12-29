@@ -5,8 +5,9 @@ token-protected REST endpoints for WPSecScan to pull diagnostics.
 
 Without it, the scanner guesses plugin versions from asset URLs and
 `readme.txt`. With it, the report can also get the server's own plugin list,
-the core version, administrators without 2FA (only some plugins, such as Two-Factor and Solid Security, are recognised;
-administrators who use Wordfence or WP 2FA are reported as having no 2FA)
+the core version, administrators without 2FA (only some plugins, such as Two-Factor and Solid Security, are recognised,
+and only the first 500 accounts by login name are read; administrators who use Wordfence or WP 2FA are reported as having
+no 2FA, and a site with the plugin Two-Factor is still told that no 2FA plugin is active)
 and critical Site Health items, without the tests for outdated WordPress,
 plugins, themes and PHP (they fail there).
 Read [the token limit](#token-limit) first: with the default setting this data
@@ -23,7 +24,7 @@ is missing.
 ## Scan with the companion
 
 ```
-wpsecscan https://yoursite.com \
+wpsecscan https://yoursite.com --quiet \
           --companion-token 'pasted-token-here'
 ```
 

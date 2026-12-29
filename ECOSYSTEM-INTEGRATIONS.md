@@ -34,7 +34,8 @@ frozen binary, `build.ps1` builds the Windows executables with PyInstaller.
 
 **Status:** templates for GitLab CI, Jenkins and Azure DevOps are in
 `ci/` (`gitlab-ci.yml`, `Jenkinsfile`, `azure-pipelines.yml`). They are
-templates with no default target. In the GitLab one, delete the lines `reports:` and
+templates with no default target. In all three, add `--quiet` to the scan command: without it
+v2.9.1 writes no report on a normal WordPress site. In the GitLab one, delete the lines `reports:` and
 `junit: reports/*.json`: GitLab expects XML there. Set the target: set `WPSEC_TARGET` (or the
 Jenkins `TARGET_URL` parameter) to a site you own or are authorised to
 test. Native plugins (Jenkins HPI, GitLab catalogue entries) are not

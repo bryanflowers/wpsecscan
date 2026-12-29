@@ -13,10 +13,10 @@ The proxy URL can be:
 
 ```bash
 # Single scan via SOCKS5 (e.g. local Tor):
-wpsecscan https://example.com --proxy socks5://127.0.0.1:9050
+wpsecscan https://example.com --quiet --proxy socks5://127.0.0.1:9050
 
 # HTTP proxy with auth (password URL-encoded automatically):
-wpsecscan https://example.com \
+wpsecscan https://example.com --quiet \
           --proxy http://proxy.example:8080 \
           --proxy-auth alice:s3cret
 ```

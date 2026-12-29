@@ -31,10 +31,16 @@ Two default checks need care:
 ## CLI
 
 ```
-wpsecscan https://example.com
+wpsecscan https://example.com --quiet
 ```
 
-Output appears in the terminal. JSON + HTML reports are written to the current directory (change with `--out`).
+JSON + HTML reports are written to the current directory (change with `--out`).
+
+Do not leave out `--quiet` in v2.9.1. Without it the scan of a normal WordPress
+site stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report:
+WordPress sets its login cookie without a SameSite flag, and the terminal output
+cannot show the text of that finding. With `--quiet` the terminal shows no
+findings; read the reports. The GUI is not affected.
 
 ### Common flags
 
@@ -46,7 +52,7 @@ Output appears in the terminal. JSON + HTML reports are written to the current d
 | `--demo` | Show a sample report made of made-up findings; nothing is scanned. |
 | `--out DIR` | Write the reports to a directory, or give a file name with an extension. |
 | `--json-only` | Write only the JSON report (`--html-only` for only HTML). |
-| `--file urls.txt` | Scan a batch of URLs (one per line). |
+| `--file urls.txt` | Scan a batch of URLs (one per line, each with `https://`). |
 | `--auth-user X --auth-pass Y` | Authenticated scan (see [auth](auth.md)). |
 
 ## GUI

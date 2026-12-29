@@ -273,6 +273,8 @@ README.md	It reports the names of the administrators
 README.md	A copy of each scan, for `compare`
 README.md	for example for GitHub code scanning
 README.md	Cloudflare, Sucuri, Wordfence or Akamai
+README.md	No findings table in the console
+README.md	run `.\scripts\add-defender-exclusion.ps1`
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -484,6 +486,7 @@ docs/auto-update.md	# Block all network from the scanner (air-gapped mode):
 docs/auto-update.md	REST calls to wordfence.com / patchstack.com
 docs/auto-update.md	your tracked sites are never sent
 docs/auto-update.md	adds Patchstack data
+docs/auto-update.md	On Windows this scan leaves no report in v2.9.1
 docs/ci.md	Scan complete, clean or info-only
 docs/ci.md	Ready-made templates
 docs/cli.md	List the checks that would run, then exit
@@ -560,6 +563,7 @@ docs/first-scan.md	Tools → Settings → Compliance
 docs/first-scan.md	per-finding "fix it" snippets
 docs/first-scan.md	Star findings in the GUI to track
 docs/first-scan.md	Sucuri, Wordfence or Akamai
+docs/first-scan.md	Output appears in the terminal.
 docs/first-scan.md	GUI Diff view
 docs/first-scan.md	to pick a framework
 docs/gui.md	How aggressive mode differs
@@ -614,8 +618,10 @@ docs/keyboard-only-walkthrough.md	wpsecscan --high-contrast scan
 docs/keyboard-only-walkthrough.md	Bold severity tag, no colour.
 docs/keyboard-only-walkthrough.md	wpsecscan --voice-summary
 docs/keyboard-only-walkthrough.md	wpsecscan[ui]` for pyttsx3.
+docs/keyboard-only-walkthrough.md	turns colour off in the console
 docs/keyboard-only-walkthrough.md	`Tab` enters it
 docs/keyboard-only-walkthrough.md	with the label `accessibility`
+docs/known-limits.json	so after an update a default scan no longer reports their CVEs
 docs/plugin-authoring.md	gets sandboxed-imported
 docs/plugin-authoring.md	plugin can't take down the others
 docs/plugin-authoring.md	- `IS_AGGRESSIVE: bool` — default `False`
@@ -713,6 +719,8 @@ docs/vs-wpsec.md	partial (PDF logo support added in round-60)
 docs/vs-wpsec.md	GitHub Pages stub exists
 docs/vs-wpsec.md	That's the equivalent of the Premium tier
 docs/vs-wpsec.md	no data ever sent to a third party
+docs/vs-wpsec.md	On Windows it leaves no report in v2.9.1
+docs/vs-wpsec.md	On Windows the weekly scan leaves no report in v2.9.1
 docs/vs-wpsec.md	Cookie + Application Password + 2FA
 docs/weekly-scans.md	single dashboard with risk-score trends
 docs/weekly-scans.md	**Tools → Sites → Add site**
@@ -772,6 +780,9 @@ site:public/schema/share-v1.json	share-link payloads (wpsecscan share)
 site:scripts/gen-llms.py	the others run in a default scan
 site:src/layouts/Base.astro	Free forever
 site:src/pages/compare.astro	Read-only proof helpers
+site:src/pages/compare.astro	manual malware cleanups included in its paid plans
+site:src/pages/compare.astro	commercial use needs a paid license
+site:src/pages/compare.astro	paid plans include unlimited manual
 site:src/pages/compare.astro	credential-vault & marketplace actions
 site:src/pages/compare.astro	{release.proof_helpers} (--prove)
 site:src/pages/compare.astro	{release.push_providers} providers (wpsecscan push
@@ -781,6 +792,9 @@ site:src/pages/docs.astro	failed-login addresses, backup status
 site:src/pages/docs.astro	Burp Suite (scope export
 site:src/pages/docs.astro	for code-scanning UIs
 site:src/pages/docs.astro	SBOM, in-toto, CEF
+site:src/pages/docs.astro	the console output remains
+site:src/pages/docs.astro	out_dir: /var/log/wpsecscan
+site:src/pages/docs.astro	add an exclusion via
 site:src/pages/docs.astro	Three ways: pip, the Windows .exe
 site:src/pages/docs.astro	Walk every check with a synthetic site
 site:src/pages/docs.astro	Scan your site (passive checks only by default)
@@ -849,6 +863,8 @@ site:src/pages/features.astro	'aggressive' : 'passive'
 site:src/pages/features.astro	aggressive (opt-in via --aggressive)
 site:src/pages/feedback.astro	Markdown is supported
 site:src/pages/index.astro	Most send the report to a service
+site:src/pages/index.astro	The JSON report marks
+site:src/pages/index.astro	pip install 'wpsecscan[yaml]'
 site:src/pages/index.astro	operatingSystem: 'Windows, macOS, Linux'
 site:src/pages/index.astro	integrations (feeds, exports and push targets
 site:src/pages/index.astro	carry GitHub build-provenance attestations
@@ -939,5 +955,6 @@ site:src/pages/roadmap.astro	E&amp;O insurance program
 site:src/pages/roadmap.astro	inaugural edition
 site:src/pages/roadmap.astro	works on every subcommand
 site:src/pages/verify.astro	no extra tooling
+site:src/pages/verify.astro	On Windows use <code>.venv
 site:src/pages/verify.astro	PyInstaller builds are not byte-reproducible
 site:src/pages/verify.astro	will not match ours hash-for-hash

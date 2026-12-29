@@ -64,7 +64,17 @@ and the task does not set that folder:
 On Windows and macOS, make your own scheduled job instead: go to a folder of
 yours, then run `wpsecscan sites scan` (pip install; the `.exe` cannot run it).
 
-To run the same scans now:
+On every system, put a file named `.wpsecscan.toml` with this line in the folder
+the job starts in (on Linux your home folder):
+
+```
+no_console = true
+```
+
+`sites scan` starts the scans without `--quiet`. In v2.9.1 the scan of a normal
+WordPress site then stops before it writes a report ([first scan](first-scan.md#cli)).
+
+To run the same scans now, from a folder with that file:
 
 ```
 wpsecscan sites scan

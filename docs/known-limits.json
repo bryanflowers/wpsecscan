@@ -42,14 +42,15 @@
       },
       {
         "id": "default-attack-strings",
-        "text": "Also without `--aggressive` it sends attack test strings: a script tag in the address of the home page, an SVG tag in the search, a foreign address in four login redirects, a line break in eight redirect addresses, and five patterns, one of them `..%2f..%2fwp-config.php`, on up to 25 pages of your sitemap. They only test how the site answers, but a firewall can block your address for them.",
+        "text": "Also without `--aggressive` it sends attack test strings: a script tag in the address of the home page, an SVG tag in the search, a foreign address in four login redirects, a line break in eight redirect addresses, and five patterns, one of them `..%2f..%2fwp-config.php`, on up to 25 pages of your sitemap. If it sees a firewall, the home page also gets an SQL injection string, a script tag, `../../../etc/passwd` and `cmd|whoami`. They only test how the site answers, but a firewall can block your address for them.",
         "proof": [
           "wpsecscan/checks/waf.py:81",
           "wpsecscan/checks/search_highlight_xss.py:17-25",
           "wpsecscan/checks/crlf_location_injection.py:28-39",
           "wpsecscan/checks/sitemap_cve_probe.py:25-31",
           "wpsecscan/checks/sitemap_cve_probe.py:103",
-          "wpsecscan/checks/oauth_redirect.py:17-29"
+          "wpsecscan/checks/oauth_redirect.py:17-29",
+          "wpsecscan/checks/waf_ruleset.py:20-34"
         ]
       },
       {
@@ -132,7 +133,7 @@
       },
       {
         "id": "default-folder",
-        "text": "Run the scanner from a folder you control. A file named `.wpsecscan.toml` in the current folder is loaded without asking, and it can switch on aggressive mode and the ownership consent.",
+        "text": "Run the scanner from a folder you control. A file named `.wpsecscan.toml` in the current folder is loaded without asking. It can set any option: a proxy, no certificate check, where findings are sent, aggressive mode and the ownership consent.",
         "proof": [
           "wpsecscan/__main__.py:1147-1151",
           "wpsecscan/__main__.py:1197-1203",
@@ -190,7 +191,7 @@
       },
       {
         "id": "feed-replaces",
-        "text": "The feed replaces the built-in list; it does not add to it. 23 of the 26 plugins on that list, for example Elementor, LiteSpeed Cache and WP File Manager, are not in the feed, so after an update a default scan no longer reports their CVEs. `wpsecscan schedule install` sets up a daily update too; `wpsecscan schedule uninstall` removes it. Deleting `vuln-db.json` in the scanner's data folder (`~/.wpsecscan` by default) brings the built-in list back until the next update.",
+        "text": "The feed replaces the built-in list; it does not add to it. 23 of the 26 plugins on that list, for example Elementor, LiteSpeed Cache and WP File Manager, are not in the feed, so after an update a default scan no longer matches them against the list (an old Bricks theme is still reported by another check). `wpsecscan schedule install` sets up a daily update too; `wpsecscan schedule uninstall` removes it. Deleting `vuln-db.json` in the scanner's data folder (`~/.wpsecscan` by default) brings the built-in list back until the next update.",
         "proof": [
           "wpsecscan/db.py:47-48",
           "wpsecscan/db.py:195-215",
@@ -209,8 +210,31 @@
   },
   "limits": [
     {
+      "id": "console-crash",
+      "text": "On a normal WordPress site a scan from the command line needs `--quiet`. Without it the scan stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets its login cookie without a SameSite flag, and the terminal output cannot show the text of that finding. With `--quiet` the reports are written and the terminal shows no findings. `sites scan`, `portfolio`, `cron-schedule` and the GitHub Action start scans without it. For them put a file named `.wpsecscan.toml` with the line `no_console = true` in the folder they start in. The GUI, `--daemon` and the REST API are not affected.",
+      "proof": [
+        "wpsecscan/checks/cookies.py:99",
+        "wpsecscan/reporters/console.py:135",
+        "wpsecscan/__main__.py:329-330",
+        "wpsecscan/__main__.py:1391",
+        "wpsecscan/__main__.py:2985",
+        "wpsecscan/__main__.py:5460",
+        "wpsecscan/scheduler.py:196",
+        ".github/actions/wpsecscan/action.yml:76"
+      ]
+    },
+    {
+      "id": "bare-address",
+      "text": "Write every address with `https://`, also in a list for `--file` and in the GUI's Multi-target window. Without it the scanner names every site `site`: reports can overwrite each other, and a scan can be compared with the scan of another site.",
+      "proof": [
+        "wpsecscan/__main__.py:41-43",
+        "wpsecscan/__main__.py:91-97",
+        "wpsecscan/history.py:143"
+      ]
+    },
+    {
       "id": "redirects",
-      "text": "The scanner does not follow redirects. Give the final address of your site: if you scan `example.com` and it sends visitors to `www.example.com`, or `http` to `https`, most checks read only the empty redirect and find nothing, and a few report something false.",
+      "text": "The scanner does not follow redirects. Give the final address of your site: if you scan `example.com` and it sends visitors to `www.example.com`, or `http` to `https`, most checks read only the empty redirect and find nothing, and some report something false, even as HIGH or CRITICAL.",
       "proof": [
         "wpsecscan/http.py:62"
       ]
@@ -283,7 +307,7 @@
     },
     {
       "id": "schedule",
-      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
+      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
       "proof": [
         "wpsecscan/__main__.py:5460",
         "wpsecscan/__main__.py:348",
@@ -294,7 +318,7 @@
     },
     {
       "id": "exe-restart",
-      "text": "`kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install. With the `.exe` no scan runs; `kev` can only show matches from an older saved scan, if there is one.",
+      "text": "`kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install (`slack-app` posts an empty reply even then). With the `.exe` no scan runs; `kev` and `tournament` can only show results from an older saved scan, if there is one.",
       "proof": [
         "wpsecscan/__main__.py:2314-2324",
         "wpsecscan/__main__.py:2985",
@@ -307,9 +331,10 @@
     },
     {
       "id": "issue-push",
-      "text": "A finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent. Bugzilla 5.0 and 5.2 do not read the API key in the place where the scanner puts it, so nothing is filed there. Trac needs its XML-RPC plugin.",
+      "text": "With the `--push-*` options a finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent (ServiceNow does not). The GUI's own GitHub option does not use this list: it files every finding again after each scan. Bugzilla 5.0 and 5.2 do not read the API key in the place where the scanner puts it, so nothing is filed there. Trac needs its XML-RPC plugin.",
       "proof": [
         "wpsecscan/issue_push.py:26-60",
+        "wpsecscan/integrations/github_issues.py:95-125",
         "wpsecscan/issue_push.py:305-308"
       ]
     },
@@ -323,7 +348,7 @@
     },
     {
       "id": "excel-word",
-      "text": "The Excel report, and the Word report with `python-docx`, fail when a finding quotes a binary file, such as an exposed `backup.zip`. The scan then ends with an error after the HTML and JSON reports are written.",
+      "text": "The Excel report, and the Word report with `python-docx`, fail when a finding quotes a binary file, such as an exposed `backup.zip`. The scan then ends with an error after the HTML and JSON reports are written: later outputs are not made, and with `--file` the sites that follow are not scanned.",
       "proof": [
         "wpsecscan/checks/exposed_files.py:111",
         "wpsecscan/__main__.py:421",
@@ -349,12 +374,14 @@
     },
     {
       "id": "companion-data",
-      "text": "The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. For two-factor login it knows only some plugins, such as Two-Factor and Solid Security; administrators who use Wordfence or WP 2FA are reported as having none. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).",
+      "text": "The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. For two-factor login it has two lists. The list of administrators holds only the first 500 accounts by login name and does not know Wordfence and WP 2FA, so those who use them are reported as having none. The other list knows only Wordfence Login Security, WP 2FA and the free Solid Security, so a site with the plugin Two-Factor or the full Wordfence plugin is told that no 2FA plugin is active. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).",
       "proof": [
+        "wp-plugin/wpsecscan-companion/includes/diagnostics.php:114-117",
         "wp-plugin/wpsecscan-companion/includes/diagnostics.php:127-132",
         "wp-plugin/wpsecscan-companion/includes/diagnostics.php:204-240",
         "wp-plugin/wpsecscan-companion/includes/rest.php:585-620",
-        "wp-plugin/wpsecscan-companion/includes/rest.php:664-695"
+        "wp-plugin/wpsecscan-companion/includes/rest.php:664-695",
+        "wp-plugin/wpsecscan-companion/includes/rest.php:743-765"
       ]
     },
     {
@@ -379,10 +406,11 @@
     },
     {
       "id": "ai-openai",
-      "text": "With an OpenAI key and no Anthropic key the scanner uses `gpt-4o-mini`, which OpenAI shuts down on 14 January 2027. From then on set an Anthropic key, or use Ollama and unset the OpenAI key, because an OpenAI key goes before Ollama.",
+      "text": "With an OpenAI key and no Anthropic key the scanner uses `gpt-4o-mini`, which OpenAI shuts down on 14 January 2027. From then on set an Anthropic key. Or use Ollama with its model `llama3`: set `WPSECSCAN_OLLAMA_URL` and unset the OpenAI key, because an OpenAI key goes before Ollama.",
       "proof": [
         "wpsecscan/ai_assist.py:45",
-        "wpsecscan/ai_assist.py:126-134"
+        "wpsecscan/ai_assist.py:126-134",
+        "wpsecscan/ai_assist.py:101-103"
       ]
     },
     {
@@ -477,6 +505,13 @@
       "proof": [
         "wpsecscan/gui.py:2002",
         "wpsecscan/gui.py:3453"
+      ]
+    },
+    {
+      "id": "gui-schedule",
+      "text": "In a pip install the GUI's \"Schedule recurring scan\" registers a task that cannot run, and says that it worked: it calls Python with your address and without the scanner (read in the code, not tried). The Windows `.exe` calls `wpsecscan.exe`, which must lie in the same folder.",
+      "proof": [
+        "wpsecscan/gui_windows.py:438-452"
       ]
     },
     {
@@ -2740,7 +2775,7 @@
       ]
     },
     "compare-portfolios": {
-      "text": "Does not see added or removed sites in a real `sites.json`.",
+      "text": "Does not see added sites, removed sites or changed tags in a real `sites.json`.",
       "proof": [
         "wpsecscan/workflow_cmds.py:43-44"
       ]
@@ -2797,7 +2832,7 @@
       ]
     },
     "portfolio": {
-      "text": "Scans every saved site, but the dashboard left at the end shows only the last one.",
+      "text": "Needs a pip install; with the Windows `.exe` it scans nothing. Scans every saved site, but the dashboard left at the end shows only the last one.",
       "proof": [
         "wpsecscan/__main__.py:2979-3005",
         "wpsecscan/__main__.py:996-1005"
@@ -2828,9 +2863,10 @@
       ]
     },
     "slack-app": {
-      "text": "Listens on all network interfaces unless you pass `--host`.",
+      "text": "Posts an empty reply to Slack, because the scan that it starts prints nothing. Listens on all network interfaces unless you pass `--host`.",
       "proof": [
-        "wpsecscan/__main__.py:4026"
+        "wpsecscan/__main__.py:4026",
+        "wpsecscan/slack_app.py:51-57"
       ]
     },
     "kev": {
@@ -2858,9 +2894,9 @@
       ]
     },
     "audio-summary": {
-      "text": "Needs `gTTS` (MP3) or `pyttsx3` (WAV), from the `[tts]` extra. `gTTS` sends the score and the titles of the two worst findings to Google.",
+      "text": "Needs `gTTS` (MP3) or `pyttsx3` (WAV). The `[tts]` extra installs both, and then `gTTS` is used; for sound made on your own computer install only `pyttsx3`. `gTTS` sends the score and the titles of the two worst findings to Google.",
       "proof": [
-        "wpsecscan/edu_v27.py:97-129"
+        "wpsecscan/edu_v27.py:97-140"
       ]
     },
     "marketplace": {
@@ -2877,7 +2913,7 @@
       ]
     },
     "schedule": {
-      "text": "Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried). `pause` and `resume` do not touch the installed task.",
+      "text": "Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried); on Linux only with a file `.wpsecscan.toml` that holds `no_console = true` in your home folder. `pause` and `resume` do not touch the installed task.",
       "proof": [
         "wpsecscan/__main__.py:5460",
         "wpsecscan/__main__.py:348",
@@ -2902,7 +2938,7 @@
       ]
     },
     "export-config": {
-      "text": "Prints the saved config file and environment variables side by side. It does not show which value wins, and it prints a saved proxy password.",
+      "text": "Prints the saved config file and environment variables side by side. It does not show which value wins, and it prints secrets: proxy passwords, saved or from the environment, and webhook addresses.",
       "proof": [
         "wpsecscan/__main__.py:4970-5017"
       ]

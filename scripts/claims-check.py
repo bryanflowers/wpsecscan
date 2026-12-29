@@ -563,6 +563,31 @@ def check_features(root: Path, facts: dict) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# scan examples
+# ---------------------------------------------------------------------------
+# While docs/known-limits.json holds this limit, a scan without --quiet writes
+# no report on a normal WordPress site, so every example has to carry it. The
+# rule ends by itself when the fault is repaired and the limit is taken out.
+CRASH_LIMIT = "console-crash"
+_SCAN_EXAMPLE = re.compile(
+    r"""(?:(?<!verify-blob )\bwpsecscan(?:\.exe)?|\brun\.py)(?:[ \t]|\\\r?\n)+"""
+    r"""(?:--?[a-z][\w-]*(?:[ =](?!https?:)[^-\s`"'<][^\s`]*)?(?:[ \t]|\\\r?\n)+)*"""  # options before the address
+    r"""(?:["']?https?://|<url>|&lt;url|["']?\$\{*\s*[A-Za-z_.]+\s*\}|["']?\$[A-Z_]+|--file[ \t])(?:\\\r?\n|[^\n`])*"""
+)
+_QUIET = re.compile(r"\s(?:--quiet|--no-console|-q)\b")
+
+
+def _scan_examples(path: Path, rel: str, limits: dict) -> list[str]:
+    if not any(e.get("id") == CRASH_LIMIT for e in limits.get("limits", [])):
+        return []
+    text = path.read_text(encoding="utf-8", errors="replace")
+    return [
+        f"{rel}:{text.count(chr(10), 0, m.start()) + 1}: scan example without --quiet: {m.group(0)[:100]}"
+        for m in _SCAN_EXAMPLE.finditer(text) if not _QUIET.search(re.split(r"\s#", m.group(0))[0])
+    ]
+
+
+# ---------------------------------------------------------------------------
 # website checkout (optional, --site)
 # ---------------------------------------------------------------------------
 def _site_files(site: Path) -> list[Path]:
@@ -577,18 +602,20 @@ def _site_files(site: Path) -> list[Path]:
 
 
 def check_site(root: Path, site: Path) -> list[str]:
-    """Retired phrases on the website, and its copy of the limits file."""
+    """Retired phrases and scan examples on the website, and its copy of the limits file."""
     out: list[str] = []
     phrases = load_retired()
+    limits = load_limits(root)
     for f in _site_files(site):
         rel = f.relative_to(site).as_posix()
         out.extend("site " + p for p in _scan_retired(f, rel, phrases))
+        out.extend("site " + p for p in _scan_examples(f, rel, limits))
         for lineno, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             for pat in DEAD_HOSTS:
                 if re.search(pat, line, re.IGNORECASE):
                     out.append(f"site {rel}:{lineno}: forbidden phrase /{pat}/: {line.strip()[:120]}")
     copy = site / SITE_LIMITS_FILE
-    if not copy.is_file() or json.loads(copy.read_text(encoding="utf-8")) != load_limits(root):
+    if not copy.is_file() or json.loads(copy.read_text(encoding="utf-8")) != limits:
         out.append(f"site {SITE_LIMITS_FILE}: differs from {LIMITS_FILE}; run with --write")
     return out
 
@@ -601,6 +628,7 @@ def check(root, facts: dict | None = None, verified: list[int] | None = None) ->
     problems: list[str] = []
     phrases = load_retired()
     has_limits = (root / LIMITS_FILE).is_file()
+    limits = load_limits(root) if has_limits else {}
     for f in _scan_files(root):
         rel = f.relative_to(root).as_posix()
         if has_limits and rel == "FEATURES.md":
@@ -608,6 +636,7 @@ def check(root, facts: dict | None = None, verified: list[int] | None = None) ->
         problems.extend(_scan_text(f, rel, facts, counter))
         if f.name not in _HISTORICAL and f.name != "pyproject.toml":
             problems.extend(_scan_retired(f, rel, phrases))
+            problems.extend(_scan_examples(f, rel, limits))
     for f in _dead_host_files(root):
         problems.extend(_scan_dead_hosts(f, f.relative_to(root).as_posix()))
     if has_limits:

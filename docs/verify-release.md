@@ -14,8 +14,10 @@ Round-64 Group D — every release from v2.2.0 on ships with:
 Just check the SHA256:
 
 ```bash
-# Linux / macOS / Git Bash on Windows
+# Linux / Git Bash on Windows
 sha256sum -c --ignore-missing SHA256SUMS.txt
+# macOS
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 # prints "OK" for each file you downloaded
 ```
 
@@ -30,6 +32,8 @@ Get-FileHash wpsecscan.exe -Algorithm SHA256
 
 This checks that the .exe was signed by a run of our release-attestation
 GitHub Action — not by a workflow in another repository.
+
+In Linux, macOS or Git Bash (in PowerShell write the command on one line, without `\`):
 
 ```bash
 # Install cosign once (e.g. via your OS package manager or the Sigstore
@@ -79,14 +83,20 @@ source, read it, and install it. We have not shown that the published
 .exe can be rebuilt byte for byte, so do not treat a different hash on
 your own PyInstaller build as a sign of tampering.
 
-```bash
+```
 git clone --branch v2.9.1 https://github.com/bryanflowers/wpsecscan.git
 cd wpsecscan
-python -m venv .venv && .venv/bin/pip install -e .
-.venv/bin/wpsecscan --help
-```
 
-On Windows use `.venv\Scripts\pip` and `.venv\Scripts\wpsecscan`.
+# Linux / macOS
+python3 -m venv .venv
+.venv/bin/pip install -e .
+.venv/bin/wpsecscan --help
+
+# Windows
+python -m venv .venv
+.venv\Scripts\pip install -e .
+.venv\Scripts\wpsecscan --help
+```
 
 ## The WP companion plugin
 

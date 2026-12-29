@@ -42,7 +42,7 @@ finding.
 
 ## Colour and contrast
 
-`wpsecscan https://example.com --no-color` turns colour off in the console.
+The option `--no-color` turns colour off in the terminal output.
 There is no screen-reader mode. In the GUI choose
 View > Theme: High Contrast (accessibility).
 

@@ -383,7 +383,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | Subcommand | Limit in v2.9.1 |
 |------------|---------------------|
 | `sites` | `sites list` always shows the last scan as `never`: no scan is recorded there. |
-| `schedule` | Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried). `pause` and `resume` do not touch the installed task. |
+| `schedule` | Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried); on Linux only with a file `.wpsecscan.toml` that holds `no_console = true` in your home folder. `pause` and `resume` do not touch the installed task. |
 | `digest` | Saves settings, but no digest is ever sent. |
 | `ai-cost` | Always empty: nothing records AI cost. |
 | `ai-options` |  |
@@ -398,7 +398,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | `config` | Only `config validate FILE` exists. It checks a daemon config. |
 | `verify-release` |  |
 | `watch` | Ends with an error before the first scan. |
-| `portfolio` | Scans every saved site, but the dashboard left at the end shows only the last one. |
+| `portfolio` | Needs a pip install; with the Windows `.exe` it scans nothing. Scans every saved site, but the dashboard left at the end shows only the last one. |
 | `refix` |  |
 | `snooze` | Lists, imports or clears saved marks on findings; clearing by check id alone does nothing. Command-line scans still report those findings. |
 | `diff-tree` |  |
@@ -408,7 +408,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | `doctor` | Reports `dnspython` as missing even when it is installed. |
 | `diff-agency OLD NEW` | Compares the site list, the risk scores, the worst severity and the totals per severity, not the findings. |
 | `playbook` |  |
-| `slack-app` | Listens on all network interfaces unless you pass `--host`. |
+| `slack-app` | Posts an empty reply to Slack, because the scan that it starts prints nothing. Listens on all network interfaces unless you pass `--host`. |
 | `pr-status REPO SHA URL` |  |
 | `dashboard-templates` |  |
 | `creds` |  |
@@ -422,7 +422,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | `reference-diff` |  |
 | `mobile-api` | Listens on all network interfaces unless you pass `--host`. Needs `WPSECSCAN_MOBILE_TOKEN`. |
 | `kev URL` | Runs a full default scan first, then filters the findings. Needs a pip install; with the Windows `.exe` it does not scan. |
-| `compare-portfolios OLD NEW` | Does not see added or removed sites in a real `sites.json`. |
+| `compare-portfolios OLD NEW` | Does not see added sites, removed sites or changed tags in a real `sites.json`. |
 | `changelog URL` | Always empty: the checks do not save the data it reads. |
 | `replay HAR.json` |  |
 | `freeze URL` | Packs saved reports into an archive. It does not copy the site. |
@@ -437,7 +437,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | `undo` | Always reports an empty log: nothing writes it. |
 | `worker` |  |
 | `learn` | Prints short lessons. It is not interactive. |
-| `audio-summary URL` | Needs `gTTS` (MP3) or `pyttsx3` (WAV), from the `[tts]` extra. `gTTS` sends the score and the titles of the two worst findings to Google. |
+| `audio-summary URL` | Needs `gTTS` (MP3) or `pyttsx3` (WAV). The `[tts]` extra installs both, and then `gTTS` is used; for sound made on your own computer install only `pyttsx3`. `gTTS` sends the score and the titles of the two worst findings to Google. |
 | `marketplace` | The catalogue is empty, so there is nothing to list or install. The marketplace window of the GUI shows six sample entries whose links lead nowhere: do not use them. |
 | `submit-cve SLUG CVE` |  |
 | `ai-triage SUB` |  |
@@ -446,7 +446,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | `ai SUB` | `injection-check`, `control-map` and `visual-diff` work, without a language model. The others always answer "skipped". For `hipaa`, `control-map` lists NIST 800-53 controls. |
 | `init` | Writes a config file that no scan reads. |
 | `benchmark URL` | Ends with an error before any check runs. |
-| `export-config` | Prints the saved config file and environment variables side by side. It does not show which value wins, and it prints a saved proxy password. |
+| `export-config` | Prints the saved config file and environment variables side by side. It does not show which value wins, and it prints secrets: proxy passwords, saved or from the environment, and webhook addresses. |
 | `compare-pypi-version` |  |
 
 ## Formats and destinations
@@ -499,7 +499,9 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 
 Read in the code of v2.9.1 on 2026-12-29.
 
-- The scanner does not follow redirects. Give the final address of your site: if you scan `example.com` and it sends visitors to `www.example.com`, or `http` to `https`, most checks read only the empty redirect and find nothing, and a few report something false.
+- On a normal WordPress site a scan from the command line needs `--quiet`. Without it the scan stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets its login cookie without a SameSite flag, and the terminal output cannot show the text of that finding. With `--quiet` the reports are written and the terminal shows no findings. `sites scan`, `portfolio`, `cron-schedule` and the GitHub Action start scans without it. For them put a file named `.wpsecscan.toml` with the line `no_console = true` in the folder they start in. The GUI, `--daemon` and the REST API are not affected.
+- Write every address with `https://`, also in a list for `--file` and in the GUI's Multi-target window. Without it the scanner names every site `site`: reports can overwrite each other, and a scan can be compared with the scan of another site.
+- The scanner does not follow redirects. Give the final address of your site: if you scan `example.com` and it sends visitors to `www.example.com`, or `http` to `https`, most checks read only the empty redirect and find nothing, and some report something false, even as HIGH or CRITICAL.
 - Many checks take status 200 as proof that a file or an address exists. If your site answers unknown addresses with status 200 instead of 404, the report holds many false findings, CRITICAL ones too. Open the address in a browser before you believe such a finding.
 - `--out` must point inside the current folder or your user folder. With another folder the scan runs to the end and then writes no report. `WPSECSCAN_ALLOW_ANY_OUT=1` lifts this.
 - `--proxy` covers the main HTTP client only. Some checks, the login of the authenticated check included, connect directly, so a proxy does not hide your address. SOCKS5 needs the extra package `httpx-socks` or `socksio`, so it does not work with the Windows `.exe`.
@@ -508,17 +510,17 @@ Read in the code of v2.9.1 on 2026-12-29.
 - `wpsecscan sites add` keeps saved passwords and tokens as plain text in `sites.json`. Only Windows with `pywin32` seals them, and then all under one name: the last secret you save, a mail password of the digest included, replaces the others. So save only one.
 - No alert about new CVEs is ever sent: `db subscribe` stores an address, and `db alert-check` compares with a list that nothing fills.
 - The findings digest cannot be sent: `digest test` and `digest send` end with an error.
-- `schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\Windows\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.
-- `kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install. With the `.exe` no scan runs; `kev` can only show matches from an older saved scan, if there is one.
-- A finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent. Bugzilla 5.0 and 5.2 do not read the API key in the place where the scanner puts it, so nothing is filed there. Trac needs its XML-RPC plugin.
+- `schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\Windows\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.
+- `kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install (`slack-app` posts an empty reply even then). With the `.exe` no scan runs; `kev` and `tournament` can only show results from an older saved scan, if there is one.
+- With the `--push-*` options a finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent (ServiceNow does not). The GUI's own GitHub option does not use this list: it files every finding again after each scan. Bugzilla 5.0 and 5.2 do not read the API key in the place where the scanner puts it, so nothing is filed there. Trac needs its XML-RPC plugin.
 - GitHub code scanning rejects the SARIF file: each location is a web address, not a file of a repository. DefectDojo reads it, but there critical findings become High, low become Info and info become Medium.
-- The Excel report, and the Word report with `python-docx`, fail when a finding quotes a binary file, such as an exposed `backup.zip`. The scan then ends with an error after the HTML and JSON reports are written.
+- The Excel report, and the Word report with `python-docx`, fail when a finding quotes a binary file, such as an exposed `backup.zip`. The scan then ends with an error after the HTML and JSON reports are written: later outputs are not made, and with `--file` the sites that follow are not scanned.
 - A login adds little today. An application password reads only the list of users. The real password opens wp-admin instead, where the scanner reports if new users become administrators by default and, with wp-admin in English, lists the administrators if there is more than one, but on WordPress 6.8 no plugins, updates or Site Health items. The companion plugin gives the plugin list with plugin updates that are waiting, and critical Site Health items, without the tests for outdated WordPress, plugins, themes and PHP.
 - A token of the companion plugin lasts 60 minutes and has 10 uses by default. WordPress runs the plugin's token check twice for each request, so it answers 5. One scan asks for about 30, so with the default setting most answers are missing (set the limit to 60 or more), and a token saved for a weekly scan has expired by then.
-- The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. For two-factor login it knows only some plugins, such as Two-Factor and Solid Security; administrators who use Wordfence or WP 2FA are reported as having none. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).
+- The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. For two-factor login it has two lists. The list of administrators holds only the first 500 accounts by login name and does not know Wordfence and WP 2FA, so those who use them are reported as having none. The other list knows only Wordfence Login Security, WP 2FA and the free Solid Security, so a site with the plugin Two-Factor or the full Wordfence plugin is told that no 2FA plugin is active. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).
 - The file monitor (`--continuous`) uses that token too, so with the default setting it reads nothing more after 5 polls, and nothing at all after 60 minutes, but keeps running. It watches only the folders of plugins and themes, not must-use plugins, WordPress itself, `wp-config.php` or uploads. There it leaves out files over 2 MB and, unless you change the option `wpsecscan_companion_file_monitor_exclude`, the folders `vendor`, `node_modules`, `cache`, `dist`, `build` and `.git`.
 - None of the 7 `wpsecscan ai` names calls a language model. `injection-check`, `control-map` and `visual-diff` work with fixed rules; `remediation`, `plan`, `drift` and `waf-rule` always answer "skipped", and so do the AI items in the right-click menu of the GUI.
-- With an OpenAI key and no Anthropic key the scanner uses `gpt-4o-mini`, which OpenAI shuts down on 14 January 2027. From then on set an Anthropic key, or use Ollama and unset the OpenAI key, because an OpenAI key goes before Ollama.
+- With an OpenAI key and no Anthropic key the scanner uses `gpt-4o-mini`, which OpenAI shuts down on 14 January 2027. From then on set an Anthropic key. Or use Ollama with its model `llama3`: set `WPSECSCAN_OLLAMA_URL` and unset the OpenAI key, because an OpenAI key goes before Ollama.
 - `WPSECSCAN_NO_AI=1` does not stop `ai-triage` and `ai-agent`. To switch off every call to a language model, unset the API keys and the Ollama address.
 - `--prove` sends extra requests for two checks only, SQL injection and SSRF, and its result is a hint, not proof: a page that is merely slow is reported as `mysql_version_family=8.x`, and any HTML page, an error page too, counts as "Internal localhost reachable". For path traversal and reflected XSS it asks the scan's own cache again, so the word "deterministic" in the report proves nothing new. The result is in the HTML and JSON report; no separate file is written.
 - `--aggressive` is dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai (not every Akamai site has one), unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set. It is not dropped for Wordfence: that plugin adds no header the scanner could see, so the attack probes are sent and can lock out your address. The report does not say so, and the command line normally does not show it. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing; those are named in the report.
@@ -530,6 +532,7 @@ Read in the code of v2.9.1 on 2026-12-29.
 - `mobile-api`, the mobile companion of the GUI and `slack-app` listen on all network interfaces by default. `--host 127.0.0.1` keeps `mobile-api` and `slack-app` local.
 - The webhook of the GUI and the daemon sends a message in Slack's form. Teams addresses are refused, and PagerDuty needs a field that is not sent. A plain Discord webhook address expects another form too (not tried).
 - In the GUI, "Diff w/ last" compares a scan with itself and so shows no difference. Use Tools, Snapshot diff, or `wpsecscan compare`.
+- In a pip install the GUI's "Schedule recurring scan" registers a task that cannot run, and says that it worked: it calls Python with your address and without the scanner (read in the code, not tried). The Windows `.exe` calls `wpsecscan.exe`, which must lie in the same folder.
 - In the HTML report the filter button `medium` does nothing, and the button `info` hides medium findings too. The search misses findings in closed sections, such as those that hold only low or info findings: click "Expand all" first.
 - The confidence of a finding never reaches "high" in a normal scan, also not for a confirmed one.
 - The proxy you enter in the GUI is used until you close it. After a restart it is still in the settings file, but scans connect directly.

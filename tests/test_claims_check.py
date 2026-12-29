@@ -271,3 +271,43 @@ def test_site_check_reports_retired_phrases_and_an_old_limits_copy(tmp_path):
     problems = mod.check_site(ROOT, tmp_path)
     assert len(problems) == 2, problems
     assert "retired phrase" in problems[0] and "known-limits.json" in problems[1]
+
+
+@pytest.mark.parametrize("text, wrong", [
+    ("```\nwpsecscan https://example.com\n```\n", True),
+    ("run `wpsecscan.exe https://example.com --json-only`\n", True),
+    ('- run: wpsecscan "${{ vars.TARGET_URL }}" --json-only\n', True),
+    ("wpsecscan --file sites.txt --out reports\n", True),
+    ("python run.py https://example.com\n", True),
+    ("wpsecscan https://example.com \\\n    --auth-user admin\n", True),
+    ("wpsecscan https://example.com \\\n    --quiet\n", False),
+    ("wpsecscan https://example.com -q\n", False),
+    ('wpsecscan "https://example.com"\n', True),
+    ("wpsecscan --json-only --out reports https://example.com\n", True),
+    ("wpsecscan --out reports --file sites.txt\n", True),
+    ("wpsecscan \\\n  https://example.com\n", True),
+    ("wpsecscan https://example.com   # add --quiet\n", True),
+    ("wpsecscan --quiet --out reports https://example.com\n", False),
+    ("wpsecscan --diff old.json new.json\n", False),
+    ("cosign verify-blob wpsecscan.exe \\\n  --certificate-oidc-issuer https://example.com\n", False),
+    ("wpsecscan kev https://example.com\n", False),
+    ("wpsecscan only cookies https://example.com\n", False),
+    ("git clone https://github.com/bryanflowers/wpsecscan\nhttps://example.com\n", False),
+])
+def test_scan_examples_need_quiet_while_the_limit_stands(tmp_path, text, wrong):
+    mod = _load()
+    f = tmp_path / "README.md"
+    f.write_text(text, encoding="utf-8")
+    found = mod._scan_examples(f, "README.md", {"limits": [{"id": mod.CRASH_LIMIT}]})
+    assert bool(found) is wrong, found
+    assert mod._scan_examples(f, "README.md", {"limits": []}) == []
+
+
+def test_site_check_reports_a_scan_example_without_quiet(tmp_path):
+    mod = _load()
+    if not any(e["id"] == mod.CRASH_LIMIT for e in mod.load_limits(ROOT)["limits"]):
+        pytest.skip("the fault is repaired")
+    page = tmp_path / "src" / "pages" / "index.astro"
+    page.parent.mkdir(parents=True)
+    page.write_text("<code>wpsecscan https://example.com</code>\n", encoding="utf-8")
+    assert any("without --quiet" in p for p in mod.check_site(ROOT, tmp_path))

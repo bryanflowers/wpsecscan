@@ -32,7 +32,7 @@ The release also carries the wheel, the sdist, `SHA256SUMS.txt`, the
 ```bash
 git clone https://github.com/bryanflowers/wpsecscan
 cd wpsecscan
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate   # Linux / macOS
 pip install -e ".[all]"
 wpsecscan --demo
 ```
@@ -44,14 +44,16 @@ image locally:
 
 ```bash
 docker build -t wpsecscan .
-docker run --rm wpsecscan https://example.com
+docker run --name wps wpsecscan https://example.com --quiet --out reports
+docker cp wps:/home/wpsec/reports .
+docker rm wps
 ```
 
 With compose, set the target in `docker-compose.yml` (or `WPSEC_TARGET` in
 a `.env` file) and run `docker compose run --rm wpsecscan`. As shipped, this
 command runs the scan, then ends in an error and writes no report. To fix it,
-add `WPSECSCAN_ALLOW_ANY_OUT: "1"` under `environment` in
-`docker-compose.yml`. On Linux the `./reports` folder must also be writable by
+add `--quiet` under `command` and `WPSECSCAN_ALLOW_ANY_OUT: "1"` under
+`environment` in `docker-compose.yml`. On Linux the `./reports` folder must also be writable by
 user ID 10001. The command also passes `--aggressive`, which needs ownership
 consent.
 
