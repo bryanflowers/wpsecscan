@@ -33,12 +33,20 @@ python -m pip install --user wpsecscan
 wpsecscan --version
 ```
 
+Homebrew, Debian (from 12) and Ubuntu (from 23.04) refuse this. There, use
+`pipx install wpsecscan` or a virtual environment.
+
 For the headless DOM-XSS check and your own headless templates (both run only with `--aggressive`; the templates also need
 `wpsecscan[yaml]`):
 ```
 python -m pip install --user 'wpsecscan[browser]'
 playwright install chromium
 ```
+
+On Debian and Ubuntu, `playwright install --with-deps chromium` also installs the system
+libraries that the browser needs. Where you use pipx, run
+`pipx install --force --include-deps 'wpsecscan[browser]'` first; it makes the
+`playwright` command available.
 
 ## From source
 

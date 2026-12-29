@@ -23,7 +23,7 @@ The GUI has no snooze key. The `wpsecscan snooze` command lists, imports
 ## Exporting
 
 1. `Ctrl+Shift+E` exports Markdown. CSV and SARIF have their own buttons above the
-   findings; File > Export As has other formats, such as SPDX and CEF.
+   findings; File > Export As has other formats, such as CEF.
 2. In the Markdown file dialog, `Tab` to the filename input. Type, `Enter`.
 
 ## Most-used shortcuts

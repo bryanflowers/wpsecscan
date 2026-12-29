@@ -16,7 +16,7 @@ in [CHANGELOG.md](../CHANGELOG.md).
 - **3 new CLI subcommand families** wire the previously-dead v28
   modules to real CLI surface:
   - `wpsecscan emit <FORMAT> <REPORT.json>` — 14 formats including
-    SPDX SBOM, in-toto, CEF, LEEF, CAB, risk-CSV, HIPAA / FedRAMP /
+    SPDX-style JSON, in-toto, CEF, LEEF, CAB, risk-CSV, HIPAA / FedRAMP /
     Cyber Essentials Plus / Essential 8 mappings.
   - `wpsecscan push <PROVIDER> <REPORT.json>` — 13 destinations:
     GitLab CI, CircleCI, Azure DevOps, Buildkite, Shortcut, Plane,

@@ -25,6 +25,8 @@ From this point on:
 - **Mondays at 03:00** local time the sites added with `--weekly` are scanned
   (pip install). On Windows this scan leaves no report in v2.9.1; see
   [weekly scans](weekly-scans.md#schedule).
+- On Linux both timers run only while you are logged in, unless you run
+  `loginctl enable-linger` once.
 
 ## Manual commands
 
@@ -47,7 +49,7 @@ Output:
 ### Force refresh
 
 ```bash
-wpsecscan db update       # downloads the nightly feed; adds Patchstack data if a token is set
+wpsecscan db update       # downloads the nightly feed
 wpsecscan db signatures   # exploit_signatures.json from GitHub raw (no check reads this copy)
 ```
 
@@ -57,13 +59,10 @@ In v2.9.1 `wpsecscan db subscribe WEBHOOK_URL` saves a webhook and
 `wpsecscan db alert-check` runs, but no alert is sent.
 `wpsecscan db unsubscribe WEBHOOK_URL` removes a saved webhook.
 
-## API keys (optional)
+## API keys
 
-Setting this env var adds Patchstack data to the CVE DB:
-
-```bash
-export WPSECSCAN_PATCHSTACK_TOKEN=ps_...    # Patchstack premium feed
-```
+No key is needed. `WPSECSCAN_PATCHSTACK_TOKEN` adds nothing in v2.9.1: the address it is
+used with returns a web page, not data.
 
 OSV.dev needs no key. The Wordfence API the scanner used is withdrawn.
 

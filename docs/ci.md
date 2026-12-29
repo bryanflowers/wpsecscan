@@ -46,11 +46,13 @@ pipeline {
   stages {
     stage('WPSecScan') {
       steps {
-        sh 'pip install wpsecscan'
-        sh 'wpsecscan "${TARGET_URL}" --json-only --out reports --fail-on critical'
-        archiveArtifacts artifacts: 'reports/**'
+        sh 'python3 -m venv .venv && .venv/bin/pip install wpsecscan'
+        sh '.venv/bin/wpsecscan "${TARGET_URL}" --json-only --out reports --fail-on critical'
       }
     }
+  }
+  post {
+    always { archiveArtifacts artifacts: 'reports/**' }
   }
 }
 ```
@@ -69,6 +71,8 @@ pipeline {
 `2` when any finding is at or above that severity. Templates
 for GitLab CI, Jenkins and Azure DevOps are in the repository's `ci/`
 directory. The GitLab and Jenkins ones run `git clone` in an image without git, so add
-git to it; the Jenkins one also expects the credentials `wpscan-token` and
+git to it. In the GitLab one also delete the lines `reports:` and `junit: reports/*.json`,
+because GitLab expects XML there. The Jenkins one installs as a user who may lack the
+right to do so (not tried); it also expects the credentials `wpscan-token` and
 `patchstack-token`. They require `WPSEC_TARGET` / `TARGET_URL` to be set and have
 no default target. Only point them at sites you own or are authorised to test.

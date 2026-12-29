@@ -63,7 +63,7 @@ attests the artifacts it downloads from the release; there is no
 separate attestation file on the release page.
 
 ```bash
-# Needs the GitHub CLI (gh)
+# Needs the GitHub CLI (gh), logged in to a GitHub account (gh auth login)
 gh attestation verify wpsecscan.exe --owner bryanflowers
 ```
 

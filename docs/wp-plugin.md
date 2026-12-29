@@ -6,7 +6,8 @@ token-protected REST endpoints for WPSecScan to pull diagnostics.
 Without it, the scanner guesses plugin versions from asset URLs and
 `readme.txt`. With it, the report can also get the server's own plugin list,
 the core version, administrators without 2FA (only some two-factor plugins are
-recognised) and critical Site Health items.
+recognised) and critical Site Health items, without the tests for outdated WordPress,
+plugins, themes and PHP (they fail there).
 Read [the token limit](#token-limit) first: with the default setting this data
 is missing.
 
@@ -61,7 +62,7 @@ more. A higher number also lets the token be used more often if it leaks. See al
 | `users[]` | login, email_hash, roles, last_login, 2fa_enabled |
 | `cron[]` | hook, next_run, schedule |
 | `auth_filters` | active `authenticate` / `wp_authenticate` filters |
-| `site_health` | critical and recommended results of the direct Site Health tests |
+| `site_health` | critical and recommended results of the direct Site Health tests, without those for outdated WordPress, plugins, themes and PHP (they fail there) |
 | `config_constants` | sanitised wp-config constants (no secrets) |
 
 See the plugin source at [wp-plugin/wpsecscan-companion](https://github.com/bryanflowers/wpsecscan/tree/main/wp-plugin) for the exact field list.

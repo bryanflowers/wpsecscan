@@ -55,7 +55,8 @@ and the task does not set that folder:
   not write. The scan ends with an error and leaves no report.
 - **macOS**: the job sets no folder either. We have not tried it.
 - **Linux**: systemd starts user services in your home folder, so the reports are
-  in `~/wpsecscan-reports`.
+  in `~/wpsecscan-reports`. The timers run only while you are logged in; on a server
+  also run `loginctl enable-linger` once.
 
 On Windows and macOS, make your own scheduled job instead: go to a folder of
 yours, then run `wpsecscan sites scan` (pip install; the `.exe` cannot run it).

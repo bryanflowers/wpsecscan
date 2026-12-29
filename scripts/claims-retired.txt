@@ -271,6 +271,7 @@ README.md	Read-only proof
 README.md	Needs Python 3.10 or later. In PowerShell
 README.md	It reports the names of the administrators
 README.md	A copy of each scan, for `compare`
+README.md	for example for GitHub code scanning
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -393,6 +394,7 @@ ROADMAP.md	Annual State of WP Security report
 ROADMAP.md	"Request a check" voting page
 ROADMAP.md	- Discord: TBD
 ROADMAP.md	keeps Defender FP rate low
+SDK.md	SARIF 2.1.0 for GitHub Code Scanning
 SDK.md	from wpsecscan import scan
 SDK.md	# passive only
 SDK.md	deep_throttle_attempts=120, deep_throttle_pacing_s=10.0
@@ -480,6 +482,7 @@ docs/auto-update.md	# Or temporarily pause it:
 docs/auto-update.md	# Block all network from the scanner (air-gapped mode):
 docs/auto-update.md	REST calls to wordfence.com / patchstack.com
 docs/auto-update.md	your tracked sites are never sent
+docs/auto-update.md	adds Patchstack data
 docs/ci.md	Scan complete, clean or info-only
 docs/ci.md	Ready-made templates
 docs/cli.md	List the checks that would run, then exit
@@ -543,6 +546,7 @@ docs/data-sources.md	Don't fetch anything; use only embedded fallback
 docs/data-sources.md	daily 02:00 UTC DB refresh + weekly
 docs/data-sources.md	every source above permits redistribution
 docs/data-sources.md	each one in `_sources` per entry
+docs/data-sources.md	the Patchstack add-on for
 docs/data-sources.md	1,000 req/min anonymous
 docs/data-sources.md	CC0 (public domain)
 docs/data-sources.md	CC0 (canonical CVE source)
@@ -773,6 +777,8 @@ site:src/pages/compare.astro	+ <code class="text-terminal-green">CHANGELOG.md</c
 site:src/pages/compare.astro	`${release.proof_helpers} (--prove)`
 site:src/pages/docs.astro	failed-login addresses, backup status
 site:src/pages/docs.astro	Burp Suite (scope export
+site:src/pages/docs.astro	for code-scanning UIs
+site:src/pages/docs.astro	SBOM, in-toto, CEF
 site:src/pages/docs.astro	Three ways: pip, the Windows .exe
 site:src/pages/docs.astro	Walk every check with a synthetic site
 site:src/pages/docs.astro	Scan your site (passive checks only by default)
@@ -924,5 +930,6 @@ site:src/pages/roadmap.astro	Longer term (v3.0.0, no date set)
 site:src/pages/roadmap.astro	E&amp;O insurance program
 site:src/pages/roadmap.astro	inaugural edition
 site:src/pages/roadmap.astro	works on every subcommand
+site:src/pages/verify.astro	no extra tooling
 site:src/pages/verify.astro	PyInstaller builds are not byte-reproducible
 site:src/pages/verify.astro	will not match ours hash-for-hash

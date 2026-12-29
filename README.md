@@ -47,7 +47,7 @@ these fits your site:
   the last two parts as your domain, so it looks up `co.uk` and requests up to
   25 hosts that belong to other people:
   `wpsecscan check disable subdomains`. A few other checks still look up that domain,
-  so ignore what they report about it.
+  and `email_security_deep` requests one host of it. Ignore what they report about it.
 - **Your site publishes an OpenAPI file.** The `openapi_scanner` check calls up
   to 50 of the listed routes with the listed method, DELETE included, and a route that is
   written as a full address on another host is called there:
@@ -66,16 +66,19 @@ pip install wpsecscan
 wpsecscan --version
 ```
 
+Homebrew, Debian (from 12) and Ubuntu (from 23.04) refuse `pip install` outside a virtual
+environment. There, use `pipx install wpsecscan` or make a virtual environment first.
+
 Optional extras, for example `pip install "wpsecscan[yaml]"`:
 
 | Extra | For |
 |-------|-----|
 | `[pdf]` | PDF output (reportlab); without it the executive report is an HTML file |
-| `[browser]` | the headless DOM-XSS check (Playwright; also run `playwright install chromium`) |
+| `[browser]` | the headless DOM-XSS check (Playwright; also run `playwright install chromium`; see [docs/install.md](docs/install.md) for Linux) |
 | `[yaml]` | YAML files: daemon config, policy, workflows and your own templates |
-| `[ui]` | the tray icon of the GUI |
+| `[ui]` | the tray icon of the GUI (Python 3.10 to 3.14) |
 | `[ops]` | redis, for the `wpsecscan worker` URL queue |
-| `[all]` | all extras listed in `pyproject.toml` except `test` |
+| `[all]` | all extras listed in `pyproject.toml` except `test` (Python 3.10 to 3.14) |
 
 ### Option B: Windows binaries
 
@@ -190,7 +193,7 @@ when a finding is at least that severe, and with 0 when none is.
 - **Known CVEs**: installed versions against a local list. The program ships a
   small list; `wpsecscan --update-db` replaces it with the aggregated feed. See
   [what the feed holds today](https://wpsecscan.com/docs/#cve-feed). JSON reports
-  add CISA KEV and EPSS data.
+  add CISA KEV and EPSS data, except for CVEs that only WPScan reports.
 - **Aggressive** (`--aggressive`, with consent): SQL injection, reflected XSS,
   SSRF, path traversal, open redirect, template injection, NoSQL operators, path
   bypass, parallel requests, 10 well-known default logins, 307 exploit
@@ -220,9 +223,9 @@ for it.
 | (default) | `wpsecscan-<host>-<ts>.html` | Report for the browser, with copy and print buttons |
 | (default) | `wpsecscan-<host>-<ts>.json` | All findings with confidence and tags |
 | `--csv` | `wpsecscan-<host>-<ts>.csv` | Spreadsheet; cells are escaped against formula injection |
-| `--sarif` | `wpsecscan-<host>-<ts>.sarif` | SARIF 2.1.0, for example for GitHub code scanning |
+| `--sarif` | `wpsecscan-<host>-<ts>.sarif` | SARIF 2.1.0. GitHub code scanning rejects it, because each location is a web address and not a file of the repository |
 | `--md` | `wpsecscan-<host>-<ts>.md` | Markdown |
-| `--xlsx` | `wpsecscan-<host>-<ts>.xlsx` | Excel workbook with a sheet per OWASP category |
+| `--xlsx` | `wpsecscan-<host>-<ts>.xlsx` | Excel workbook with a sheet per OWASP category. It fails when a finding quotes a binary file, such as an exposed `backup.zip` |
 | `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | The hosts in the report as a Burp-style scope list in XML (loading it in Burp is not tried) |
 | `--exec-pdf` | `wpsecscan-<host>-<ts>-exec.pdf` | One-page summary; an HTML file without `reportlab` |
 | `--har FILE` | `FILE` | Requests of the main HTTP client, without cookies and authorization headers. `--replay-har` sends the requests of such a file again, writes included, but without some of the query strings and with different bodies |
@@ -234,7 +237,7 @@ for it.
 ```powershell
 # Convert it to one of 14 emit formats (`wpsecscan emit --help` lists them)
 wpsecscan emit cef report.json --out events.cef
-wpsecscan emit spdx-sbom report.json --out sbom.json
+wpsecscan emit spdx-sbom report.json --out sbom.json   # SPDX-style JSON; validators may reject it
 
 # Send it, or write a file for another tool. Most need environment variables first:
 # `wpsecscan push --help` lists them, except for sentry, datadog and defectdojo
@@ -252,11 +255,14 @@ wpsecscan ai control-map report.json --framework pci     # or iso27001
 
 `--push-jira`, `--push-linear`, `--push-servicenow`, `--push-github`,
 `--push-redmine`, `--push-bugzilla` and `--push-trac` file findings during a scan. A finding
-filed in one of them is not filed in a second one (ServiceNow excepted).
+filed in one of them is not filed in a second one (ServiceNow excepted). Bugzilla 5.0
+and 5.2 do not read the API key in the place where the scanner puts it, so nothing is
+filed there.
 
 Language models are optional. `--ai-explain-for`, `ai-triage` and `ai-agent` use your
 own OpenAI or Anthropic key or your own Ollama server, and send it findings of your
 site. Each `ai-triage` command is off until you switch it on with `wpsecscan ai-options set`.
+With an OpenAI key and no Anthropic key they use `gpt-4o-mini`, which OpenAI shuts down on 14 January 2027.
 Unset the keys and the Ollama address to switch everything off; see [docs/ai.md](docs/ai.md).
 
 ## Scan again and again

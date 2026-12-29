@@ -51,7 +51,7 @@
       },
       {
         "id": "default-subdomains",
-        "text": "`subdomains` takes the last two parts of the host name as your domain. For `shop.example.co.uk` it looks up `co.uk`, and for `myblog.wordpress.com` it looks up `wordpress.com`; then it requests up to 25 hosts that belong to other people. For such an address switch it off first: `wpsecscan check disable subdomains`. A few other checks still look up that domain, so ignore what they report about it.",
+        "text": "`subdomains` takes the last two parts of the host name as your domain. For `shop.example.co.uk` it looks up `co.uk`, and for `myblog.wordpress.com` it looks up `wordpress.com`; then it requests up to 25 hosts that belong to other people. For such an address switch it off first: `wpsecscan check disable subdomains`. A few other checks still look up that domain, and `email_security_deep` requests the host `mta-sts.` of it (`wpsecscan check disable email_security_deep` stops that). Ignore what they report about it.",
         "proof": [
           "wpsecscan/checks/subdomains.py:151-152",
           "wpsecscan/checks/subdomains.py:231",
@@ -160,7 +160,7 @@
     },
     {
       "id": "proxy-partial",
-      "text": "`--proxy` covers the main HTTP client only. Some checks, the login of the authenticated check included, connect directly, so a proxy does not hide your address. SOCKS5 needs the extra package `httpx-socks` or `socksio`.",
+      "text": "`--proxy` covers the main HTTP client only. Some checks, the login of the authenticated check included, connect directly, so a proxy does not hide your address. SOCKS5 needs the extra package `httpx-socks` or `socksio`, so it does not work with the Windows `.exe`.",
       "proof": [
         "wpsecscan/checks/authenticated.py:301",
         "wpsecscan/checks/subdomains.py:107",
@@ -233,14 +233,32 @@
     },
     {
       "id": "issue-push",
-      "text": "A finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent.",
+      "text": "A finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent. Bugzilla 5.0 and 5.2 do not read the API key in the place where the scanner puts it, so nothing is filed there. Trac needs its XML-RPC plugin.",
       "proof": [
-        "wpsecscan/issue_push.py:26-60"
+        "wpsecscan/issue_push.py:26-60",
+        "wpsecscan/issue_push.py:305-308"
+      ]
+    },
+    {
+      "id": "sarif",
+      "text": "GitHub code scanning rejects the SARIF file: each location is a web address, not a file of a repository. DefectDojo reads it, but there critical findings become High, low become Info and info become Medium.",
+      "proof": [
+        "wpsecscan/reporters/sarif.py:10-16",
+        "wpsecscan/reporters/sarif.py:52"
+      ]
+    },
+    {
+      "id": "excel-word",
+      "text": "The Excel report, and the Word report with `python-docx`, fail when a finding quotes a binary file, such as an exposed `backup.zip`. The scan then ends with an error after the HTML and JSON reports are written.",
+      "proof": [
+        "wpsecscan/checks/exposed_files.py:111",
+        "wpsecscan/__main__.py:421",
+        "wpsecscan/__main__.py:444"
       ]
     },
     {
       "id": "login",
-      "text": "A login adds little today. An application password reads only the list of users. The real password opens wp-admin instead, where the scanner reports if new users become administrators by default and, with wp-admin in English, lists the administrators if there is more than one, but on WordPress 6.8 no plugins, updates or Site Health items. The companion plugin gives the plugin list with plugin updates that are waiting, and critical Site Health items.",
+      "text": "A login adds little today. An application password reads only the list of users. The real password opens wp-admin instead, where the scanner reports if new users become administrators by default and, with wp-admin in English, lists the administrators if there is more than one, but on WordPress 6.8 no plugins, updates or Site Health items. The companion plugin gives the plugin list with plugin updates that are waiting, and critical Site Health items, without the tests for outdated WordPress, plugins, themes and PHP.",
       "proof": [
         "wpsecscan/checks/authenticated.py:35",
         "wpsecscan/checks/authenticated.py:441-504",
@@ -257,8 +275,9 @@
     },
     {
       "id": "companion-data",
-      "text": "The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran.",
+      "text": "The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).",
       "proof": [
+        "wp-plugin/wpsecscan-companion/includes/diagnostics.php:204-240",
         "wp-plugin/wpsecscan-companion/includes/rest.php:585-620",
         "wp-plugin/wpsecscan-companion/includes/rest.php:664-695"
       ]
@@ -280,6 +299,14 @@
         "wpsecscan/ai_v28.py:82",
         "wpsecscan/ai_v28.py:382",
         "wpsecscan/ai_v28.py:429"
+      ]
+    },
+    {
+      "id": "ai-openai",
+      "text": "With an OpenAI key and no Anthropic key the scanner uses `gpt-4o-mini`, which OpenAI shuts down on 14 January 2027. From then on set an Anthropic key, or use Ollama and unset the OpenAI key, because an OpenAI key goes before Ollama.",
+      "proof": [
+        "wpsecscan/ai_assist.py:45",
+        "wpsecscan/ai_assist.py:126-134"
       ]
     },
     {
@@ -310,6 +337,22 @@
         "wpsecscan/scanner.py:209-226",
         "wpsecscan/scanner.py:228-252",
         "wpsecscan/scanner.py:425-443"
+      ]
+    },
+    {
+      "id": "osv-fallback",
+      "text": "When the CVE feed cannot be reached, `db update` asks OSV.dev under package names that OSV does not know, so this fallback finds nothing. A Patchstack token adds nothing either: the address it is used with returns a web page, not data.",
+      "proof": [
+        "wpsecscan/db.py:290-304",
+        "wpsecscan/db.py:362-376"
+      ]
+    },
+    {
+      "id": "wpscan-kev",
+      "text": "Known CVEs that only WPScan reports (with your WPScan token) are not compared with the CISA KEV list and get no EPSS score: WPScan gives the numbers without `CVE-`, and the report looks for the full form.",
+      "proof": [
+        "wpsecscan/checks/plugin_cves.py:376-387",
+        "wpsecscan/reporters/json_out.py:17-31"
       ]
     },
     {
@@ -489,9 +532,10 @@
     },
     "hibp": {
       "state": "less",
-      "text": "Without `--hibp-token` or `WPSECSCAN_HIBP_TOKEN` it looks nothing up and only prints links for you to check by hand.",
+      "text": "Without `--hibp-token` or `WPSECSCAN_HIBP_TOKEN` it looks nothing up and only prints links for you to check by hand. With a token it asks for the WordPress user names, but the service searches e-mail addresses, so \"no breaches\" says nothing.",
       "proof": [
-        "wpsecscan/__main__.py:1349"
+        "wpsecscan/__main__.py:1349",
+        "wpsecscan/checks/hibp.py:16"
       ]
     },
     "core_cves": {
@@ -546,9 +590,10 @@
     },
     "core_tampering": {
       "state": "less",
-      "text": "With `--aggressive` it requests listed paths and searches the replies for backdoor code; no file is compared. A CRITICAL for `/wp-admin/install.php` can be false.",
+      "text": "With `--aggressive` it requests listed paths and searches the replies for backdoor code; no file is compared. On a normal site it reports a false CRITICAL for `/wp-admin/install.php`, whose page only says \"Already Installed\", unless the server blocks that file.",
       "proof": [
-        "wpsecscan/checks/core_tampering.py:103-113",
+        "wpsecscan/checks/core_tampering.py:43-44",
+        "wpsecscan/checks/core_tampering.py:96-113",
         "wpsecscan/checks/core_tampering.py:126"
       ]
     },
@@ -1470,9 +1515,9 @@
     },
     "osint_enrich": {
       "state": "less",
-      "text": "The search for bounty programmes only tries the first part of the host name (often `www`) as a page name, so a hit can be someone else's. For a www address the certificate search can miss yours.",
+      "text": "On Python 3.11 or later and with the `.exe` it reports a bounty programme on Intigriti for almost any site, because Intigriti answers every name with a page. HackerOne and Bugcrowd are asked only for the first part of the host name (often `www`), so a hit can be someone else's. For a www address the certificate search can miss yours.",
       "proof": [
-        "wpsecscan/integrations/osint.py:78-80",
+        "wpsecscan/integrations/osint.py:78-85",
         "wpsecscan/integrations/osint.py:104"
       ]
     },
@@ -2162,9 +2207,24 @@
         "wpsecscan/checks/openapi_scanner.py:98-121",
         "wpsecscan/checks/openapi_scanner.py:130"
       ]
+    },
+    "dom_xss_headless": {
+      "state": "less",
+      "text": "If the browser cannot start, for example because Linux lacks system libraries, it still reports that no marker fired. On Debian and Ubuntu `playwright install --with-deps chromium` installs them.",
+      "proof": [
+        "wpsecscan/checks/dom_xss_headless.py:55-59",
+        "wpsecscan/checks/dom_xss_headless.py:141-147"
+      ]
     }
   },
   "commands": {
+    "emit": {
+      "text": "`spdx-sbom` lists the titles of findings, not each plugin and theme, and SPDX validators reject it when there are any. QRadar cannot split the fields of `leef`. `cef` puts a web address in the field `src`, where the format wants an IP address.",
+      "proof": [
+        "wpsecscan/compliance_v28.py:149-182",
+        "wpsecscan/compliance_v28.py:221-250"
+      ]
+    },
     "digest": {
       "text": "Saves settings, but no digest is ever sent.",
       "proof": [
@@ -2290,7 +2350,7 @@
       ]
     },
     "import-pentest": {
-      "text": "Reads a Burp issues export or a ZAP report, both as XML. It does not read project files.",
+      "text": "Reads a Burp issues export or a ZAP report, both as XML. It does not read project files. Alerts that ZAP rates as informational come in as medium.",
       "proof": [
         "wpsecscan/importers/burp_zap.py:64-105"
       ]
@@ -2360,7 +2420,7 @@
       ]
     },
     "push": {
-      "text": "`osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases, and `gitlab-ci` and `nuclei` write local files.",
+      "text": "`osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases, and `gitlab-ci` and `nuclei` write local files. Nuclei refuses the files of `nuclei`, because they name no author. Datadog refuses the incident of `datadog`, because a required field is missing. `wiz` posts the scanner's own JSON, without a login, to an address you give; it does not use the API of Wiz.",
       "proof": [
         "wpsecscan/integrations_v28.py:288",
         "wpsecscan/integrations_v28.py:323",
@@ -2409,7 +2469,7 @@
       ]
     },
     "--patchstack-token": {
-      "text": "Used by `--update-db`, not by a scan. `db update` ignores it and reads `WPSECSCAN_PATCHSTACK_TOKEN`.",
+      "text": "Adds nothing: the address it is used with returns a web page, not data.",
       "proof": [
         "wpsecscan/__main__.py:1775",
         "wpsecscan/__main__.py:5673"
@@ -2480,7 +2540,7 @@
       ]
     },
     "--proxy": {
-      "text": "Main HTTP client only. SOCKS5 needs `httpx-socks` or `socksio`.",
+      "text": "Main HTTP client only. SOCKS5 needs `httpx-socks` or `socksio` and does not work with the Windows `.exe`.",
       "proof": [
         "wpsecscan/http.py:67-71"
       ]
@@ -2516,7 +2576,7 @@
       ]
     },
     "--replay-har": {
-      "text": "Sends every recorded request again, writes included. A HAR file from a browser goes out with the same address, headers (cookies too) and body. In a file from the scanner's own `--har` the query strings that a check passed separately are missing, many test payloads among them, and form, JSON and upload bodies differ. Prints status and size for the first 50. Give an address to change the target.",
+      "text": "Sends every recorded request again, writes included. A HAR file from a browser goes out with the same address, headers (cookies too, if the file has them; Chrome leaves them out by default) and body. In a file from the scanner's own `--har` the query strings that a check passed separately are missing, many test payloads among them, and form, JSON and upload bodies differ. Prints status and size for the first 50. Give an address to change the target.",
       "proof": [
         "wpsecscan/__main__.py:1975",
         "wpsecscan/http.py:214",
@@ -2554,13 +2614,13 @@
       ]
     },
     "--live-sync": {
-      "text": "For each site: the HTML report to Confluence, or the score and the number of findings to Notion. Not the dashboard.",
+      "text": "Notion gets the score and the number of findings. The page is emptied first, so after several sites it shows only the last one. Confluence Cloud most likely gets nothing: Atlassian has announced the end of the interface that the scanner uses (not tried). Not the dashboard.",
       "proof": [
         "wpsecscan/__main__.py:584-606"
       ]
     },
     "--vex-export": {
-      "text": "The status is chosen from the severity.",
+      "text": "The status is chosen from the severity. Without a finding that has a CVE the file is not valid OpenVEX: its list is empty.",
       "proof": [
         "wpsecscan/reporters/vex_export.py:31-40"
       ]

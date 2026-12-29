@@ -32,7 +32,7 @@ counts are in the feed header; several sources currently return nothing (see
 │  User's scanner — `wpsecscan db update`             │
 │   1. Try aggregated feed (single round-trip)        │
 │   2. Fall back to Wordfence direct (defence in depth)│
-│   3. Fall back to OSV.dev                           │
+│   3. Fall back to OSV.dev (finds nothing in v2.9.1) │
 │   4. Final fallback: embedded data/plugin_cves.json │
 └─────────────────────────────────────────────────────┘
 ```
@@ -46,7 +46,7 @@ counts are in the feed header; several sources currently return nothing (see
 | **GitHub Security Advisories** | CC BY 4.0 | ✓ fully free | 5,000/hr; needs a token | The newest 500 advisories, filtered to Composer packages (not only WordPress ones) | https://api.github.com/graphql |
 | **Mitre CVE List V5** | CVE Program Terms of Use | ✓ fully free | GitHub API limit | A sample of this year's CVEs that mention WordPress | https://github.com/CVEProject/cvelistV5 |
 | **NVD National Vulnerability Database** | CC0 (US gov public domain) | ✓ fully free | 5 req/30s anonymous, 50/30s with free key | NVD-enriched CVEs with CVSS + CPE | https://services.nvd.nist.gov/rest/json/cves/2.0 |
-| **WPVulnerability.com** | CC0 1.0 | ✓ fully free | None published; one request per run | WordPress plugin entries | https://www.wpvulnerability.com/json/wp-plugin.json |
+| **WPVulnerability.com** | CC0 1.0 | ✓ fully free | None published; one request per run | Nothing: the address that is asked no longer exists | https://www.wpvulnerability.com/json/wp-plugin.json |
 | Patchstack public RSS | Their public RSS at /database/feed was discontinued (returns HTML); we keep the fetcher in case they restore it | discontinued | — | 0 entries currently | https://patchstack.com/database/feed |
 | **CIRCL CVE-Search** | EU public service, free | ✓ fully free | Soft rate-limit (per IP, varies) | Recent CVEs filtered for WP relevance | https://cve.circl.lu/api/last/100 |
 
@@ -103,7 +103,7 @@ By default `wpsecscan db update` does this:
 
 1. Tries the aggregated feed first (single round-trip)
 2. Falls back to Wordfence direct if our feed returned nothing (the Wordfence API has been withdrawn, so this step currently yields nothing)
-3. Falls back to OSV.dev if both of the above came back empty
+3. Falls back to OSV.dev if both of the above came back empty (in v2.9.1 this finds nothing, because it asks for package names that OSV does not know)
 4. Final fallback: embedded `wpsecscan/data/plugin_cves.json`
 
 The schedule for automatic updates is set when the user runs
@@ -130,8 +130,7 @@ see [Current status](#current-status) for a dated snapshot.
   field; the scanner's local cache keeps only per-source counts.
 - **Forkable** — set `WPSECSCAN_AGGREGATED_FEED_URL` to your fork's
   `data-feed` branch raw URL; ship your own.
-- **No paid service is needed** — the Patchstack add-on for `db update` is opt-in
-  via `WPSECSCAN_PATCHSTACK_TOKEN`.
+- **No paid service is needed**. `WPSECSCAN_PATCHSTACK_TOKEN` adds nothing in v2.9.1.
 
 ## Last verified
 

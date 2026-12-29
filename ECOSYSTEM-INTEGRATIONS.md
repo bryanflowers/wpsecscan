@@ -26,14 +26,16 @@ Neither works with v2.9.1; see the
 ## Mac `.app` / Linux `.deb` / `.rpm`
 
 **Status:** not provided. There are no build scripts or packages for these.
-On macOS and Linux install with `pip install wpsecscan`. If you want a
+On macOS and Linux install with `pip install wpsecscan`, or with `pipx install wpsecscan`
+where the system refuses pip outside a virtual environment. If you want a
 frozen binary, `build.ps1` builds the Windows executables with PyInstaller.
 
 ## CI templates
 
 **Status:** templates for GitLab CI, Jenkins and Azure DevOps are in
 `ci/` (`gitlab-ci.yml`, `Jenkinsfile`, `azure-pipelines.yml`). They are
-copy-paste templates with no default target: set `WPSEC_TARGET` (or the
+templates with no default target. In the GitLab one, delete the lines `reports:` and
+`junit: reports/*.json`: GitLab expects XML there. Set the target: set `WPSEC_TARGET` (or the
 Jenkins `TARGET_URL` parameter) to a site you own or are authorised to
 test. Native plugins (Jenkins HPI, GitLab catalogue entries) are not
 built.

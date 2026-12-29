@@ -91,7 +91,7 @@ from wpsecscan.reporters import (
     json_out as json_reporter,     # JSON with KEV/EPSS, OWASP/ATT&CK tags, PCI/NIST/ISO mappings
     markdown as md_reporter,       # GitHub-flavored markdown
     csv_out as csv_reporter,       # formula-injection-safe CSV
-    sarif as sarif_reporter,       # SARIF 2.1.0 for GitHub Code Scanning
+    sarif as sarif_reporter,       # SARIF 2.1.0 (GitHub code scanning rejects it)
     xlsx_out as xlsx_reporter,     # XLSX with per-OWASP-category sheets
 )
 # html, json_out, markdown, csv_out, sarif and xlsx_out have:

@@ -13,6 +13,9 @@ as the user, but WordPress accepts it only for the REST API and XML-RPC. So
 this way reads the user list and nothing from wp-admin, even where the report
 says that it inspected plugins, themes and updates.
 
+Wordfence switches Application Passwords off by default. Allow them in its options
+first (the option "Disable WordPress application passwords").
+
 1. **In WP admin**: Users → Your profile → Application Passwords → "New
    application password" named `WPSecScan` → click Add.
 2. **Copy the 24-character password shown once** (six groups of four).

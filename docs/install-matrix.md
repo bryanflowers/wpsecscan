@@ -21,7 +21,7 @@ PyPI: <https://pypi.org/project/wpsecscan/>. Needs Python 3.10+.
    ```powershell
    gh attestation verify wpsecscan.exe --owner bryanflowers
    ```
-   The `cosign verify-blob` and `SHA256SUMS.txt` checks are in
+   `gh` must be logged in to a GitHub account (`gh auth login`). The `cosign verify-blob` and `SHA256SUMS.txt` checks are in
    [verify-release.md](verify-release.md).
 
 The release also carries the wheel, the sdist, `SHA256SUMS.txt`, the

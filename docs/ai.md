@@ -1,6 +1,7 @@
 # AI / LLM features
 
-WPSecScan supports OpenAI, Anthropic, and Ollama. **You bring your own
+WPSecScan supports OpenAI, Anthropic, and Ollama. With OpenAI it always uses
+`gpt-4o-mini`, which OpenAI shuts down on 14 January 2027. **You bring your own
 key** — the project ships no inference cost.
 
 ## Privacy + safety guards
