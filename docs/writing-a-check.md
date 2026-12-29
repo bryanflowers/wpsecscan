@@ -125,8 +125,8 @@ If your check sends a payload that:
 - Could plausibly trigger an IDS
 
 set the fourth value of its `ALL_CHECKS` tuple to `True`. Such checks need
-ownership consent. A scan runs them with `--aggressive`; `only` and `refix`
-run them without that flag. A scan also skips them when the response headers show
+ownership consent. A scan runs them with `--aggressive`. `only` and `refix` call them
+without that flag too; a check that tests `ctx.get("aggressive")` then sends nothing. A scan also skips them when the response headers show
 Cloudflare or Sucuri, or a `Server` header names Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set.
 Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing.
 

@@ -27,7 +27,8 @@ wpsecscan https://yoursite.com --quiet --auth-user admin --auth-app-password "aB
 
 A crash report in `~/.wpsecscan/logs/` holds the full command line, so also the
 password typed there. To avoid that, leave `--auth-app-password` out and set the
-environment variable `WPSECSCAN_AUTH_APP_PASSWORD`.
+environment variable `WPSECSCAN_AUTH_APP_PASSWORD`. That works for a scan, not for
+`wpsecscan only` or `sites add`.
 
 When done, revoke the App Password in WP admin (the scanner doesn't
 need it again until the next scan).
@@ -39,7 +40,8 @@ wpsecscan https://yoursite.com --quiet --auth-user admin --auth-pass -
 ```
 
 `-` makes the scanner ask for the password. Do not type it on the command line: if
-the scanner crashes, its crash report holds the full command.
+the scanner crashes, its crash report holds the full command. `wpsecscan only` does not
+ask: it takes `-` as the password.
 
 Logs in through the login page (including common renamed paths), uses the
 cookie inside the `authenticated` check only, and keeps it in memory.

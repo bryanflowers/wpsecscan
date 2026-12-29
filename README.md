@@ -57,9 +57,9 @@ these fits your site:
   written as a full address on another host is called there:
   `wpsecscan check disable openapi_scanner`
 
-Run the scanner from a folder you control. A file named `.wpsecscan.toml` in the
-current folder is loaded without asking, and it can switch on aggressive mode and
-the ownership consent.
+Run the scanner from a folder you control. On the command line, a file named
+`.wpsecscan.toml` in the current folder is loaded without asking, and it can switch on
+aggressive mode and the ownership consent. The GUI does not read it.
 
 ## Install
 
@@ -402,10 +402,11 @@ folder or `--out`. Without `--out`, `portfolio` uses `wpsecscan-portfolio` and `
 
 `WPSECSCAN_HOME` moves most of them; logs and a few GUI screens stay in `~/.wpsecscan/`.
 
-Tokens and passwords can come from the environment instead of the command line:
+For a command-line scan, tokens and passwords can come from the environment:
 `WPSECSCAN_AUTH_PASS`, `WPSECSCAN_AUTH_APP_PASSWORD`, `WPSECSCAN_COMPANION_TOKEN`,
 `WPSECSCAN_PROXY_AUTH`, `WPSECSCAN_WPSCAN_TOKEN`, `WPSECSCAN_HIBP_TOKEN`,
-`WPSECSCAN_ABUSEIPDB_TOKEN`, `WPSECSCAN_GITHUB_SEARCH_TOKEN`.
+`WPSECSCAN_ABUSEIPDB_TOKEN`, `WPSECSCAN_GITHUB_SEARCH_TOKEN`. `wpsecscan only`, `refix`
+and `sites add` do not read them.
 
 ---
 
@@ -418,7 +419,9 @@ Tokens and passwords can come from the environment instead of the command line:
   Cloudflare or Sucuri, or a `Server` header names Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set. It is
   not left out for Wordfence, which adds no such header. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or
   OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped
-  after three in a row that find nothing.
+  after three in a row that find nothing. `wpsecscan only` with
+  `--aggressive` looks for no firewall: with the consent, it runs the check behind
+  Cloudflare too. `wpsecscan refix` cannot run most aggressive checks and still says `PASS`.
 - The consent is for the site you scan, but `websocket_fuzz` (only with the Python package
   `websockets` installed) and `ssti` (only with an unusual kind of link on the home page) can also
   send attack strings to hosts of other companies: see the
@@ -427,7 +430,8 @@ Tokens and passwords can come from the environment instead of the command line:
 - There is no password brute force. `--aggressive` tries up to 10 well-known default
   logins.
 - Do not type a password on the command line: a crash report in `~/.wpsecscan/logs/`
-  holds the full command. Use the environment variable or `--auth-pass -`.
+  holds the full command. For a scan, use the environment variable or `--auth-pass -`;
+  `wpsecscan only` and `sites add` know neither.
 - A scan opens no listening port. `mobile-api`, `slack-app`, `--api-server` and the
   mobile companion of the GUI do, when you start them; all but `--api-server` listen on
   all network interfaces.

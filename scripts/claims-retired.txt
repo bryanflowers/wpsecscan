@@ -277,7 +277,10 @@ README.md	Cloudflare, Sucuri, Wordfence or Akamai
 README.md	No findings table in the console
 README.md	run `.\scripts\add-defender-exclusion.ps1`
 README.md	the first two listen on all network interfaces
+README.md	loading it in Burp is not tried
 README.md	lists all options and the 66
+README.md	holds the full command. Use the environment variable or
+README.md	Tokens and passwords can come from the environment instead of
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -510,7 +513,10 @@ docs/cli.md	Email / webhook digest setup
 docs/cli.md	| AI helpers (7) |
 docs/cli.md	LLM cost log
 docs/cli.md	Burp scope XML
+docs/cli.md	and `datadog` a short summary
 docs/cli.md	Load a named profile saved in the GUI |
+docs/cli.md	each with `https://` (`#` comments OK)
+docs/cli.md	Three ways to mark a target as owned
 docs/cli.md	to one of 16 providers
 docs/cli.md	filename stem
 docs/compliance.md	The framework-audit check adds findings that map the scan results to
@@ -635,17 +641,32 @@ docs/keyboard-only-walkthrough.md	`Tab` enters it
 docs/keyboard-only-walkthrough.md	with the label `accessibility`
 docs/known-limits.json	so after an update a default scan no longer reports their CVEs
 docs/known-limits.json	it also prints a cosign command that you can run yourself
+docs/known-limits.json	posts an empty reply even then
+docs/known-limits.json	Posts an empty reply to Slack
+docs/known-limits.json	it files every finding again after each scan
+docs/known-limits.json	and SPDX validators reject it when there are any
 docs/known-limits.json	It checks a daemon config.
 docs/known-limits.json	`status` and `update` work.
 docs/known-limits.json	Compares the site list, the risk scores, the worst severity and the totals per severity
 docs/known-limits.json	on all network interfaces unless you pass `--host`.
 docs/known-limits.json	Writes the completion file.
 docs/known-limits.json	You add the `source` line to your shell yourself
+docs/known-limits.json	Needs `gTTS` (MP3) or `pyttsx3` (WAV).
+docs/known-limits.json	`wiz` posts the scanner's own JSON
 docs/known-limits.json	Prints the saved config file and environment variables side by side
 docs/known-limits.json	Works only when you also have a policy file
 docs/known-limits.json	Give an address to change the target.
 docs/known-limits.json	Long evidence and fix texts are cut
+docs/known-limits.json	so after several sites it shows only the last one. Confluence Cloud
+docs/known-limits.json	Without a finding that has a CVE the file is not valid OpenVEX
+docs/known-limits.json	compares only the last site of each file
 docs/known-limits.json	The confidence of a finding never reaches
+docs/known-limits.json	and the scan connects directly from your address
+docs/known-limits.json	in the settings file, but scans connect directly
+docs/known-limits.json	tests something else, the reuse of a session, so ignore its result
+docs/known-limits.json	templates from `~/.wpsecscan/templates`; none are included, so
+docs/known-limits.json	workflows from `~/.wpsecscan/workflows`; none are included
+docs/known-limits.json	Where one of these runs and registration is open
 docs/plugin-authoring.md	gets sandboxed-imported
 docs/plugin-authoring.md	plugin can't take down the others
 docs/plugin-authoring.md	- `IS_AGGRESSIVE: bool` — default `False`
@@ -680,6 +701,8 @@ docs/proxy.md	sites never see the scanner's real IP
 docs/proxy.md	talking to anything except the target
 docs/proxy.md	pip install 'httpx[socks]'
 docs/proxy.md	| `HTTP_PROXY` | httpx auto-detects |
+docs/proxy.md	without a message and connects directly from your address
+docs/proxy.md	Site C scanned direct
 docs/proxy.md	VirusTotal / GreyNoise
 docs/release-pypi.md	Both indexes use **API-token authentication**
 docs/release-pypi.md	Both tokens are also mirrored at
@@ -792,6 +815,7 @@ docs/wp-plugin.md	WP version, multisite flag, install path (relative)
 docs/wp-plugin.md	next_run, schedule, source_plugin
 docs/wp-plugin.md	output of WP's built-in `WP_Site_Health` checks
 docs/wp-plugin.md	removes its options + revokes any active token
+docs/wp-plugin.md	only some two-factor plugins are
 docs/writing-a-check.md	"mitre_attack": ["T1190"]
 docs/writing-a-check.md	"owasp": ["A05:2021"]
 docs/writing-a-check.md	| authenticated | bool | True when admin cookie is present |
@@ -806,8 +830,10 @@ site:public/llms-full.txt	shows the last logged action
 site:public/schema/attest-v1.json	SHA-256 of the saved scan snapshot the attestation was built from
 site:public/schema/share-v1.json	share-link payloads (wpsecscan share)
 site:scripts/gen-llms.py	the others run in a default scan
+site:scripts/gen-llms.py	otherwise the default scan runs and the report says why
 site:src/layouts/Base.astro	Free forever
 site:src/pages/compare.astro	Read-only proof helpers
+site:src/pages/compare.astro	automation and datadog get a short summary
 site:src/pages/compare.astro	manual malware cleanups included in its paid plans
 site:src/pages/compare.astro	commercial use needs a paid license
 site:src/pages/compare.astro	paid plans include unlimited manual
@@ -822,9 +848,11 @@ site:src/pages/docs.astro	failed-login addresses, backup status
 site:src/pages/docs.astro	Burp Suite (scope export
 site:src/pages/docs.astro	for code-scanning UIs
 site:src/pages/docs.astro	SBOM, in-toto, CEF
+site:src/pages/docs.astro	only some two-factor plugins are recognised)
 site:src/pages/docs.astro	the console output remains
 site:src/pages/docs.astro	out_dir: /var/log/wpsecscan
 site:src/pages/docs.astro	add an exclusion via
+site:src/pages/docs.astro	schema of the JSON report
 site:src/pages/docs.astro	Three ways: pip, the Windows .exe
 site:src/pages/docs.astro	Walk every check with a synthetic site
 site:src/pages/docs.astro	Scan your site (passive checks only by default)
@@ -893,8 +921,10 @@ site:src/pages/features.astro	'aggressive' : 'passive'
 site:src/pages/features.astro	aggressive (opt-in via --aggressive)
 site:src/pages/feedback.astro	Markdown is supported
 site:src/pages/index.astro	Most send the report to a service
+site:src/pages/index.astro	seven a short summary at most
 site:src/pages/index.astro	The JSON report marks
 site:src/pages/index.astro	pip install 'wpsecscan[yaml]'
+site:src/pages/index.astro	Otherwise the default scan runs instead and the report says why
 site:src/pages/index.astro	operatingSystem: 'Windows, macOS, Linux'
 site:src/pages/index.astro	integrations (feeds, exports and push targets
 site:src/pages/index.astro	carry GitHub build-provenance attestations
@@ -927,6 +957,7 @@ site:src/pages/roadmap.astro	The remediation loop and the drift alert do not wor
 site:src/pages/roadmap.astro	Fixed false high and critical findings from EOL
 site:src/pages/roadmap.astro	The verification helpers, the enterprise scaffolds
 site:src/pages/roadmap.astro	raised a false HIGH finding on small HTTP 200 responses
+site:src/pages/roadmap.astro	and from pre-release core versions
 site:src/pages/roadmap.astro	WAF auto-skip in parallel-groups scans
 site:src/pages/roadmap.astro	Fixed false results in <code>cdn_edge_audit</code>
 site:src/pages/roadmap.astro	crashed on some valid JSON

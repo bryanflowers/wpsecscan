@@ -17,7 +17,7 @@ Before a first scan, read [first-scan.md](first-scan.md#before-you-scan): two de
 
 | Flag | Purpose |
 |------|---------|
-| `--aggressive` | Enable aggressive (active-payload) checks. Without recorded ownership they are skipped (below). They are also dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set; the report does not say so |
+| `--aggressive` | Enable aggressive (active-payload) checks. Without recorded ownership they are skipped (below). They are also dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set; the report does not say so. `only` with `--aggressive` does not drop them. `refix` cannot run most of them and still says `PASS` |
 | `--owned` | Mark this target as owned / authorised for this run |
 | `--prove` | Send extra read-only requests for SQL injection and SSRF findings; the result is a hint, not proof (needs `--aggressive`; see [proof](proof.md)) |
 | `--deep-throttle` | Add the deep login-throttle mapping check. It misses some locks, for example one that drops the connection |
@@ -27,12 +27,12 @@ Before a first scan, read [first-scan.md](first-scan.md#before-you-scan): two de
 
 ### Owned targets
 
-Without recorded ownership the aggressive checks are skipped. Three
-ways to mark a target as owned, in precedence order: `--owned` on the command
-line, the `WPSECSCAN_OWNED_TARGETS` environment variable (comma-separated
-hosts, `*.example.com` for subdomains), or the owned-targets list managed with
-`wpsecscan owned add <host>` / `remove` / `list`. At a terminal prompt, typing
-YES also gives consent for that run.
+Without recorded ownership a scan skips the aggressive checks, and `only` and `refix`
+refuse to run one. To mark a target as owned, use `--owned` on the command line, the
+`WPSECSCAN_OWNED_TARGETS` environment variable (comma-separated hosts, `*.example.com`
+for subdomains), or the owned-targets list managed with `wpsecscan owned add <host>` /
+`remove` / `list`. A scan also accepts `owned = true` in a config file, or YES typed at
+a terminal prompt.
 
 ## Auth
 
@@ -43,6 +43,9 @@ YES also gives consent for that run.
 | `--auth-app-password P` | WP Application Password; reads the user list only (see [auth](auth.md)). The environment variable `WPSECSCAN_AUTH_APP_PASSWORD` keeps it out of crash reports |
 | `--auth-totp CODE` | 2FA code; do not count on it (see [auth](auth.md)) |
 | `--companion-token T` | Use the WP companion plugin token |
+
+These options are for a scan. `wpsecscan only` knows just `--auth-user` and `--auth-pass`,
+takes `-` as the password itself and reads no login from the environment.
 
 ## Output
 

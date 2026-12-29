@@ -1,8 +1,8 @@
 # Configuration files
 
-Run the scanner from a folder you control. A `.wpsecscan.toml` in the current
-folder is loaded without asking, and it can switch on aggressive mode and the
-ownership consent.
+Run the scanner from a folder you control. On the command line, a `.wpsecscan.toml` in
+the current folder is loaded without asking, and it can switch on aggressive mode and the
+ownership consent. The GUI does not read it.
 
 Most state is under `~/.wpsecscan/` (`WPSECSCAN_HOME` moves it); debug logs,
 GUI reports and OS schedule files can be elsewhere.
@@ -48,8 +48,10 @@ aggressive checks are skipped and the report carries an info finding
 2. `WPSECSCAN_OWNED_TARGETS` in the environment.
 3. The owned-targets file, managed with `wpsecscan owned add <host>`,
    `wpsecscan owned remove <host>` and `wpsecscan owned list`.
-4. Typing YES at the prompt, at an interactive terminal.
-5. In the GUI, answering Yes in the dialog for aggressive mode.
+4. `owned = true` in the file given with `--config` or, without `--config`, in a
+   `.wpsecscan.toml` in the current folder, which is loaded without asking.
+5. Typing YES at the prompt, at an interactive terminal.
+6. In the GUI, answering Yes in the dialog for aggressive mode.
 
 ### Daemon config (`wpsecscan --daemon config.yml`)
 

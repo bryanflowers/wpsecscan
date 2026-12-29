@@ -141,7 +141,7 @@
       },
       {
         "id": "default-folder",
-        "text": "Run the scanner from a folder you control. A file named `.wpsecscan.toml` in the current folder is loaded without asking. It can set any option: a proxy, no certificate check, where findings are sent, aggressive mode and the ownership consent.",
+        "text": "Run the scanner from a folder you control. On the command line, a file named `.wpsecscan.toml` in the current folder is loaded without asking; the GUI does not read it. It can set any option: a proxy, no certificate check, where findings are sent, aggressive mode and the ownership consent.",
         "proof": [
           "wpsecscan/__main__.py:1147-1151",
           "wpsecscan/__main__.py:1197-1203",
@@ -277,6 +277,26 @@
       ]
     },
     {
+      "id": "own-options",
+      "text": "`wpsecscan only`, `refix` and `sites add` have few options of their own and ignore the others without a message. `only` knows `--aggressive`, `--owned`, `--auth-user` and `--auth-pass`; `refix` knows `--owned`. None of the three reads the `WPSECSCAN_` variables for logins, tokens and the proxy. So checks that need a token cannot work in `only` and `refix`, and a proxy set with `--proxy` or `WPSECSCAN_PROXY_URL` is not used there. For a proxy there, set `HTTPS_PROXY` for an `https://` site and `HTTP_PROXY` for an `http://` site.",
+      "proof": [
+        "wpsecscan/__main__.py:3046",
+        "wpsecscan/__main__.py:3107-3115",
+        "wpsecscan/__main__.py:5410-5443",
+        "wpsecscan/scanner.py:151"
+      ]
+    },
+    {
+      "id": "only-refix-aggressive",
+      "text": "Without ownership consent `wpsecscan only` and `refix` refuse to run an aggressive check. With it, `only` also needs `--aggressive` for most of them, and it runs them even behind Cloudflare or Sucuri, where a scan drops them. `refix` cannot switch aggressive mode on: most aggressive checks then send nothing, and it still prints `PASS`.",
+      "proof": [
+        "wpsecscan/__main__.py:150-167",
+        "wpsecscan/__main__.py:3048-3049",
+        "wpsecscan/__main__.py:3107",
+        "wpsecscan/checks/wp_query_sqli.py:33"
+      ]
+    },
+    {
       "id": "proxy-partial",
       "text": "`--proxy` covers the main HTTP client only. Some checks, the login of the authenticated check included, connect directly, so a proxy does not hide your address. SOCKS5 needs the extra package `httpx-socks` or `socksio`, so it does not work with the Windows `.exe`.",
       "proof": [
@@ -295,7 +315,7 @@
     },
     {
       "id": "crash-log",
-      "text": "When the command-line scanner crashes, it saves a report on your computer (`~/.wpsecscan/logs/`) that holds the full command, a password given with `--auth-pass` included. Use `--auth-pass -` or `WPSECSCAN_AUTH_PASS`.",
+      "text": "When the command-line scanner crashes, it saves a report on your computer (`~/.wpsecscan/logs/`) that holds the full command, a password given with `--auth-pass` included. For a scan, use `--auth-pass -` or `WPSECSCAN_AUTH_PASS`; `wpsecscan only` knows neither.",
       "proof": [
         "wpsecscan/log.py:53-61"
       ]
@@ -566,7 +586,7 @@
     },
     {
       "id": "gui-proxy",
-      "text": "The proxy you enter in the GUI is used until you close it. After a restart it is still in the settings file, but scans connect directly.",
+      "text": "The proxy you enter in the GUI is used until you close it. After a restart it is still in the settings file, but scans do not use it.",
       "proof": [
         "wpsecscan/gui.py:4721-4728",
         "wpsecscan/gui.py:1328-1358"
@@ -865,7 +885,7 @@
     },
     "yaml_templates": {
       "state": "less",
-      "text": "Runs only your own templates from `~/.wpsecscan/templates`; none are included, so by default nothing is tested.",
+      "text": "Runs only your own templates from `~/.wpsecscan/templates`, and only in a pip install with PyYAML (the `[yaml]` extra installs it), not in the Windows `.exe`. None are included, so by default nothing is tested.",
       "proof": [
         "wpsecscan/checks/yaml_templates.py:46",
         "wpsecscan/template_engine.py:87"
@@ -873,7 +893,7 @@
     },
     "yaml_workflows": {
       "state": "less",
-      "text": "Runs only your own workflows from `~/.wpsecscan/workflows`; none are included, so by default nothing is tested.",
+      "text": "Runs only your own workflows from `~/.wpsecscan/workflows`, and only in a pip install with PyYAML (the `[yaml]` extra installs it), not in the Windows `.exe`. None are included, so by default nothing is tested.",
       "proof": [
         "wpsecscan/checks/yaml_workflows.py:30",
         "wpsecscan/workflow.py:40"
@@ -881,7 +901,7 @@
     },
     "dns_templates": {
       "state": "less",
-      "text": "Runs only your own DNS templates from `~/.wpsecscan/templates`; none are included, so by default nothing is tested.",
+      "text": "Runs only your own DNS templates from `~/.wpsecscan/templates`, and only in a pip install with PyYAML (the `[yaml]` extra installs it), not in the Windows `.exe`. None are included, so by default nothing is tested.",
       "proof": [
         "wpsecscan/checks/dns_templates.py:178",
         "wpsecscan/checks/dns_templates.py:184"
@@ -924,7 +944,7 @@
     },
     "tls_reneg_dos": {
       "state": "none",
-      "text": "Not tested: no renegotiation is attempted. The `openssl ... -reconnect` command that it suggests tests something else, the reuse of a session, so ignore its result.",
+      "text": "Not tested: no renegotiation is attempted. The `openssl` command that it suggests stops with an error as printed. Without the `5` at its end it tests something else, the reuse of a session.",
       "proof": [
         "wpsecscan/checks/tls_reneg_dos.py:68",
         "wpsecscan/checks/tls_reneg_dos.py:71"
@@ -1304,7 +1324,7 @@
     },
     "companion_v13": {
       "state": "less",
-      "text": "Needs a companion token. An earlier check uses up the 5 requests that the plugin answers by default, so raise its limit to 60 or more, or this check returns nothing.",
+      "text": "Needs a companion token. The plugin answers 5 requests by default, and an earlier check uses them up, so this check then returns nothing. Set the plugin's limit to 60 or more.",
       "proof": [
         "wpsecscan/scanner.py:88",
         "wp-plugin/wpsecscan-companion/includes/rest.php:270-274"
@@ -1312,7 +1332,7 @@
     },
     "companion_v14": {
       "state": "less",
-      "text": "Needs a companion token. An earlier check uses up the 5 requests that the plugin answers by default, so raise its limit to 60 or more, or this check returns nothing.",
+      "text": "Needs a companion token. The plugin answers 5 requests by default, and an earlier check uses them up, so this check then returns nothing. Set the plugin's limit to 60 or more.",
       "proof": [
         "wpsecscan/scanner.py:88",
         "wp-plugin/wpsecscan-companion/includes/rest.php:270-274"
@@ -2382,7 +2402,7 @@
     },
     "openapi_scanner": {
       "state": "less",
-      "text": "Calls up to 50 method and path pairs of a published OpenAPI file without a login, DELETE included, so it can change data. The file's base path is ignored. Counts every 2xx, public ones too, and lists the first 20.",
+      "text": "Calls up to 50 method and path pairs of a published OpenAPI file without a login, DELETE included, so it can change data. The file's base path is ignored. Counts every 2xx, public ones too, and lists the first 20. Reads a YAML file only with PyYAML, so not in the Windows `.exe`.",
       "proof": [
         "wpsecscan/checks/openapi_scanner.py:98-121",
         "wpsecscan/checks/openapi_scanner.py:130"
@@ -2796,7 +2816,7 @@
     },
     "open_registration": {
       "state": "less",
-      "text": "Does not know LearnDash (`sfwd-lms`), Restrict Content, Tutor or WooCommerce Memberships. Where one of these runs and registration is open, it reports MEDIUM and says that no membership plugin was found.",
+      "text": "Does not know LearnDash (`sfwd-lms`), Restrict Content, Tutor or WooCommerce Memberships. Where one of these runs without a plugin that the check knows, and registration is open, it reports MEDIUM and says that no membership plugin was found.",
       "proof": [
         "wpsecscan/checks/open_registration.py:17-21"
       ]
@@ -2932,7 +2952,7 @@
       ]
     },
     "refix": {
-      "text": "Do not rely on `PASS`. It also comes when the site cannot be reached, and for checks that need the plugins, themes or version found by other checks, such as `plugin_cves`, because it runs the one check alone.",
+      "text": "Do not rely on `PASS`. It also comes when the site cannot be reached, for most aggressive checks, for checks that need a login or a token, and for checks that need the plugins, themes or version found by other checks, such as `plugin_cves`, because it runs the one check alone.",
       "proof": [
         "wpsecscan/__main__.py:3040-3066"
       ]
@@ -3324,7 +3344,7 @@
       ]
     },
     "--proxy": {
-      "text": "Main HTTP client only. `--daemon`, `--api-server` and `--continuous` ignore it; for the first two set `WPSECSCAN_PROXY_URL`. The environment variable `HTTP_PROXY` counts for `http://` sites only; for `https://` sites set `HTTPS_PROXY`. SOCKS5 needs `httpx-socks` or `socksio` and does not work with the Windows `.exe`.",
+      "text": "Main HTTP client only. `--daemon`, `--api-server`, `--continuous`, `only` and `refix` ignore it; for the first two set `WPSECSCAN_PROXY_URL`. The environment variable `HTTP_PROXY` counts for `http://` sites only; for `https://` sites set `HTTPS_PROXY`. SOCKS5 needs `httpx-socks` or `socksio` and does not work with the Windows `.exe`.",
       "proof": [
         "wpsecscan/http.py:67-71"
       ]
@@ -3471,7 +3491,7 @@
       ]
     },
     "--proxy-auth": {
-      "text": "Write the address in `--proxy` with `http://`, `https://` or `socks5://`. Without it the proxy is dropped without a message, and the scan connects directly from your address.",
+      "text": "Write the address in `--proxy` with `http://`, `https://` or `socks5://`. Without it the proxy is dropped without a message. Unless `HTTPS_PROXY` (for `https://` sites), `HTTP_PROXY` (for `http://` sites) or `ALL_PROXY` is set, the scan then connects directly from your address.",
       "proof": [
         "wpsecscan/http.py:126-129"
       ]

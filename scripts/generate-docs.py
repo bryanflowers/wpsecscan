@@ -355,11 +355,24 @@ def _yaml_str(s: str) -> str:
     return json.dumps(s, ensure_ascii=False)
 
 
+# `only` has no option for these tokens and reads no WPSECSCAN_ variable.
+TOKEN_FLAG = {
+    "abuseipdb_lookup": "--abuseipdb-token",
+    "companion_advanced": "--companion-token",
+    "companion_v13": "--companion-token",
+    "companion_v14": "--companion-token",
+    "github_leak_search": "--github-search-token",
+    "hibp": "--hibp-token",
+}
+
+
 def run_command(cid: str, aggressive: bool) -> str:
     """The real single-check invocation: the `only` subcommand (__main__._cmd_only)."""
     cmd = f"wpsecscan only {cid} {EXAMPLE_TARGET}"
     if aggressive:
         cmd += " --aggressive --owned"
+    if cid == "authenticated":
+        cmd += " --auth-user USER --auth-pass PASSWORD"
     return cmd
 
 
@@ -480,6 +493,12 @@ def build_page(cid: str, display: str, fn, aggressive: bool, category: str) -> t
             "checks normally share with it (WAF detection, plugin list, discovered users) "
             "are not populated in that mode.") if info["uses_shared"] else (
             "`only` runs this check alone and prints its findings.")
+    if cid in TOKEN_FLAG:
+        note += (" It has no option for the token this check needs, so use a scan with "
+                 f"`{TOKEN_FLAG[cid]}` instead.")
+    elif cid == "authenticated":
+        note += (" It takes a user name and password, but no Application Password and no "
+                 "companion token.")
     body += [note, ""]
 
     words = _count_words(prose)
