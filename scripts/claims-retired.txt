@@ -881,6 +881,9 @@ site:src/pages/roadmap.astro	The remediation loop and the drift alert do not wor
 site:src/pages/roadmap.astro	Fixed false high and critical findings from EOL
 site:src/pages/roadmap.astro	The verification helpers, the enterprise scaffolds
 site:src/pages/roadmap.astro	raised a false HIGH finding on small HTTP 200 responses
+site:src/pages/roadmap.astro	WAF auto-skip in parallel-groups scans
+site:src/pages/roadmap.astro	Fixed false results in <code>cdn_edge_audit</code>
+site:src/pages/roadmap.astro	crashed on some valid JSON
 site:src/pages/roadmap.astro	shipped, deferred, and won't-do
 site:src/pages/roadmap.astro	what is deferred and not yet scheduled
 site:src/pages/roadmap.astro	but its plans were written on

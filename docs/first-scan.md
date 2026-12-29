@@ -61,7 +61,8 @@ Double-click `wpsecscan-gui.exe`.
 
 ## What to do with results
 
-- HTML report has severity filters, fix advice on findings and copyable snippets for some checks
+- HTML report has severity filters, fix advice on findings and copyable snippets for some checks.
+  In v2.9.1 the `medium` filter button does nothing, and `info` hides medium findings too. Click "Expand all" before you search
 - JSON report is `report.schema.json`-compliant for tooling integration
 - Use `--diff old.json new.json` (or Tools → Snapshot diff in the GUI) to see what changed
 - The Star button keeps a copy of the current scan. To record a reviewed finding, annotate it as accepted risk or false positive

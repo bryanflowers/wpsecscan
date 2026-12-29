@@ -359,11 +359,12 @@
     },
     {
       "id": "file-monitor",
-      "text": "The file monitor (`--continuous`) uses that token too, so with the default setting it reads nothing more after 5 polls, and nothing at all after 60 minutes, but keeps running. The plugin's file list leaves out files over 2 MB and, unless you change the option `wpsecscan_companion_file_monitor_exclude`, the folders `vendor`, `node_modules`, `cache`, `dist`, `build` and `.git`.",
+      "text": "The file monitor (`--continuous`) uses that token too, so with the default setting it reads nothing more after 5 polls, and nothing at all after 60 minutes, but keeps running. It watches only the folders of plugins and themes, not must-use plugins, WordPress itself, `wp-config.php` or uploads. There it leaves out files over 2 MB and, unless you change the option `wpsecscan_companion_file_monitor_exclude`, the folders `vendor`, `node_modules`, `cache`, `dist`, `build` and `.git`.",
       "proof": [
         "wpsecscan/continuous_monitor.py:78-86",
         "wp-plugin/wpsecscan-companion/includes/rest.php:270",
-        "wp-plugin/wpsecscan-companion/includes/rest.php:402-441"
+        "wp-plugin/wpsecscan-companion/includes/rest.php:402-441",
+        "wp-plugin/wpsecscan-companion/includes/rest.php:424"
       ]
     },
     {
@@ -476,6 +477,15 @@
       "proof": [
         "wpsecscan/gui.py:2002",
         "wpsecscan/gui.py:3453"
+      ]
+    },
+    {
+      "id": "html-filter",
+      "text": "In the HTML report the filter button `medium` does nothing, and the button `info` hides medium findings too. The search misses findings in closed sections, such as those that hold only low or info findings: click \"Expand all\" first.",
+      "proof": [
+        "wpsecscan/data/report.html.j2:284-292",
+        "wpsecscan/data/report.html.j2:368",
+        "wpsecscan/data/report.html.j2:397"
       ]
     },
     {
@@ -600,10 +610,11 @@
       ]
     },
     "jwt_audit": {
-      "state": "less",
-      "text": "Never picks up an unsigned `alg=none` token on a page. Weak HS256 secrets are checked; the server `alg=none` test needs `--aggressive`.",
+      "state": "unsure",
+      "text": "Tests only tokens that stand in the text or the cookies of four replies, and normal sites seldom have one there. Without a token the `alg=none` test does not run, not even with `--aggressive`. An unsigned token is never picked up.",
       "proof": [
         "wpsecscan/checks/jwt_audit.py:40",
+        "wpsecscan/checks/jwt_audit.py:105-122",
         "wpsecscan/checks/jwt_audit.py:196"
       ]
     },
@@ -683,12 +694,13 @@
       ]
     },
     "xxe_upload": {
-      "state": "less",
-      "text": "With `--aggressive`, posts an SVG as a raw body, not as a file upload, so some handlers never read it. Confirm any HIGH by hand.",
+      "state": "none",
+      "text": "With `--aggressive`: posts an SVG as a raw body, not as a file upload, and takes WordPress's `0` reply for a working upload address. A clean result proves nothing. Confirm any HIGH by hand.",
       "proof": [
         "wpsecscan/checks/xxe_upload.py:97",
         "wpsecscan/checks/xxe_upload.py:113",
-        "wpsecscan/checks/xxe_upload.py:116"
+        "wpsecscan/checks/xxe_upload.py:116",
+        "wpsecscan/checks/xxe_upload.py:76-86"
       ]
     },
     "http3_fingerprint": {
@@ -750,17 +762,18 @@
       ]
     },
     "timthumb": {
-      "state": "less",
-      "text": "Tries only five fixed paths, not your theme folders, and may miss the version number that marks a vulnerable copy.",
+      "state": "none",
+      "text": "Finds no running TimThumb: a live copy answers this request with error 400, which is skipped, and the check then reports none found. Search your theme and plugin folders by hand.",
       "proof": [
         "wpsecscan/checks/timthumb.py:49",
         "wpsecscan/checks/timthumb.py:29",
-        "wpsecscan/checks/themes.py:36"
+        "wpsecscan/checks/themes.py:36",
+        "wpsecscan/checks/timthumb.py:60-75"
       ]
     },
     "plugin_hash_fingerprint": {
-      "state": "unsure",
-      "text": "Probably finds nothing: it covers only 6 plugin files, and most of its stored hashes look like placeholders; not tried on a live site.",
+      "state": "none",
+      "text": "Finds nothing as it is delivered: it covers 6 plugin files, and its stored hashes do not match the files on WordPress.org. Only hashes that you add yourself in `~/.wpsecscan/plugin_hashes.json` can match.",
       "proof": [
         "wpsecscan/checks/plugin_hash_fingerprint.py:96",
         "wpsecscan/data/plugin_file_hashes.json:7-13"
@@ -816,9 +829,9 @@
     },
     "gutenberg_blocks": {
       "state": "none",
-      "text": "Not tested: it only detects five block plugins and reads their version. No CVE is matched.",
+      "text": "Not tested: no CVE is matched. It asks for one file of each of five block plugins, and in the current releases on WordPress.org only the file of Genesis Blocks exists, so normally only that one can be detected.",
       "proof": [
-        "wpsecscan/checks/gutenberg_blocks.py:15",
+        "wpsecscan/checks/gutenberg_blocks.py:15-20",
         "wpsecscan/checks/gutenberg_blocks.py:44",
         "wpsecscan/checks/gutenberg_blocks.py:50"
       ]
@@ -843,7 +856,7 @@
     },
     "tls_reneg_dos": {
       "state": "none",
-      "text": "Not tested: no renegotiation is attempted. On HTTPS sites it only tells you to test it by hand.",
+      "text": "Not tested: no renegotiation is attempted. The `openssl ... -reconnect` command that it suggests tests something else, the reuse of a session, so ignore its result.",
       "proof": [
         "wpsecscan/checks/tls_reneg_dos.py:68",
         "wpsecscan/checks/tls_reneg_dos.py:71"
@@ -900,10 +913,11 @@
     },
     "dns_deep": {
       "state": "less",
-      "text": "The DoH item only looks up an HTTPS record. With `dig`, the resolver line always says Cloudflare, whichever you use. Without `dig`, results can be wrong.",
+      "text": "Normally reports DNSSEC as active, and does not warn of a missing CAA record, when the domain has neither, because any text from `nslookup` counts as a record. The DoH item only looks up an HTTPS record. With `dig` the resolver is always called Cloudflare.",
       "proof": [
         "wpsecscan/checks/dns_deep.py:36-37",
-        "wpsecscan/checks/dns_deep.py:153-156"
+        "wpsecscan/checks/dns_deep.py:153-156",
+        "wpsecscan/checks/dns_deep.py:47-63"
       ]
     },
     "auth_modernisation": {
@@ -933,15 +947,16 @@
     },
     "compliance_frameworks": {
       "state": "none",
-      "text": "Does not map anything: it only prints a short note, even with `WPSECSCAN_COMPLIANCE_FRAMEWORK` set. Reports show each finding's PCI DSS, NIST 800-53 and ISO 27001 references without it.",
+      "text": "Does not map anything: it only prints a short note, even with `WPSECSCAN_COMPLIANCE_FRAMEWORK` set. The HTML and JSON reports show PCI DSS, NIST 800-53 and ISO 27001 references for most checks anyway.",
       "proof": [
         "wpsecscan/checks/compliance_frameworks.py:45",
-        "wpsecscan/checks/compliance_frameworks.py:69"
+        "wpsecscan/checks/compliance_frameworks.py:69",
+        "wpsecscan/reporters/json_out.py:104-108"
       ]
     },
     "wp_multisite_deep": {
-      "state": "unsure",
-      "text": "Probably finds nothing on a single site: it needs a REST list of sites that WordPress does not normally offer. On a multisite it can report a LOW that this list is missing; not tried on a live site.",
+      "state": "none",
+      "text": "Finds nothing on standard WordPress, a multisite included: WordPress has no REST list of sites. A multisite is called a single site, or gets a LOW because this list is missing.",
       "proof": [
         "wpsecscan/checks/wp_multisite_deep.py:25",
         "wpsecscan/checks/wp_multisite_deep.py:34-39"
@@ -1007,15 +1022,16 @@
     },
     "composer_lock_audit": {
       "state": "less",
-      "text": "Compares an exposed `composer.lock` with a fixed list of 7 vulnerable packages, not a full CVE lookup.",
+      "text": "Compares an exposed `composer.lock` with a fixed list of 7 packages. 4 of them carry a CVE number of other software, and some repaired releases are flagged too. Check every HIGH by hand.",
       "proof": [
         "wpsecscan/checks/composer_lock_audit.py:19",
-        "wpsecscan/checks/composer_lock_audit.py:87"
+        "wpsecscan/checks/composer_lock_audit.py:87",
+        "wpsecscan/checks/composer_lock_audit.py:19-27"
       ]
     },
     "package_lock_audit": {
       "state": "less",
-      "text": "Uses a fixed list of 8 packages, not a full CVE lookup. In `package.json` it reads a version range as the installed version, so confirm by hand.",
+      "text": "Uses a fixed list of 8 packages. Some repaired releases, such as semver 6.3.1, are reported HIGH, and in `package.json` a version range is read as the installed version. Check every HIGH by hand.",
       "proof": [
         "wpsecscan/checks/package_lock_audit.py:19",
         "wpsecscan/checks/package_lock_audit.py:40",
@@ -1056,11 +1072,12 @@
       ]
     },
     "tailwind_css_comment_leak": {
-      "state": "less",
-      "text": "Finds Linux and macOS paths, localhost ports and source-map lines in CSS comments. Ordinary Windows paths are missed.",
+      "state": "none",
+      "text": "Normally reads none of your own style sheets: it skips links in single quotes and full addresses, and WordPress writes both. It tries only four files of WordPress and its default themes.",
       "proof": [
         "wpsecscan/checks/tailwind_css_comment_leak.py:20",
-        "wpsecscan/checks/tailwind_css_comment_leak.py:72"
+        "wpsecscan/checks/tailwind_css_comment_leak.py:72",
+        "wpsecscan/checks/tailwind_css_comment_leak.py:27-48"
       ]
     },
     "crypto_payment_callback_audit": {
@@ -1096,7 +1113,7 @@
       ]
     },
     "woo_blocks_checkout_drift": {
-      "state": "less",
+      "state": "none",
       "text": "Only lists the Store API routes that answer and gives firewall advice. Nothing is compared, so no drift is detected.",
       "proof": [
         "wpsecscan/checks/woo_blocks_checkout_drift.py:42",
@@ -1104,8 +1121,8 @@
       ]
     },
     "woo_subscriptions_renewal_race": {
-      "state": "less",
-      "text": "Only detects the plugin and gives advice. It reads no version, so it cannot tell whether the race fix is installed.",
+      "state": "none",
+      "text": "Not tested: it only looks for the plugin and gives advice. A reply with 200, 401, 403 or 405 at one of three addresses counts as the plugin, so a site without it can be told that it has it. No version is read.",
       "proof": [
         "wpsecscan/checks/woo_subscriptions_renewal_race.py:42",
         "wpsecscan/checks/woo_subscriptions_renewal_race.py:51"
@@ -1113,7 +1130,7 @@
     },
     "stripe_webhook_audit": {
       "state": "less",
-      "text": "Reports CRITICAL for any 200, 201 or 204 reply to an unsigned test event, even if the site has no Stripe. Confirm by hand.",
+      "text": "Reports CRITICAL for any 200, 201 or 204 reply to an unsigned test event. WooCommerce Stripe refuses such an event with 204, so a correct shop gets it too, and so does a site without Stripe that answers with an ordinary page. Confirm by hand.",
       "proof": [
         "wpsecscan/checks/stripe_webhook_audit.py:30",
         "wpsecscan/checks/stripe_webhook_audit.py:56",
@@ -1186,8 +1203,9 @@
     },
     "turnstile_sitekey_reuse": {
       "state": "less",
-      "text": "Checks for placeholder captcha keys. It does not check which domain a key belongs to.",
+      "text": "Reads only the home page, so a captcha on another page is not seen. It flags words like `YOUR_KEY`, but not the public test keys of Google and Cloudflare, and it does not check which domain a key belongs to.",
       "proof": [
+        "wpsecscan/checks/turnstile_sitekey_reuse.py:24-33",
         "wpsecscan/checks/turnstile_sitekey_reuse.py:45",
         "wpsecscan/checks/turnstile_sitekey_reuse.py:65"
       ]
@@ -1234,11 +1252,12 @@
     },
     "perf_of_target": {
       "state": "none",
-      "text": "Wrong result: in a full scan its first-byte time and CDN-cache figures come from a cached copy of the home page. Only the optional Lighthouse score is a fresh measurement.",
+      "text": "Wrong result: in a full scan its first-byte time and CDN-cache figures come from a cached copy of the home page. The optional Lighthouse score would be fresh, but on Windows a Lighthouse installed with npm is not started, and nothing says so.",
       "proof": [
         "wpsecscan/checks/perf_of_target.py:42",
         "wpsecscan/checks/perf_of_target.py:61-64",
-        "wpsecscan/http.py:300"
+        "wpsecscan/http.py:300",
+        "wpsecscan/checks/perf_of_target.py:59-66"
       ]
     },
     "upload_bypass_deep": {
@@ -1251,11 +1270,12 @@
     },
     "misc_injection_audit": {
       "state": "less",
-      "text": "With `--aggressive`, SSI is not really tested because `#` cuts the probe short. A HIGH can be a plain echo or page text; confirm by hand.",
+      "text": "With `--aggressive`: reads only the first 5,000 characters of each reply. `#` cuts the SSI probe short, and a real header injection is not seen, because headers are not read. A HIGH can be a plain echo or page text; confirm by hand.",
       "proof": [
         "wpsecscan/checks/misc_injection_audit.py:19",
         "wpsecscan/checks/misc_injection_audit.py:34",
-        "wpsecscan/checks/misc_injection_audit.py:38"
+        "wpsecscan/checks/misc_injection_audit.py:38",
+        "wpsecscan/checks/misc_injection_audit.py:37"
       ]
     },
     "cache_poisoning_v2": {
@@ -1278,7 +1298,7 @@
     },
     "headless_templates": {
       "state": "less",
-      "text": "With `--aggressive`, runs only your own templates from `~/.wpsecscan/templates`; none are included. Needs Playwright and PyYAML.",
+      "text": "With `--aggressive`, runs only your own templates from `~/.wpsecscan/templates`; none are included. Needs a pip install with Playwright and PyYAML; the Windows `.exe` contains neither.",
       "proof": [
         "wpsecscan/checks/headless_templates.py:146",
         "wpsecscan/checks/headless_templates.py:148"
@@ -1286,26 +1306,28 @@
     },
     "websocket_fuzz": {
       "state": "less",
-      "text": "With `--aggressive`, and only if you install the `websockets` package yourself; without it nothing is tested.",
+      "text": "With `--aggressive`, and only in a pip install to which you add the `websockets` package; the Windows `.exe` does not contain it. Without it nothing is tested. A WebSocket server that does not answer a test message can make the whole scan hang.",
       "proof": [
-        "wpsecscan/checks/websocket_fuzz.py:92",
-        "wpsecscan/checks/websocket_fuzz.py:93"
+        "wpsecscan/checks/websocket_fuzz.py:71",
+        "wpsecscan/checks/websocket_fuzz.py:92-93"
       ]
     },
     "wc_coupon_enum": {
-      "state": "less",
-      "text": "Sends five fake coupon codes and no valid one, so differences between the replies are not proof of an oracle. Confirm by hand.",
+      "state": "none",
+      "text": "WooCommerce normally refuses its five fake codes because a security token (nonce) is missing, before it looks them up. So \"oracle is not exposed\" proves nothing. No valid code is tried.",
       "proof": [
         "wpsecscan/checks/wc_coupon_enum.py:24",
-        "wpsecscan/checks/wc_coupon_enum.py:87"
+        "wpsecscan/checks/wc_coupon_enum.py:87",
+        "wpsecscan/checks/wc_coupon_enum.py:56-59"
       ]
     },
     "wc_cart_abandonment_xss": {
       "state": "none",
-      "text": "Not tested: it only looks whether three cart-abandonment plugin folders answer. No XSS input is sent.",
+      "text": "Not tested: it only looks whether three cart-abandonment plugin folders answer. No XSS input is sent. A redirect (for example from example.com to www) counts as an answer, so it can name plugins that you do not have.",
       "proof": [
         "wpsecscan/checks/wc_cart_abandonment_xss.py:25",
-        "wpsecscan/checks/wc_cart_abandonment_xss.py:34"
+        "wpsecscan/checks/wc_cart_abandonment_xss.py:34",
+        "wpsecscan/checks/wc_cart_abandonment_xss.py:26"
       ]
     },
     "wc_draft_order_escalation": {
@@ -1318,23 +1340,24 @@
     },
     "stripe_connect_state_csrf": {
       "state": "none",
-      "text": "Not tested: it only looks whether Stripe plugin folders answer. The OAuth `state` value is not checked.",
+      "text": "Not tested: it only looks whether Stripe plugin folders answer. The OAuth `state` value is not checked. A redirect (for example from example.com to www) counts as an answer, so it can name plugins that you do not have.",
       "proof": [
         "wpsecscan/checks/stripe_connect_state_csrf.py:24",
-        "wpsecscan/checks/stripe_connect_state_csrf.py:38"
+        "wpsecscan/checks/stripe_connect_state_csrf.py:38",
+        "wpsecscan/checks/stripe_connect_state_csrf.py:25"
       ]
     },
     "plugin_update_server_integrity": {
-      "state": "less",
-      "text": "Needs the REST plugin list to be readable without login, so on a normal site it is skipped.",
+      "state": "none",
+      "text": "Cannot find anything: WordPress's plugin list has no field for the update address. Without a login the list is refused and the check is skipped; if the list is public, it says that all updates use HTTPS without having seen one.",
       "proof": [
         "wpsecscan/checks/plugin_update_server_integrity.py:21",
         "wpsecscan/checks/plugin_update_server_integrity.py:22"
       ]
     },
     "wp_auto_update_filter_exposure": {
-      "state": "unsure",
-      "text": "Probably finds nothing on a normal site: it reads the plugin list without login, which WordPress normally refuses; not tried on a live site.",
+      "state": "none",
+      "text": "Cannot work: WordPress's plugin list has no field for automatic updates. Without a login the list is refused and nothing is shown; if the list is public, every plugin is reported with auto-update off, true or not.",
       "proof": [
         "wpsecscan/checks/wp_auto_update_filter_exposure.py:17",
         "wpsecscan/checks/wp_auto_update_filter_exposure.py:18"
@@ -1342,18 +1365,19 @@
     },
     "global_styles_css_injection": {
       "state": "none",
-      "text": "Not tested: it only reads the global-styles address and reports custom CSS that anyone can read. Nothing is injected.",
+      "text": "Finds nothing on WordPress itself: the list address that it reads does not exist there. Nothing is injected or tested.",
       "proof": [
         "wpsecscan/checks/global_styles_css_injection.py:19",
         "wpsecscan/checks/global_styles_css_injection.py:46"
       ]
     },
     "multisite_network_option_idor": {
-      "state": "less",
-      "text": "Only when the REST index mentions multisite, requests two fixed addresses. No ID is changed, so IDOR is not tested.",
+      "state": "none",
+      "text": "WordPress's own REST index never mentions multisite, so a normal multisite is reported as not detected and nothing more is tried. IDOR is not tested.",
       "proof": [
         "wpsecscan/checks/multisite_network_option_idor.py:39",
-        "wpsecscan/checks/multisite_network_option_idor.py:46"
+        "wpsecscan/checks/multisite_network_option_idor.py:46",
+        "wpsecscan/checks/multisite_network_option_idor.py:26-37"
       ]
     },
     "multisite_super_admin_rbac": {
@@ -1374,7 +1398,7 @@
     },
     "ai_agent_tool_injection": {
       "state": "none",
-      "text": "Not tested: it only looks whether four AI plugin folders answer. No prompt or tool call is sent.",
+      "text": "Not tested: it only looks whether four AI plugin folders answer. No prompt or tool call is sent. A redirect (for example from example.com to www) counts as an answer, so it can name plugins that you do not have.",
       "proof": [
         "wpsecscan/checks/ai_agent_tool_injection.py:26",
         "wpsecscan/checks/ai_agent_tool_injection.py:27"
@@ -1382,7 +1406,7 @@
     },
     "wc_multivendor_idor": {
       "state": "none",
-      "text": "Not tested: it only looks whether four multi-vendor plugin folders answer. No IDOR request is sent.",
+      "text": "Not tested: it only looks whether four multi-vendor plugin folders answer. No IDOR request is sent. A redirect (for example from example.com to www) counts as an answer, so it can name plugins that you do not have.",
       "proof": [
         "wpsecscan/checks/wc_multivendor_idor.py:28",
         "wpsecscan/checks/wc_multivendor_idor.py:29"
@@ -1390,15 +1414,16 @@
     },
     "webauthn_rp_id_audit": {
       "state": "none",
-      "text": "Not tested: it only looks whether four passkey or two-factor plugin folders answer. The RP ID is not checked.",
+      "text": "Not tested: it only looks whether four passkey or two-factor plugin folders answer. The RP ID is not checked. A redirect (for example from example.com to www) counts as an answer, so it can name plugins that you do not have.",
       "proof": [
         "wpsecscan/checks/webauthn_rp_id_audit.py:27",
-        "wpsecscan/checks/webauthn_rp_id_audit.py:39"
+        "wpsecscan/checks/webauthn_rp_id_audit.py:39",
+        "wpsecscan/checks/webauthn_rp_id_audit.py:28"
       ]
     },
     "wc_refund_flow_idor": {
       "state": "none",
-      "text": "Not tested: it only looks whether three payment gateway plugin folders answer. No refund or IDOR request is sent.",
+      "text": "Not tested: it only looks whether three payment gateway plugin folders answer. No refund or IDOR request is sent. A redirect (for example from example.com to www) counts as an answer, so it can name plugins that you do not have.",
       "proof": [
         "wpsecscan/checks/wc_refund_flow_idor.py:27",
         "wpsecscan/checks/wc_refund_flow_idor.py:28"
@@ -1481,9 +1506,10 @@
     },
     "tls_headers": {
       "state": "less",
-      "text": "An expired certificate, or a server that offers only TLS 1.1 or older, is reported as a failed handshake (medium) without the cause. Expiry within 14 days is reported.",
+      "text": "An expired certificate, or a server that offers only TLS 1.1 or older, stops the scanner from loading the home page: this check then reports only \"Could not fetch /\" (medium), without the cause and without any header check. Expiry within 14 days is reported.",
       "proof": [
-        "wpsecscan/checks/tls_headers.py:57-85"
+        "wpsecscan/checks/tls_headers.py:57-85",
+        "wpsecscan/checks/tls_headers.py:88-99"
       ]
     },
     "oauth_redirect_misconfig": {
@@ -1599,10 +1625,11 @@
     },
     "privacy_inventory": {
       "state": "less",
-      "text": "Lists what it sees on the home page only. Its Analytics test matches any text like `g-`, such as `padding-top`, so it can report Google Analytics that is not there.",
+      "text": "Reads mostly the home page. A number of 13 to 19 digits, such as an ad ID or a Facebook Pixel ID, is reported HIGH as personal data, and text like `padding-top` as Google Analytics. Confirm by hand.",
       "proof": [
         "wpsecscan/checks/privacy_inventory.py:41",
-        "wpsecscan/checks/privacy_inventory.py:73"
+        "wpsecscan/checks/privacy_inventory.py:73",
+        "wpsecscan/checks/privacy_inventory.py:33-85"
       ]
     },
     "cdn_edge_audit": {
@@ -1754,10 +1781,11 @@
     },
     "page_builder_cve": {
       "state": "less",
-      "text": "Spots page builders from the markup of the home page and prints fixed advice without a version test. At least one CVE number in it is wrong: the Oxygen one is an Ultimate Member bug.",
+      "text": "Knows Bricks, Beaver Builder, Divi, WPBakery, Oxygen and Brizy, not Elementor. Reads the home page only and prints fixed advice without a version test. At least one CVE number is wrong: the Oxygen one is an Ultimate Member bug.",
       "proof": [
         "wpsecscan/checks/page_builder_cve.py:51",
-        "wpsecscan/data/exploit_signatures.json:172-180"
+        "wpsecscan/data/exploit_signatures.json:172-180",
+        "wpsecscan/checks/page_builder_cve.py:26-56"
       ]
     },
     "wp_fork_detection": {
@@ -1780,10 +1808,11 @@
     },
     "plugin_cves": {
       "state": "less",
-      "text": "Until the CVE list is refreshed it checks only 26 built-in entries. A version read from `?ver=` can be that of WordPress itself, so a match can be wrong, even a Critical one.",
+      "text": "Until the CVE list is refreshed it knows only 26 built-in entries; `--aggressive` adds a list of exploit signatures. A version read from `?ver=` can be that of WordPress itself, so a match can be wrong, even a Critical one.",
       "proof": [
         "wpsecscan/checks/plugin_cves.py:236",
-        "wpsecscan/checks/plugins.py:43"
+        "wpsecscan/checks/plugins.py:43",
+        "wpsecscan/checks/plugin_cves.py:255-260"
       ]
     },
     "plugin_cemetery": {
@@ -1944,8 +1973,8 @@
       ]
     },
     "jwt_auth_plugin_audit": {
-      "state": "less",
-      "text": "Sends one wrong login to the JWT-Auth route. It can notice a secret that is not set, not a weak or leaked one. A blocked REST API can read as \"plugin present, secret set\".",
+      "state": "none",
+      "text": "Sends one wrong login to the JWT route and looks for an old, misspelled error message. With current versions of the plugin a missing secret is therefore reported as set, and a blocked REST API can read as \"plugin present, secret set\". Weak or leaked secrets are not tested.",
       "proof": [
         "wpsecscan/checks/jwt_auth_plugin_audit.py:41-44",
         "wpsecscan/checks/jwt_auth_plugin_audit.py:64"
@@ -2060,10 +2089,12 @@
     },
     "waf": {
       "state": "less",
-      "text": "Reads home-page headers and one test request. Wordfence is normally not recognised, and Akamai only by its `Server` header. LiteSpeed, OpenResty and PageSpeed, which are server software, count as a WAF/CDN, which can lower the findings of `--aggressive` a level.",
+      "text": "Usually misses Wordfence and sees Akamai only by its `Server` header. LiteSpeed, OpenResty and PageSpeed, which are server software, count as a firewall: with `--aggressive`, findings can then drop a level, and when three attack tests in a row find nothing, later ones are skipped.",
       "proof": [
         "wpsecscan/checks/waf.py:18-36",
-        "wpsecscan/checks/waf.py:91-96"
+        "wpsecscan/checks/waf.py:91-96",
+        "wpsecscan/scanner.py:425-443",
+        "wpsecscan/scanner.py:463-482"
       ]
     },
     "plugins": {
@@ -2116,7 +2147,7 @@
     },
     "subdomains": {
       "state": "less",
-      "text": "Searches certificate logs for the last two labels of the host name; for a .co.uk address that is the whole suffix, so it can list and contact other people's hosts. Can miss real takeovers.",
+      "text": "Searches certificate logs for the last two labels of the host name; for a .co.uk address that is the whole suffix, so it can list and contact other people's hosts. Normally misses subdomain takeovers, because it compares the provider with the reverse DNS name, not with the CNAME record.",
       "proof": [
         "wpsecscan/checks/subdomains.py:152",
         "wpsecscan/checks/subdomains.py:206-223"
@@ -2154,7 +2185,7 @@
     },
     "tls_deep": {
       "state": "less",
-      "text": "Old TLS versions are normally refused by the scanner's own library, so they pass; SSLv2/v3 are not tried; an expired or self-signed certificate gives only 'handshake failed' and ends the check.",
+      "text": "Old TLS versions are normally refused by the scanner's own library, so they pass; SSLv2/v3 are not tried. An expired or self-signed certificate shows as a failed handshake, with the reason in the details, and ends the check.",
       "proof": [
         "wpsecscan/checks/tls_deep.py:57-95",
         "wpsecscan/checks/tls_deep.py:129-167"
@@ -2217,9 +2248,11 @@
     },
     "js_supply_chain": {
       "state": "less",
-      "text": "Checks outside scripts and stylesheets on four pages for integrity hashes, but skips script addresses without .js, such as Google's gtag/js or js.stripe.com/v3/.",
+      "text": "Checks four pages for outside scripts and style sheets without integrity hashes, but skips script addresses without .js, such as Google's gtag/js. Hosts outside a short list of CDNs get HIGH, Google Fonts too, although its style sheets cannot take a fixed hash.",
       "proof": [
-        "wpsecscan/checks/js_supply_chain.py:19"
+        "wpsecscan/checks/js_supply_chain.py:19",
+        "wpsecscan/checks/js_supply_chain.py:32-35",
+        "wpsecscan/checks/js_supply_chain.py:133-137"
       ]
     },
     "wp_rest_methods": {
@@ -2883,9 +2916,10 @@
       ]
     },
     "--resume": {
-      "text": "Does not go on with a scan. Use `--checkpoint` for that.",
+      "text": "Does not go on with a scan. `--checkpoint` does, but a scan that is continued forgets the plugins and themes it had found, so CVEs can be missing. For a report that counts, scan from the start.",
       "proof": [
-        "wpsecscan/__main__.py:829"
+        "wpsecscan/__main__.py:829",
+        "wpsecscan/scanner.py:305"
       ]
     },
     "--vt-token": {
