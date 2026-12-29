@@ -13,7 +13,8 @@ wpsecscan --version
 PyPI: <https://pypi.org/project/wpsecscan/>. Needs Python 3.10+.
 
 Homebrew, Debian (from 12) and Ubuntu (from 23.04) refuse `pip install` outside a virtual
-environment. There, use `pipx install wpsecscan`.
+environment. There, install [pipx](https://pipx.pypa.io/) first and use
+`pipx install wpsecscan`.
 
 ## Windows binaries (no Python needed)
 

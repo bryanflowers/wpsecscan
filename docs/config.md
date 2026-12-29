@@ -34,7 +34,13 @@ GUI reports and OS schedule files can be elsewhere.
 
 ## Owned targets (aggressive-mode consent)
 
-Aggressive checks run only against targets marked as owned. Otherwise the
+Aggressive checks run only when the scanned site is marked as owned.
+The consent is for the site you scan, but `websocket_fuzz` (only with the Python package
+`websockets` installed) and `ssti` (only with an unusual kind of link on the home page) can also
+send attack strings to hosts of other companies: see the
+[known limits](https://wpsecscan.com/docs/#known-limits). `wpsecscan check disable websocket_fuzz`
+and `wpsecscan check disable ssti` stop them.
+Without consent the
 aggressive checks are skipped and the report carries an info finding
 (`consent_gate`). Consent comes from any of these:
 

@@ -277,6 +277,7 @@ README.md	Cloudflare, Sucuri, Wordfence or Akamai
 README.md	No findings table in the console
 README.md	run `.\scripts\add-defender-exclusion.ps1`
 README.md	the first two listen on all network interfaces
+README.md	lists all options and the 66
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -539,6 +540,7 @@ docs/config.md	scan runs passive and the report carries an info finding
 docs/config.md	There are three consent sources
 docs/config.md	owned-targets entry) runs passive
 docs/config.md	# effective merged config
+docs/config.md	Aggressive checks run only against targets marked as owned
 docs/config.md	User-supplied translations
 docs/data-sources.md	Wordfence Intelligence (free tier)
 docs/data-sources.md	~15,000 WP entries when key is set
@@ -643,6 +645,7 @@ docs/known-limits.json	Prints the saved config file and environment variables si
 docs/known-limits.json	Works only when you also have a policy file
 docs/known-limits.json	Give an address to change the target.
 docs/known-limits.json	Long evidence and fix texts are cut
+docs/known-limits.json	The confidence of a finding never reaches
 docs/plugin-authoring.md	gets sandboxed-imported
 docs/plugin-authoring.md	plugin can't take down the others
 docs/plugin-authoring.md	- `IS_AGGRESSIVE: bool` — default `False`
@@ -809,6 +812,7 @@ site:src/pages/compare.astro	manual malware cleanups included in its paid plans
 site:src/pages/compare.astro	commercial use needs a paid license
 site:src/pages/compare.astro	paid plans include unlimited manual
 site:src/pages/compare.astro	a file-change monitor via the companion plugin (console
+site:src/pages/compare.astro	ones run only against targets you mark as owned
 site:src/pages/compare.astro	credential-vault & marketplace actions
 site:src/pages/compare.astro	{release.proof_helpers} (--prove)
 site:src/pages/compare.astro	{release.push_providers} providers (wpsecscan push

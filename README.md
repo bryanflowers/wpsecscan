@@ -71,7 +71,8 @@ wpsecscan --version
 ```
 
 Homebrew, Debian (from 12) and Ubuntu (from 23.04) refuse `pip install` outside a virtual
-environment. There, use `pipx install wpsecscan` or make a virtual environment first.
+environment. There, install [pipx](https://pipx.pypa.io/) first and use
+`pipx install wpsecscan`, or make a virtual environment first.
 
 Optional extras, for example `pip install "wpsecscan[yaml]"` (after a pipx install:
 `pipx install --force "wpsecscan[yaml]"`):
@@ -346,7 +347,7 @@ asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
 
 ## Options you will use most
 
-`wpsecscan --help` lists all options and the 66 subcommands.
+`wpsecscan --help` lists the options of a scan and the 66 subcommands.
 
 ```
 wpsecscan [URL] [options]
@@ -418,6 +419,11 @@ Tokens and passwords can come from the environment instead of the command line:
   not left out for Wordfence, which adds no such header. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or
   OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped
   after three in a row that find nothing.
+- The consent is for the site you scan, but `websocket_fuzz` (only with the Python package
+  `websockets` installed) and `ssti` (only with an unusual kind of link on the home page) can also
+  send attack strings to hosts of other companies: see the
+  [known limits](https://wpsecscan.com/docs/#known-limits). `wpsecscan check disable websocket_fuzz`
+  and `wpsecscan check disable ssti` stop them.
 - There is no password brute force. `--aggressive` tries up to 10 well-known default
   logins.
 - Do not type a password on the command line: a crash report in `~/.wpsecscan/logs/`
