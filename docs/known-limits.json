@@ -2,7 +2,7 @@
   "release": "2.9.1",
   "read_on": "2026-12-29",
   "default_scan": {
-    "short": "A default scan is not passive: besides page requests it sends up to 16 wrong logins to the login page (5 of them as `admin`), one XML-RPC request that holds 50 more login attempts, POST requests such as fake payment notices, and write methods such as PUT and DELETE, and it asks outside services about your site.",
+    "short": "A default scan is not passive: besides page requests it sends up to 16 wrong logins to the login page (5 of them as `admin`), one XML-RPC request that holds 50 more login attempts, attack test strings such as a script tag, false host names to your home page, POST requests such as fake payment notices, and write methods such as PUT and DELETE. It also asks for about 100 files that should be secret, such as `.env` and database backups, tries to connect to 24 service ports of the server, such as SSH, databases and Redis, and asks outside services about your site.",
     "items": [
       {
         "id": "default-volume",
@@ -14,7 +14,7 @@
       },
       {
         "id": "default-logins",
-        "text": "Wrong logins: up to 6 for an invented user, then 5 as `admin` and 5 for another invented user, to measure rate limit and response time. The first 6 are left out when Wordfence, Sucuri or Imperva is seen. One XML-RPC request holds 50 login attempts with the user name and password `x`.",
+        "text": "Wrong logins: up to 6 for an invented user, then 5 as `admin` and 5 for another invented user, to measure rate limit and response time. The first 6 are left out when Sucuri or Imperva is seen. Wordfence is normally not recognised, so they are sent there too and can lock out your address. One XML-RPC request holds 50 login attempts with the user name and password `x`.",
         "proof": [
           "wpsecscan/checks/login_throttle.py:19",
           "wpsecscan/checks/login_timing.py:25",
@@ -23,10 +23,11 @@
       },
       {
         "id": "default-posts",
-        "text": "Other POST requests include fake payment notices, NFT mint calls, AI chat messages, GraphQL queries and a `registerUser` mutation, a test login for the JWT plugin, more XML-RPC calls, attempts without a login to install a plugin, create a post and export or erase personal data, and on a WooCommerce shop add-to-cart calls and coupon guesses.",
+        "text": "Other POST requests include fake payment notices that say a payment succeeded (a plugin that does not check the signature could believe them), NFT mint calls, AI chat messages, GraphQL queries and a `registerUser` mutation, a test login for the JWT plugin, 37 XML-RPC method names such as `w3tc.flush` and `updraftplus.run`, a request to install a plugin that does not exist, broken data for the posts address to provoke an error message, attempts without a login to export or erase personal data, and on a WooCommerce shop add-to-cart calls and coupon guesses.",
         "proof": [
-          "wpsecscan/checks/stripe_webhook_audit.py:45",
-          "wpsecscan/checks/crypto_payment_callback_audit.py:32",
+          "wpsecscan/checks/stripe_webhook_audit.py:33-50",
+          "wpsecscan/checks/crypto_payment_callback_audit.py:16-32",
+          "wpsecscan/checks/xmlrpc_method_brute.py:22-51",
           "wpsecscan/checks/nft_mint_pubapi.py:31",
           "wpsecscan/checks/ai_agent_webhook_leak.py:46",
           "wpsecscan/checks/wpgraphql.py:34",
@@ -40,8 +41,71 @@
         ]
       },
       {
+        "id": "default-attack-strings",
+        "text": "Also without `--aggressive` it sends attack test strings: a script tag in the address of the home page, an SVG tag in the search, a foreign address in four login redirects, a line break in eight redirect addresses, and five patterns, one of them `..%2f..%2fwp-config.php`, on up to 25 pages of your sitemap. They only test how the site answers, but a firewall can block your address for them.",
+        "proof": [
+          "wpsecscan/checks/waf.py:81",
+          "wpsecscan/checks/search_highlight_xss.py:17-25",
+          "wpsecscan/checks/crlf_location_injection.py:28-39",
+          "wpsecscan/checks/sitemap_cve_probe.py:25-31",
+          "wpsecscan/checks/sitemap_cve_probe.py:103",
+          "wpsecscan/checks/oauth_redirect.py:17-29"
+        ]
+      },
+      {
+        "id": "default-false-hosts",
+        "text": "10 requests for the live home page carry a false host name in headers such as `X-Forwarded-Host`. If your cache is badly set up, it can keep such a page and show it to visitors. The checks are `cache_poisoning`, `cache_headers`, `cdn_edge_audit` and `hosting_platform_audit`; `wpsecscan check disable` with the name switches one off. `host_header_validation` sends a false `Host` to the login page, the REST API and `admin-ajax.php`.",
+        "proof": [
+          "wpsecscan/checks/cache_poisoning.py:18-40",
+          "wpsecscan/checks/cache_headers.py:83",
+          "wpsecscan/checks/cdn_edge_audit.py:148-149",
+          "wpsecscan/checks/hosting_platform_audit.py:102-103",
+          "wpsecscan/checks/host_header_validation.py:33-47"
+        ]
+      },
+      {
+        "id": "default-files",
+        "text": "It asks for hundreds of addresses, about 100 of them files that should not be public: `.env`, `.git`, copies of `wp-config.php`, logs, backups and database dumps. If one is public, the scanner normally downloads it in full (some it only checks for), and the report can show its beginning.",
+        "proof": [
+          "wpsecscan/checks/exposed_files.py:100-113",
+          "wpsecscan/checks/backup_exposure.py:70",
+          "wpsecscan/checks/env_file_enum.py:59",
+          "wpsecscan/checks/forced_browse.py:64"
+        ]
+      },
+      {
+        "id": "default-crawler",
+        "text": "`spider_crawl` follows the links on your pages, up to 200 addresses. A link that does something when it is opened, such as add-to-cart or unsubscribe, is opened too. It skips an address only when a `Disallow` line of `robots.txt` matches the start of its path. Lines with `*`, `?` or `$` do not stop it, so WooCommerce's own rule against add-to-cart links has no effect.",
+        "proof": [
+          "wpsecscan/checks/spider_crawl.py:19",
+          "wpsecscan/spider.py:51-52",
+          "wpsecscan/spider.py:110-112"
+        ]
+      },
+      {
+        "id": "default-programs",
+        "text": "It starts `openssl` and `dig` or `nslookup` if they are installed. If `lighthouse` is installed, it also opens your home page in a hidden Chrome window, where the scripts of the page run (on Windows this normally does not start). It opens extra TLS and WebSocket connections, tries one wrong application password, and asks the DNS about up to 10 names that look like yours.",
+        "proof": [
+          "wpsecscan/checks/tls_modern.py:72",
+          "wpsecscan/checks/dns_deep.py:37",
+          "wpsecscan/checks/dns_security.py:128",
+          "wpsecscan/checks/perf_of_target.py:59-66",
+          "wpsecscan/checks/websocket_audit.py:55",
+          "wpsecscan/checks/app_passwords.py:29",
+          "wpsecscan/checks/brand_monitor.py:80-95"
+        ]
+      },
+      {
+        "id": "default-ports",
+        "text": "It opens a connection to each of these ports of the server and closes it again: 22, 23, 25, 139, 445, 2375, 2376, 3306, 3389, 5432, 5601, 5900, 6379, 6443, 8200, 8500, 8983, 9092, 9200, 9300, 10250, 11211, 27017 and 61613. A hosting company can take that for a port scan. Behind a CDN these are the ports of the CDN. `wpsecscan check disable host_recon` and `wpsecscan check disable service_exposure` switch it off.",
+        "proof": [
+          "wpsecscan/checks/host_recon.py:27-43",
+          "wpsecscan/checks/service_exposure.py:39-55"
+        ]
+      },
+      {
         "id": "default-outside",
-        "text": "Outside services that a default scan asks include crt.sh, rdap.org, api.wordpress.org, ipinfo.io, ip-api.com, hstspreload.org, HackerOne, Bugcrowd, Intigriti, and Amazon S3 and Google Cloud Storage with guessed bucket names.",
+        "text": "Outside services that a default scan asks include crt.sh, rdap.org, api.wordpress.org, api.osv.dev, ipinfo.io, ip-api.com, hstspreload.org, HackerOne, Bugcrowd, Intigriti, and Amazon S3 with guessed bucket names (Google Cloud Storage only for some of them).",
         "proof": [
           "wpsecscan/checks/subdomains.py:108",
           "wpsecscan/checks/dns_security.py:63",
@@ -51,7 +115,7 @@
       },
       {
         "id": "default-subdomains",
-        "text": "`subdomains` takes the last two parts of the host name as your domain. For `shop.example.co.uk` it looks up `co.uk`, and for `myblog.wordpress.com` it looks up `wordpress.com`; then it requests up to 25 hosts that belong to other people. For such an address switch it off first: `wpsecscan check disable subdomains`. A few other checks still look up that domain, and `email_security_deep` requests the host `mta-sts.` of it (`wpsecscan check disable email_security_deep` stops that). Ignore what they report about it.",
+        "text": "`subdomains` looks your domain up in crt.sh and requests up to 25 of its subdomains, also those that run at another company. It takes the last two parts of the host name as your domain. For `shop.example.co.uk` it looks up `co.uk`, and for `myblog.wordpress.com` it looks up `wordpress.com`; then the 25 hosts belong to other people. For such an address switch it off first: `wpsecscan check disable subdomains`. A few other checks still look up that domain, and `email_security_deep` requests the host `mta-sts.` of it (`wpsecscan check disable email_security_deep` stops that). Ignore what they report about it.",
         "proof": [
           "wpsecscan/checks/subdomains.py:151-152",
           "wpsecscan/checks/subdomains.py:231",
@@ -60,7 +124,7 @@
       },
       {
         "id": "default-openapi",
-        "text": "`openapi_scanner` calls the routes of your OpenAPI file, if the site publishes one: up to 50 of them, with the listed method, POST, PUT, PATCH and DELETE included, and with `1` in place of `{id}`, `{user_id}`, `{userId}`, `{slug}` and `{name}`. It calls them under the address you scan and ignores a `servers` or `host` entry, but a path that is written as a full `https://` address is called as it stands, also on another host. This can change data. To avoid it: `wpsecscan check disable openapi_scanner`.",
+        "text": "`openapi_scanner` calls the routes of your OpenAPI file, if the site publishes one: up to 50 calls, each with the listed method, POST, PUT, PATCH and DELETE included, and with `1` in place of `{id}`, `{user_id}`, `{userId}`, `{slug}` and `{name}`. It calls them under the address you scan and ignores a `servers` or `host` entry, but a path that is written as a full `https://` address is called as it stands, also on another host. This can change data. To avoid it: `wpsecscan check disable openapi_scanner`.",
         "proof": [
           "wpsecscan/checks/openapi_scanner.py:113",
           "wpsecscan/checks/openapi_scanner.py:121"
@@ -135,8 +199,9 @@
       },
       {
         "id": "feed-core-version",
-        "text": "Not affected: the version check asks WordPress.org for the latest release and reports an outdated core when the site shows its version.",
+        "text": "Not affected: the version check asks WordPress.org for the latest release and reports an outdated core when the home page or the RSS feed of the site shows the version. If both hide it and `readme.html` is still there, it reports version 2 as outdated, which is wrong.",
         "proof": [
+          "wpsecscan/checks/core_version.py:28",
           "wpsecscan/checks/core_version.py:63"
         ]
       }
@@ -148,6 +213,15 @@
       "text": "The scanner does not follow redirects. Give the final address of your site: if you scan `example.com` and it sends visitors to `www.example.com`, or `http` to `https`, most checks read only the empty redirect and find nothing, and a few report something false.",
       "proof": [
         "wpsecscan/http.py:62"
+      ]
+    },
+    {
+      "id": "status-200",
+      "text": "Many checks take status 200 as proof that a file or an address exists. If your site answers unknown addresses with status 200 instead of 404, the report holds many false findings, CRITICAL ones too. Open the address in a browser before you believe such a finding.",
+      "proof": [
+        "wpsecscan/checks/backup_exposure.py:86-92",
+        "wpsecscan/checks/backup_file_fuzz.py:72-78",
+        "wpsecscan/checks/rest_app_passwords_enum.py:32"
       ]
     },
     {
@@ -275,8 +349,9 @@
     },
     {
       "id": "companion-data",
-      "text": "The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).",
+      "text": "The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. For two-factor login it knows only some plugins, such as Two-Factor and Solid Security; administrators who use Wordfence or WP 2FA are reported as having none. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).",
       "proof": [
+        "wp-plugin/wpsecscan-companion/includes/diagnostics.php:127-132",
         "wp-plugin/wpsecscan-companion/includes/diagnostics.php:204-240",
         "wp-plugin/wpsecscan-companion/includes/rest.php:585-620",
         "wp-plugin/wpsecscan-companion/includes/rest.php:664-695"
@@ -332,7 +407,7 @@
     },
     {
       "id": "waf-derate",
-      "text": "`--aggressive` is dropped when the response headers show Cloudflare, Sucuri, Wordfence or Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set. The report does not say so, and the command line normally does not show it. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing; those are named in the report.",
+      "text": "`--aggressive` is dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai (not every Akamai site has one), unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set. It is not dropped for Wordfence: that plugin adds no header the scanner could see, so the attack probes are sent and can lock out your address. The report does not say so, and the command line normally does not show it. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing; those are named in the report.",
       "proof": [
         "wpsecscan/scanner.py:209-226",
         "wpsecscan/scanner.py:228-252",
@@ -514,10 +589,12 @@
     },
     "waf_lockout_guard": {
       "state": "none",
-      "text": "Wrong result: in a full scan it re-reads earlier answers, so it misses a block that starts during the scan. Its CRITICAL says the scan was aborted, but the scan carries on.",
+      "text": "Wrong result: in a full scan it re-reads earlier answers, so it misses a block that starts during the scan. It also misses a block with status 503, such as a Wordfence lock-out. Its CRITICAL says the scan was aborted, but the scan carries on.",
       "proof": [
         "wpsecscan/checks/waf_lockout_guard.py:43",
+        "wpsecscan/checks/waf_lockout_guard.py:48",
         "wpsecscan/checks/waf_lockout_guard.py:50",
+        "wpsecscan/checks/waf_lockout_guard.py:57",
         "wpsecscan/checks/waf_lockout_guard.py:84",
         "wpsecscan/http.py:299-302"
       ]
@@ -1004,11 +1081,10 @@
       ]
     },
     "interactivity_api_state_leak": {
-      "state": "less",
-      "text": "Only the `wp-interactivity-data` script block can produce a finding; `data-wp-context` attributes never do.",
+      "state": "none",
+      "text": "Finds nothing on WordPress 6.7 or later: it waits for the old `wp-interactivity-data` block, which has another name since then. `data-wp-context` attributes never produce a finding.",
       "proof": [
-        "wpsecscan/checks/interactivity_api_state_leak.py:35",
-        "wpsecscan/checks/interactivity_api_state_leak.py:49"
+        "wpsecscan/checks/interactivity_api_state_leak.py:38-39"
       ]
     },
     "app_passwords_stale_audit": {
@@ -1442,7 +1518,7 @@
     },
     "waf_bypass_probe": {
       "state": "less",
-      "text": "With `--aggressive`, normally does not run: Cloudflare, Sucuri or Akamai turn aggressive mode off, and behind other detected firewalls it is skipped after three clean probes.",
+      "text": "With `--aggressive`, normally does not run: Cloudflare, Sucuri or an Akamai `Server` header turn aggressive mode off, and behind other detected firewalls it is skipped after three clean probes.",
       "proof": [
         "wpsecscan/checks/waf_bypass_probe.py:41",
         "wpsecscan/scanner.py:219-224"
@@ -1984,9 +2060,10 @@
     },
     "waf": {
       "state": "less",
-      "text": "Reads home-page headers and one test request. LiteSpeed, OpenResty and PageSpeed, which are server software, count as a WAF/CDN, which can lower the findings of `--aggressive` a level.",
+      "text": "Reads home-page headers and one test request. Wordfence is normally not recognised, and Akamai only by its `Server` header. LiteSpeed, OpenResty and PageSpeed, which are server software, count as a WAF/CDN, which can lower the findings of `--aggressive` a level.",
       "proof": [
-        "wpsecscan/checks/waf.py:28-36"
+        "wpsecscan/checks/waf.py:18-36",
+        "wpsecscan/checks/waf.py:91-96"
       ]
     },
     "plugins": {
@@ -2123,10 +2200,11 @@
     },
     "dns_security": {
       "state": "less",
-      "text": "Uses the last two labels of the host name (co.uk for x.co.uk), so records can be checked on the wrong name; a failed lookup reads as no record; DKIM tries 4 selectors.",
+      "text": "Uses the last two labels of the host name (co.uk for x.co.uk), so records can be checked on the wrong name; a failed lookup reads as no record; DKIM tries 4 selectors. A DMARC record with `sp=none` is reported as `p=none`, even when it says `p=reject`.",
       "proof": [
         "wpsecscan/checks/dns_security.py:153",
         "wpsecscan/checks/dns_security.py:186",
+        "wpsecscan/checks/dns_security.py:244",
         "wpsecscan/checks/dns_security.py:272"
       ]
     },
@@ -2163,7 +2241,7 @@
     },
     "wp_engine_misconfig": {
       "state": "less",
-      "text": "Takes 'wpe' near the top of the home page as WP Engine; WordPress's emoji settings contain it, so other hosts are probed, and a plain 403 can count as a leak.",
+      "text": "Takes 'wpe' near the top of the home page as WP Engine. The emoji settings of WordPress 6.8 and older contain it, so other hosts are probed, and a plain 403 can count as a leak.",
       "proof": [
         "wpsecscan/checks/wp_engine_misconfig.py:37",
         "wpsecscan/checks/wp_engine_misconfig.py:59"
@@ -2186,9 +2264,10 @@
     },
     "http2_settings": {
       "state": "less",
-      "text": "Shows the HTTP version and Server banner, not HTTP/2 settings. Its end-of-life list stops at nginx 1.16 and Apache 2.4.6, so nginx 1.18 or 1.20 pass as fine.",
+      "text": "Shows the HTTP version and Server banner, not HTTP/2 settings. Its end-of-life list stops at nginx 1.16 and Apache 2.4.6, so nginx 1.18 or 1.20 pass as fine. A short Apache banner, such as `Apache/2.4`, is reported HIGH, even for a current version.",
       "proof": [
-        "wpsecscan/checks/http2_settings.py:20-35"
+        "wpsecscan/checks/http2_settings.py:20-35",
+        "wpsecscan/checks/http2_settings.py:64-68"
       ]
     },
     "smuggling_probe": {
@@ -2214,6 +2293,360 @@
       "proof": [
         "wpsecscan/checks/dom_xss_headless.py:55-59",
         "wpsecscan/checks/dom_xss_headless.py:141-147"
+      ]
+    },
+    "core_version": {
+      "state": "less",
+      "text": "When the home page and the RSS feed hide the version but `readme.html` is still there, it reads \"2\" from the licence line of that file and wrongly reports WordPress as outdated (HIGH). `readme.html` itself shows no WordPress version.",
+      "proof": [
+        "wpsecscan/checks/core_version.py:28",
+        "wpsecscan/checks/core_version.py:101-106"
+      ]
+    },
+    "wp_playground_sqlite": {
+      "state": "less",
+      "text": "A small reply with status 200 that is not HTML, such as the text \"Not found\" or a JSON error, is reported as a possible database file (HIGH).",
+      "proof": [
+        "wpsecscan/checks/wp_playground_sqlite.py:91-94"
+      ]
+    },
+    "ajax_surface": {
+      "state": "less",
+      "text": "With `--aggressive`: reads action names from the page HTML only, not from script files, and in lower case, so actions with capitals are missed. An action that refuses the request can still be reported MEDIUM.",
+      "proof": [
+        "wpsecscan/checks/ajax_surface.py:65-74",
+        "wpsecscan/checks/ajax_surface.py:114-118"
+      ]
+    },
+    "spider_crawl": {
+      "state": "less",
+      "text": "A `Disallow: /` for any single bot in robots.txt stops the crawl, and it reports no links. For a WordPress in a subfolder it asks for doubled paths such as `/blog/blog/`.",
+      "proof": [
+        "wpsecscan/spider.py:44",
+        "wpsecscan/spider.py:85",
+        "wpsecscan/spider.py:114"
+      ]
+    },
+    "server_stack_reveal": {
+      "state": "less",
+      "text": "Versions that a Linux system still patches, such as `PHP/8.1.2` or `nginx/1.24.0` on Ubuntu, are called end-of-life (HIGH or MEDIUM). PHP below 5.6 is not flagged. Without a banner it says that all software is current.",
+      "proof": [
+        "wpsecscan/checks/server_stack_reveal.py:22-32",
+        "wpsecscan/checks/server_stack_reveal.py:93",
+        "wpsecscan/checks/server_stack_reveal.py:113-116"
+      ]
+    },
+    "waf_brand_deep": {
+      "state": "less",
+      "text": "Cloudflare and Sucuri are not among its 11 brands: it reports no commercial WAF for them (the check `waf` names them). The cookies of some load balancers, or a page that names ModSecurity, count as a WAF.",
+      "proof": [
+        "wpsecscan/checks/waf_brand_deep.py:14-62",
+        "wpsecscan/checks/waf_brand_deep.py:101"
+      ]
+    },
+    "rest_app_passwords_enum": {
+      "state": "less",
+      "text": "Any reply with status 200 is HIGH, whatever it says. A site that answers these three addresses with an ordinary page gets false HIGHs. The third address is not one of WordPress.",
+      "proof": [
+        "wpsecscan/checks/rest_app_passwords_enum.py:18",
+        "wpsecscan/checks/rest_app_passwords_enum.py:32"
+      ]
+    },
+    "login": {
+      "state": "less",
+      "text": "Reports XML-RPC as MEDIUM for its list of methods alone, also when logins through it are switched off. Since WordPress 4.4 one request with many logins stops checking passwords after the first wrong one.",
+      "proof": [
+        "wpsecscan/checks/login.py:62-68"
+      ]
+    },
+    "csrf_nonce": {
+      "state": "less",
+      "text": "The login and lost-password forms of WordPress have no nonce by design, so a normal site gets a MEDIUM for forms without CSRF protection.",
+      "proof": [
+        "wpsecscan/checks/csrf_nonce.py:17-23",
+        "wpsecscan/checks/csrf_nonce.py:80-85"
+      ]
+    },
+    "saml_xsw": {
+      "state": "less",
+      "text": "Asks for nine addresses that the common SAML plugins for WordPress do not use (they answer at `wp-login.php` or the home page), so a SAML login is normally missed. Signature wrapping is not tested.",
+      "proof": [
+        "wpsecscan/checks/saml_xsw.py:17-21",
+        "wpsecscan/checks/saml_xsw.py:38"
+      ]
+    },
+    "default_creds": {
+      "state": "less",
+      "text": "With `--aggressive`: a correct admin password counts as rejected when WordPress first asks to confirm the admin e-mail address, and a lock-out message on the login page is not noticed. A block page with status 200 and no login form is reported as CRITICAL \"Default credentials accepted\".",
+      "proof": [
+        "wpsecscan/checks/default_creds.py:70-73",
+        "wpsecscan/checks/default_creds.py:77",
+        "wpsecscan/checks/default_creds.py:80-84"
+      ]
+    },
+    "gdpr_dsr_endpoint_enum": {
+      "state": "unsure",
+      "text": "Probably finds nothing on a normal site: two of its `admin-ajax` names are closed to visitors by WordPress, and two do not exist. The actions of privacy plugins are not tested.",
+      "proof": [
+        "wpsecscan/checks/gdpr_dsr_endpoint_enum.py:19-24"
+      ]
+    },
+    "plugin_install_rest_race": {
+      "state": "less",
+      "text": "Any reply with status 200 is CRITICAL, whatever it says: a site that answers this request with an ordinary page is told that anyone can install plugins.",
+      "proof": [
+        "wpsecscan/checks/plugin_install_rest_race.py:50"
+      ]
+    },
+    "csp": {
+      "state": "less",
+      "text": "Does not know that `default-src` covers a missing `script-src` or `object-src`: even `default-src 'none'` gets a MEDIUM for them. `'unsafe-inline'` beside a nonce, which browsers ignore, is HIGH.",
+      "proof": [
+        "wpsecscan/checks/csp.py:63-73"
+      ]
+    },
+    "cache_headers": {
+      "state": "less",
+      "text": "The test for a login page that sets cookies without `Vary: Cookie` never reports anything: it looks for the text `set-cookie` inside the cookie.",
+      "proof": [
+        "wpsecscan/checks/cache_headers.py:53"
+      ]
+    },
+    "exposed_files": {
+      "state": "less",
+      "text": "Drops web pages at the usual `phpinfo()` and Adminer addresses, so it misses them there (`forced_browse` still lists them). A site that answers unknown addresses with plain text or JSON and status 200 gets dozens of false findings.",
+      "proof": [
+        "wpsecscan/checks/exposed_files.py:62-69"
+      ]
+    },
+    "debug_leaks": {
+      "state": "less",
+      "text": "Any reply with status 200 at `/wp-content/debug.log` that contains `PHP` or `WordPress` is HIGH, so an ordinary page there is reported as a readable log.",
+      "proof": [
+        "wpsecscan/checks/debug_leaks.py:46-48"
+      ]
+    },
+    "secret_leak": {
+      "state": "less",
+      "text": "Does not read the script files that your pages load. The public search key of Algolia is reported as a CRITICAL admin key, any 40-character code that stands shortly before the word `cloudflare` as a HIGH token, and the public Stripe key of a shop as MEDIUM.",
+      "proof": [
+        "wpsecscan/checks/secret_leak.py:50",
+        "wpsecscan/checks/secret_leak.py:61",
+        "wpsecscan/checks/secret_leak.py:87-102"
+      ]
+    },
+    "backup_exposure": {
+      "state": "less",
+      "text": "Any reply with status 200 at a `.php`, `.sql`, `.zip`, `.gz` or `.log` address counts, whatever it says. A site that answers unknown addresses with an ordinary page gets many false CRITICALs.",
+      "proof": [
+        "wpsecscan/checks/backup_exposure.py:86",
+        "wpsecscan/checks/backup_exposure.py:91-92"
+      ]
+    },
+    "upload_path_predictable": {
+      "state": "less",
+      "text": "Counts any reply with status 200, so a site that answers unknown addresses with an ordinary page is told of 42 files that do not exist. A public `logo.png` uploaded this month or last month is reported MEDIUM.",
+      "proof": [
+        "wpsecscan/checks/upload_path_predictable.py:32-37",
+        "wpsecscan/checks/upload_path_predictable.py:47",
+        "wpsecscan/checks/upload_path_predictable.py:73"
+      ]
+    },
+    "wp_debug_display_via_rest": {
+      "state": "none",
+      "text": "Cannot find it: WordPress switches `display_errors` off for a JSON request, so the reply to its broken JSON is clean even with `WP_DEBUG_DISPLAY` on.",
+      "proof": [
+        "wpsecscan/checks/wp_debug_display_via_rest.py:32-34"
+      ]
+    },
+    "backup_file_fuzz": {
+      "state": "less",
+      "text": "Counts any reply with status 200 and more than 50 bytes, unless `page not found` stands in its first 500 characters (or `404`, on a page over 5,000 bytes). A site that answers unknown addresses with an ordinary page can get a CRITICAL for 34 files that do not exist.",
+      "proof": [
+        "wpsecscan/checks/backup_file_fuzz.py:72-78"
+      ]
+    },
+    "github_actions_workflow_leak": {
+      "state": "less",
+      "text": "Any reply with status 200 that holds `name:` or `on:` in its first 5,000 characters counts as a workflow file. `position:` in the styles of a page is enough, so an ordinary page there gives a false MEDIUM.",
+      "proof": [
+        "wpsecscan/checks/github_actions_workflow_leak.py:41-43"
+      ]
+    },
+    "xss_dom_sinks": {
+      "state": "less",
+      "text": "Reads only the scripts written into the page at four addresses. Linked `.js` files are not read, so \"No source-sink combinations found\" says little.",
+      "proof": [
+        "wpsecscan/checks/xss_dom_sinks.py:40",
+        "wpsecscan/checks/xss_dom_sinks.py:47"
+      ]
+    },
+    "path_traversal": {
+      "state": "less",
+      "text": "With `--aggressive`: only adds `file`, `doc`, `path`, `download` or `page` to the home page address, which WordPress ignores. The download scripts of plugins are never tried.",
+      "proof": [
+        "wpsecscan/checks/path_traversal.py:18-23",
+        "wpsecscan/checks/path_traversal.py:32"
+      ]
+    },
+    "prototype_pollution": {
+      "state": "none",
+      "text": "With `--aggressive`: does not test it, but only looks if its test value comes back. WordPress repeats the query string in page-number links, so a blog with several pages of posts is probably reported MEDIUM.",
+      "proof": [
+        "wpsecscan/checks/prototype_pollution.py:46",
+        "wpsecscan/checks/prototype_pollution.py:52",
+        "wpsecscan/checks/prototype_pollution.py:75"
+      ]
+    },
+    "ssti": {
+      "state": "less",
+      "text": "With `--aggressive`: tests at most 8 parameters, picked at random from four built-in ones (search is one) and the links of the home page (often `?ver=` of style sheets). So the search box can be left out, and two scans can differ.",
+      "proof": [
+        "wpsecscan/checks/ssti.py:53-59",
+        "wpsecscan/checks/ssti.py:65",
+        "wpsecscan/checks/ssti.py:91",
+        "wpsecscan/checks/ssti.py:108"
+      ]
+    },
+    "nosql_injection": {
+      "state": "unsure",
+      "text": "With `--aggressive`: sends MongoDB operators to the login page, the user list and the search of WordPress, which use MySQL. The addresses of plugins are not tested, so it normally cannot find anything. A firewall that blocks the login test can cause a false HIGH.",
+      "proof": [
+        "wpsecscan/checks/nosql_injection.py:49-57",
+        "wpsecscan/checks/nosql_injection.py:63",
+        "wpsecscan/checks/nosql_injection.py:75-78"
+      ]
+    },
+    "path_bypass": {
+      "state": "less",
+      "text": "With `--aggressive`: counts most changed status codes as a bypass. WordPress redirects `admin.php%20`, so a normal site is probably reported HIGH. A block by a firewall (403) counts too.",
+      "proof": [
+        "wpsecscan/checks/path_bypass.py:27",
+        "wpsecscan/checks/path_bypass.py:88"
+      ]
+    },
+    "ai_prompt_injection_passive": {
+      "state": "less",
+      "text": "Asks for a chat address that AI Engine does not have and a folder name that AI Power does not use, so an open chat is normally missed. A site that answers unknown addresses with status 200 gets eight false HIGHs.",
+      "proof": [
+        "wpsecscan/checks/ai_prompt_injection_passive.py:15-24",
+        "wpsecscan/checks/ai_prompt_injection_passive.py:38",
+        "wpsecscan/checks/ai_prompt_injection_passive.py:51"
+      ]
+    },
+    "file_upload": {
+      "state": "less",
+      "text": "With `--aggressive`: normally finds only an old connector of `wp-file-manager`. The `admin-ajax` test sends no action. A site that answers unknown addresses with status 200 gets a false CRITICAL.",
+      "proof": [
+        "wpsecscan/checks/file_upload.py:14-19",
+        "wpsecscan/checks/file_upload.py:29",
+        "wpsecscan/checks/file_upload.py:34"
+      ]
+    },
+    "race_condition": {
+      "state": "none",
+      "text": "With `--aggressive`: its coupon request has a made-up security token, which WooCommerce refuses, so no race is tested. A site that answers everything with status 200 gets a false MEDIUM.",
+      "proof": [
+        "wpsecscan/checks/race_condition.py:83",
+        "wpsecscan/checks/race_condition.py:85"
+      ]
+    },
+    "heartbeat_abuse": {
+      "state": "less",
+      "text": "MEDIUM when three requests take more than 250 ms on average, the way through the network included, so a normal slow or far-away site is reported as a denial-of-service risk.",
+      "proof": [
+        "wpsecscan/checks/heartbeat_abuse.py:22",
+        "wpsecscan/checks/heartbeat_abuse.py:33"
+      ]
+    },
+    "headless_wp_audit": {
+      "state": "less",
+      "text": "Reports the introspection of WPGraphQL as switched on (MEDIUM) when it is off, because the plugin's refusal contains the word `__schema`.",
+      "proof": [
+        "wpsecscan/checks/headless_wp_audit.py:26",
+        "wpsecscan/checks/headless_wp_audit.py:42"
+      ]
+    },
+    "nft_mint_pubapi": {
+      "state": "unsure",
+      "text": "Tries seven guessed addresses, so it probably finds nothing. Any reply with status 200 is CRITICAL, whatever it says: a site that answers unknown addresses that way gets seven false ones.",
+      "proof": [
+        "wpsecscan/checks/nft_mint_pubapi.py:13",
+        "wpsecscan/checks/nft_mint_pubapi.py:38"
+      ]
+    },
+    "activitypub_data_leak": {
+      "state": "unsure",
+      "text": "Reads only user 1 and looks for the fields `email` and `capabilities`, which the ActivityPub plugin does not send, or a Gmail address, so it normally finds nothing.",
+      "proof": [
+        "wpsecscan/checks/activitypub_data_leak.py:18",
+        "wpsecscan/checks/activitypub_data_leak.py:27"
+      ]
+    },
+    "service_exposure": {
+      "state": "less",
+      "text": "HIGH for an open mail port 25, which is normal on a server that receives mail. Behind a CDN it tests the CDN, not your server, and still says that no high-risk ports are open.",
+      "proof": [
+        "wpsecscan/checks/service_exposure.py:50",
+        "wpsecscan/checks/service_exposure.py:74",
+        "wpsecscan/checks/service_exposure.py:105"
+      ]
+    },
+    "host_platform_detect": {
+      "state": "less",
+      "text": "WP Engine, WordPress VIP and Cloudways are looked for in headers that they do not normally send. For Kinsta and Pantheon it reports general advice as MEDIUM, not a fault it found.",
+      "proof": [
+        "wpsecscan/checks/host_platform_detect.py:23-32",
+        "wpsecscan/checks/host_platform_detect.py:46",
+        "wpsecscan/checks/host_platform_detect.py:64"
+      ]
+    },
+    "plugin_typosquat_detection": {
+      "state": "less",
+      "text": "HIGH for real plugins with names close to its list, such as `wpforo` (near `wpforms`) and `wp-fastest-cache` (the list spells it `wpfastestcache`).",
+      "proof": [
+        "wpsecscan/checks/plugin_typosquat_detection.py:18",
+        "wpsecscan/checks/plugin_typosquat_detection.py:25",
+        "wpsecscan/checks/plugin_typosquat_detection.py:90"
+      ]
+    },
+    "wp_cli_http_exposure": {
+      "state": "less",
+      "text": "Reports a normal home page as an open WP-CLI (CRITICAL) when its first 300 characters hold `command` or `phar`, as in \"pharmacy\". A reply with 401 or 403 counts as an address that exists.",
+      "proof": [
+        "wpsecscan/checks/wp_cli_http_exposure.py:29",
+        "wpsecscan/checks/wp_cli_http_exposure.py:46",
+        "wpsecscan/checks/wp_cli_http_exposure.py:77"
+      ]
+    },
+    "amp_transitional_redirect": {
+      "state": "less",
+      "text": "In the Standard mode of the AMP plugin, the redirect with which the plugin removes `?amp=1` is probably reported as an open redirect (MEDIUM), which is false (not tried on a live site).",
+      "proof": [
+        "wpsecscan/checks/amp_transitional_redirect.py:30",
+        "wpsecscan/checks/amp_transitional_redirect.py:39"
+      ]
+    },
+    "debug_log_pii_sniff": {
+      "state": "less",
+      "text": "Does not check that the reply is a log, so a site that answers unknown addresses with status 200 can get a false HIGH or CRITICAL for leaked personal data. Only the first 4,096 characters are searched.",
+      "proof": [
+        "wpsecscan/checks/debug_log_pii_sniff.py:28",
+        "wpsecscan/checks/debug_log_pii_sniff.py:30"
+      ]
+    },
+    "admin_invite_link_scan": {
+      "state": "less",
+      "text": "Reads only the home page, the login page and `/?p=1`, which normally just redirects. An invite link in a post or page is missed unless it also shows on one of these.",
+      "proof": [
+        "wpsecscan/checks/admin_invite_link_scan.py:33"
+      ]
+    },
+    "host_recon": {
+      "state": "less",
+      "text": "Behind a CDN such as Cloudflare it tests the CDN, not your server, so it can say that no non-HTTP ports are open while your server has open ones.",
+      "proof": [
+        "wpsecscan/checks/host_recon.py:67-84"
       ]
     }
   },
@@ -2398,7 +2831,7 @@
       ]
     },
     "marketplace": {
-      "text": "The catalogue is empty, so there is nothing to list or install.",
+      "text": "The catalogue is empty, so there is nothing to list or install. The marketplace window of the GUI shows six sample entries whose links lead nowhere: do not use them.",
       "proof": [
         "docs/marketplace.json:6",
         "wpsecscan/marketplace_v27.py:178"
@@ -2411,7 +2844,7 @@
       ]
     },
     "schedule": {
-      "text": "Not with the Windows `.exe`, and on Windows the weekly scan leaves no report. `pause` and `resume` do not touch the installed task.",
+      "text": "Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried). `pause` and `resume` do not touch the installed task.",
       "proof": [
         "wpsecscan/__main__.py:5460",
         "wpsecscan/__main__.py:348",
@@ -2514,7 +2947,7 @@
       ]
     },
     "--aggressive": {
-      "text": "Needs ownership consent, and is dropped when the response headers show Cloudflare, Sucuri, Wordfence or Akamai.",
+      "text": "Needs ownership consent, and is dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai, but not for Wordfence.",
       "proof": [
         "wpsecscan/scanner.py:209-226"
       ]
@@ -2596,8 +3029,9 @@
       ]
     },
     "--tldr": {
-      "text": "With `--file` only the first site is scanned, unless `--site-concurrency` is above 1.",
+      "text": "With `--file` only the first site is scanned, unless `--site-concurrency` is above 1. The exit code is 1 when a finding is at least as severe as `--fail-on` (one level only; without it, high), otherwise 0. With several sites at the same time there is no summary line, and the normal exit codes apply.",
       "proof": [
+        "wpsecscan/__main__.py:898-917",
         "wpsecscan/__main__.py:976-994"
       ]
     },

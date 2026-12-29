@@ -17,7 +17,8 @@ powershell -ExecutionPolicy Bypass -File scripts\add-defender-exclusion.ps1 -Exe
 ```
 
 It excludes the whole folder that holds the .exe (here `C:\Tools\`) from
-Defender.
+Defender, and adds both programs as process exclusions. To undo it, remove all
+three in Windows Security; the command that the script prints removes only the folder.
 
 ## Windows (pip)
 
@@ -58,6 +59,8 @@ pytest -q
 ```
 
 ## Uninstall
+
+If you used `wpsecscan schedule install`, run `wpsecscan schedule uninstall` first.
 
 ### Windows binaries
 Delete `wpsecscan.exe` and `wpsecscan-gui.exe`. Remove `~/.wpsecscan/`

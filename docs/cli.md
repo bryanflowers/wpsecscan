@@ -48,7 +48,7 @@ YES also gives consent for that run.
 
 | Flag | Purpose |
 |------|---------|
-| `--out PATH` | Output directory, or a file name with an extension (default: current directory) |
+| `--out PATH` | Output directory, or a file name with an extension (default: current directory). With `--file` give a directory |
 | `--format F[,F...]` / `--output` | `json`, `html`, `csv`, `md`, `xlsx`, `sarif`, `burp`, `docx`, `exec-pdf` |
 | `--json-only` / `--html-only` | Write only the JSON or only the HTML report |
 | `--csv`, `--sarif`, `--md`, `--xlsx` | Also write that format |
@@ -82,8 +82,8 @@ All AI is opt-in via env vars (see [ai.md](ai.md)). Override:
 
 | Flag | Purpose |
 |------|---------|
-| `--fail-on LEVEL[,LEVEL]` | Exit with code 2 (1 with `--tldr`) if any finding is at or above this severity |
-| `--baseline BASELINE.json` | Print NEW / RESOLVED findings against a saved report |
+| `--fail-on LEVEL[,LEVEL]` | Exit with code 2 if any finding is at or above this severity. With `--tldr` on one site the code is 1, and only a single level works (a list counts as `high`) |
+| `--baseline BASELINE.json` | Print NEW / RESOLVED findings against a saved report (nothing with `--json-only`, `--format json` or `--tldr`) |
 
 ## Misc
 

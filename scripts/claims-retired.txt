@@ -272,6 +272,7 @@ README.md	Needs Python 3.10 or later. In PowerShell
 README.md	It reports the names of the administrators
 README.md	A copy of each scan, for `compare`
 README.md	for example for GitHub code scanning
+README.md	Cloudflare, Sucuri, Wordfence or Akamai
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -558,6 +559,7 @@ docs/first-scan.md	Tools → Settings → AI
 docs/first-scan.md	Tools → Settings → Compliance
 docs/first-scan.md	per-finding "fix it" snippets
 docs/first-scan.md	Star findings in the GUI to track
+docs/first-scan.md	Sucuri, Wordfence or Akamai
 docs/first-scan.md	GUI Diff view
 docs/first-scan.md	to pick a framework
 docs/gui.md	How aggressive mode differs
@@ -876,6 +878,9 @@ site:src/pages/index.astro	Cheaper-model fallback under a cents budget
 site:src/pages/index.astro	Always free. AGPLv3.
 site:src/pages/roadmap.astro	The mobile web app gained
 site:src/pages/roadmap.astro	The remediation loop and the drift alert do not work
+site:src/pages/roadmap.astro	Fixed false high and critical findings from EOL
+site:src/pages/roadmap.astro	The verification helpers, the enterprise scaffolds
+site:src/pages/roadmap.astro	raised a false HIGH finding on small HTTP 200 responses
 site:src/pages/roadmap.astro	shipped, deferred, and won't-do
 site:src/pages/roadmap.astro	what is deferred and not yet scheduled
 site:src/pages/roadmap.astro	but its plans were written on

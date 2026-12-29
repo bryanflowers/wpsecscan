@@ -57,9 +57,13 @@ v2.9.1 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 - Target may be temporarily down. Verify with `curl -I <url>`.
 - Aggressive checks can trip an IDS/IPS into dropping traffic. Run the
   default scan first: `wpsecscan <url>` (no `--aggressive`).
-  A default scan is not passive: besides page requests it sends wrong
-  logins, POST requests such as fake payment notices, and write methods such as
-  PUT and DELETE, and it asks outside services about your site.
+  A default scan is not passive: besides page requests it sends wrong logins,
+  attack test strings such as a script tag, false host names to your home page,
+  POST requests such as fake payment notices, and write methods such as PUT and
+  DELETE. It also asks for about 100 files that should be secret, such as
+  `.env` and database backups, tries to connect to 24 service ports of the
+  server, such as SSH, databases and Redis, and asks outside services about
+  your site.
 - Cloudflare's "I'm under attack" mode answers with a challenge page instead of
   your site: pause it for the duration of the scan window.
 

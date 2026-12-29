@@ -4,9 +4,12 @@
 
 Scan only sites you own or have written permission to test.
 
-A default scan is not passive: besides page requests it sends wrong logins, POST
-requests such as fake payment notices, and write methods such as PUT and DELETE,
-and it asks outside services about your site. See the
+A default scan is not passive: besides page requests it sends wrong logins,
+attack test strings such as a script tag, false host names to your home page,
+POST requests such as fake payment notices, and write methods such as PUT and
+DELETE. It also asks for about 100 files that should be secret, such as `.env`
+and database backups, tries to connect to 24 service ports of the server, such
+as SSH, databases and Redis, and asks outside services about your site. See the
 [known limits](https://wpsecscan.com/docs/#known-limits).
 
 Give the final address of your site. The scanner does not follow redirects: if
@@ -37,7 +40,7 @@ Output appears in the terminal. JSON + HTML reports are written to the current d
 
 | Flag | Effect |
 |------|--------|
-| `--aggressive` | Run aggressive (active payload) checks. **Only on sites you own**: these send actual SQLi / XSS / SSRF probes. Without recorded ownership the scan runs without them (`--owned`, `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, or YES at the prompt or in the GUI). They are also dropped when the response headers show Cloudflare, Sucuri, Wordfence or Akamai (unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set). Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing. |
+| `--aggressive` | Run aggressive (active payload) checks. **Only on sites you own**: these send actual SQLi / XSS / SSRF probes. Without recorded ownership the scan runs without them (`--owned`, `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, or YES at the prompt or in the GUI). They are also dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai (unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set). Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing. |
 | `wpsecscan only <check_id> <url>` | Run a single check. See [checks/](checks/) for IDs. |
 | `wpsecscan check disable <id>` | Skip a check on future scans (`check enable <id>` undoes it). |
 | `--demo` | Show a sample report made of made-up findings; nothing is scanned. |

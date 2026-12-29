@@ -23,7 +23,8 @@ From this point on:
 - **Daily at 02:00** local time the vulnerability database is downloaded from the
   nightly feed.
 - **Mondays at 03:00** local time the sites added with `--weekly` are scanned
-  (pip install). On Windows this scan leaves no report in v2.9.1; see
+  (pip install). On Windows this scan leaves no report in v2.9.1, on macOS
+  probably none either (not tried); see
   [weekly scans](weekly-scans.md#schedule).
 - On Linux both timers run only while you are logged in, unless you run
   `loginctl enable-linger` once.

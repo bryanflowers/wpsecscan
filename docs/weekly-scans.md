@@ -44,9 +44,12 @@ The refresh downloads the CVE feed, which replaces the built-in list of plugin
 CVEs. Read the known limits before you rely on it.
 
 Each scheduled run scans every weekly site with a default scan.
-A default scan is not passive: besides page requests it sends wrong
-logins, POST requests such as fake payment notices, and write methods such as
-PUT and DELETE, and it asks outside services about your site.
+A default scan is not passive: besides page requests it sends wrong logins,
+attack test strings such as a script tag, false host names to your home page,
+POST requests such as fake payment notices, and write methods such as PUT and
+DELETE. It also asks for about 100 files that should be secret, such as `.env`
+and database backups, tries to connect to 24 service ports of the server, such
+as SSH, databases and Redis, and asks outside services about your site.
 
 Reports go to a `wpsecscan-reports` folder under the folder the task starts in,
 and the task does not set that folder:

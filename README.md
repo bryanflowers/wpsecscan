@@ -33,8 +33,12 @@ before you rely on a clean report.
 
 A default scan is not passive: besides page requests it sends up to 16 wrong
 logins to the login page (5 of them as `admin`), one XML-RPC request that holds
-50 more login attempts, POST requests such as fake payment notices, and write
-methods such as PUT and DELETE, and it asks outside services about your site.
+50 more login attempts, attack test strings such as a script tag, false host
+names to your home page, POST requests such as fake payment notices, and write
+methods such as PUT and DELETE. It also asks for about 100 files that should be
+secret, such as `.env` and database backups, tries to connect to 24 service
+ports of the server, such as SSH, databases and Redis, and asks outside
+services about your site.
 
 Against a small test shop we counted about 1,050 requests in one scan. A login
 limiter or firewall on your site may block your address for a while.
@@ -158,7 +162,9 @@ wpsecscan --demo
 **Exit codes**: `0` = nothing above low · `1` = medium findings · `2` = critical or
 high findings · `130` = Ctrl+C. An error can also end with 1 or 2: make sure that a
 report was written. With `--fail-on critical|high|medium` a finished scan ends with 2
-when a finding is at least that severe, and with 0 when none is.
+when a finding is at least that severe, and with 0 when none is. With `--tldr` a scan of
+one site ends with 1 when a finding is at least as severe as `--fail-on` (one level only;
+without it, high), otherwise with 0.
 
 ### Graphical interface
 
@@ -177,7 +183,8 @@ when a finding is at least that severe, and with 0 when none is.
 [docs/checks/](docs/checks/README.md) has one page per check. In short:
 
 - **Versions and users**: WordPress core, plugins and themes with versions; user
-  names through `?author=` and the REST API.
+  names through `?author=` and the REST API. A site that hides its core version but keeps
+  `readme.html` is wrongly reported as outdated.
 - **Exposed files**: `.env`, `wp-config.php.bak`, `.git/config`, `debug.log`,
   backup files, phpinfo, Adminer and others; WebDAV and OPTIONS methods;
   debug, test, staging and preview parameters.
@@ -279,7 +286,7 @@ wpsecscan --daemon config.json           # own schedule, times in UTC; YAML need
 matches from an older saved scan.
 
 `schedule install` uses Task Scheduler, launchd or systemd. In v2.9.1 it works with a
-pip install, not with the `.exe`, and on Windows the weekly scan leaves no report: see
+pip install, not with the `.exe`, and on Windows the weekly scan leaves no report (on macOS probably none either, not tried): see
 [docs/weekly-scans.md](docs/weekly-scans.md#schedule).
 
 `--api-server HOST:PORT` offers scans over HTTP. It needs a token of 16
@@ -318,6 +325,7 @@ wpsecscan [URL] [options]
 
   --file FILE                  List of addresses, one per line
   --out PATH                   Output folder, or a file name with an extension
+                               (with --file give a folder)
                                (default: current folder)
   --json-only / --html-only    Only one of the two default reports
   --quiet, -q                  No findings table in the console
@@ -337,6 +345,7 @@ wpsecscan [URL] [options]
   --insecure                   Do not verify TLS certificates
   --update-db                  Refresh the CVE list (exit code 75: all sources failed)
   --diff-against BASELINE.json Show what is new or resolved since a saved report
+                               (prints nothing with --json-only, --format json or --tldr)
   --debug                      Log to ~/.wpsecscan/logs/
   --completion SHELL           Completion script for bash, zsh, powershell or fish
 ```
@@ -347,7 +356,9 @@ wpsecscan [URL] [options]
 ## Files
 
 Settings and history are kept in `~/.wpsecscan/`. Command-line reports go to the current
-folder or `--out`.
+folder or `--out`. Without `--out`, `portfolio` uses `wpsecscan-portfolio` and `worker` uses
+`wpsec-worker-out`. `sites scan` uses `wpsecscan-reports`, and `--demo` uses
+`~/.wpsecscan/demo/`.
 
 | Path | Content |
 |------|---------|
@@ -374,8 +385,8 @@ Tokens and passwords can come from the environment instead of the command line:
 - `--aggressive` runs only the default scan unless you confirm ownership: `--owned`,
   `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, `owned` in a config file, or
   YES at the prompt or in the GUI. It is also left out when the response headers show
-  Cloudflare, Sucuri, Wordfence or Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is
-  set. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or
+  Cloudflare or Sucuri, or a `Server` header names Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set. It is
+  not left out for Wordfence, which adds no such header. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or
   OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped
   after three in a row that find nothing.
 - There is no password brute force. `--aggressive` tries up to 10 well-known default

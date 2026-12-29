@@ -45,10 +45,13 @@ asyncio.run(main())
 ```
 
 A default scan is not passive: besides page requests it sends wrong logins,
+attack test strings such as a script tag, false host names to your home page,
 POST requests such as fake payment notices, and write methods such as PUT and
-DELETE, and it asks outside services about your site. Scan only sites you own
-or are authorised to test. The limits of this release are listed at
-<https://wpsecscan.com/docs/#known-limits>.
+DELETE. It also asks for about 100 files that should be secret, such as `.env`
+and database backups, tries to connect to 24 service ports of the server, such
+as SSH, databases and Redis, and asks outside services about your site. Scan
+only sites you own or are authorised to test. The limits of this release are
+listed at <https://wpsecscan.com/docs/#known-limits>.
 
 ## Public API surface
 

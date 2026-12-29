@@ -16,7 +16,7 @@ GUI, not a web UI.
 | **AI augmentation** | Optional, your own key (OpenAI, Anthropic or Ollama), with secret masking, off by default. The AI remediation helper does not work in v2.9.1 |
 | **Authenticated scan** | Password or Application Password (finds little today, see [auth](auth.md)); companion-plugin token |
 | **Multi-site list** | Yes (`wpsecscan sites`; the GUI shows a read-only summary box) |
-| **Scheduling** | `schedule install` sets a weekly scan in Windows Task Scheduler, launchd or systemd (pip install). On Windows it leaves no report in v2.9.1 |
+| **Scheduling** | `schedule install` sets a weekly scan in Windows Task Scheduler, launchd or systemd (pip install). On Windows it leaves no report in v2.9.1, on macOS probably none either (not tried) |
 | **Email alerts** | No |
 | **Slack** | A webhook field in the GUI sends a message in Slack's form. Teams addresses are refused |
 | **Jira / Linear / GitHub Issues filing** | Yes |
@@ -29,9 +29,12 @@ GUI, not a web UI.
 | **Own checks** | Drop a Python file into `~/.wpsecscan/plugins/`. It runs with your full permissions |
 | **Offline mode / air-gapped** | No. `WPSECSCAN_NO_NETWORK=1` stops some lookups only |
 
-A default scan is not passive: besides page requests it sends wrong
-logins, POST requests such as fake payment notices, and write methods such as
-PUT and DELETE, and it asks outside services about your site.
+A default scan is not passive: besides page requests it sends wrong logins,
+attack test strings such as a script tag, false host names to your home page,
+POST requests such as fake payment notices, and write methods such as PUT and
+DELETE. It also asks for about 100 files that should be secret, such as `.env`
+and database backups, tries to connect to 24 service ports of the server, such
+as SSH, databases and Redis, and asks outside services about your site.
 
 What does not work in v2.9.1 is listed under
 [known limits](https://wpsecscan.com/docs/#known-limits).
@@ -45,5 +48,5 @@ wpsecscan schedule install --time 03:00
 ```
 
 These commands add your site to the list and schedule a weekly scan of it.
-On Windows the weekly scan leaves no report in v2.9.1. There is no email report, and scans do send lookups to third parties. See
+On Windows the weekly scan leaves no report in v2.9.1, on macOS probably none either (not tried). There is no email report, and scans do send lookups to third parties. See
 [weekly-scans.md](weekly-scans.md).
