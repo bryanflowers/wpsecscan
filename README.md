@@ -219,7 +219,10 @@ without it, high), otherwise with 0.
   signatures, DOM-XSS in a headless browser (needs Playwright) and others.
 - **Deep throttle** (`--deep-throttle`): 10 to 500 wrong logins with 5 to 60
   seconds between them, to find when your site locks an address. It uses one
-  made-up user and one fixed wrong password.
+  made-up user and one fixed wrong password. The rest of the scan sends up to 16
+  wrong logins to the login page before it (27 with `--aggressive`), and more by
+  XML-RPC, so an early lock shows as attempt 1 or is missed. A lock that drops the connection is always missed: the
+  report then says that there is no throttling.
 - **Authenticated** (`--auth-user`, `--auth-pass`): logs in and opens
   wp-admin pages. It reports if new users become administrators by default and,
   with wp-admin in English, lists the administrators if there is more than one, but on
@@ -245,7 +248,7 @@ for it.
 | `--sarif` | `wpsecscan-<host>-<ts>.sarif` | SARIF 2.1.0. GitHub code scanning rejects it, because each location is a web address and not a file of the repository |
 | `--md` | `wpsecscan-<host>-<ts>.md` | Markdown |
 | `--xlsx` | `wpsecscan-<host>-<ts>.xlsx` | Excel workbook with a sheet per OWASP category. It fails when a finding quotes a binary file, such as an exposed `backup.zip` |
-| `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | The hosts in the report as a Burp-style scope list in XML (loading it in Burp is not tried) |
+| `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | The hosts in the report as a list in XML. Burp cannot load it, and it also holds sites of other companies that a finding links to |
 | `--exec-pdf` | `wpsecscan-<host>-<ts>-exec.pdf` | One-page summary; an HTML file without `reportlab` |
 | `--har FILE` | `FILE` | Requests of the main HTTP client, without cookies and authorization headers. `--replay-har` sends the requests of such a file again, writes included, but without some of the query strings and with different bodies |
 
@@ -310,7 +313,8 @@ run `loginctl enable-linger` once.
 
 `--api-server HOST:PORT` offers scans over HTTP. It needs a token of 16
 characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and can be limited to the hosts in `WPSECSCAN_API_ALLOWED_TARGETS`;
-see [docs/api-reference.md](docs/api-reference.md).
+see [docs/api-reference.md](docs/api-reference.md). `--daemon` and `--api-server` ignore the other
+scan options of the command line, `--proxy` among them.
 
 `wp-plugin/wpsecscan-companion/` holds the source of a WordPress plugin that lets the
 scanner read data from inside your site with a short-lived token. It is not a release
@@ -438,9 +442,9 @@ PowerShell:
 Add-MpPreference -ExclusionPath 'C:\path\to\the\folder'
 ```
 
-In the GUI, Tools → *Add Windows Defender exclusion...* does the same for the folder of the
-program, but its button *Add exclusion now* fails when the path has a space in it. Use
-*Copy command* there instead.
+In the GUI of the Windows `.exe`, Tools → *Add Windows Defender exclusion...* does the same for
+the folder of the program. Its button *Add exclusion now* also excludes the two programs as
+processes, and fails when the path has a space in it: use *Copy command* then.
 
 **"DB: not loaded"** in the GUI: click *Refresh vuln DB*, or run `wpsecscan --update-db`.
 

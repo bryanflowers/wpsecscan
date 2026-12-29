@@ -16,6 +16,10 @@ compliance frameworks. Cyber Essentials Plus and Essential 8 exist only as
 scorecard helpers in `wpsecscan/compliance_v28.py`, not as per-check
 mappings.
 
+`wpsecscan emit` with `ce-plus`, `e8`, `hipaa-map` or `fedramp` counts every check that
+has any result, "nothing found" included. A clean site is therefore shown with
+failures: do not use these exports as evidence.
+
 ## Pick a framework lens
 
 ```

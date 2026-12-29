@@ -49,7 +49,7 @@ findings; read the reports. The GUI is not affected.
 | Flag | Effect |
 |------|--------|
 | `--aggressive` | Run aggressive (active payload) checks. **Only on sites you own**: these send actual SQLi / XSS / SSRF probes. Without recorded ownership the scan runs without them (`--owned`, `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, or YES at the prompt or in the GUI). They are also dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai (unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set). Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing. |
-| `wpsecscan only <check_id> <url>` | Run a single check. See [checks/](checks/) for IDs. |
+| `wpsecscan only <check_id> <url>` | Run a single check. See [checks/](checks/) for IDs. `core_cves`, `plugin_cves` and `theme_cves` find no known vulnerabilities by version this way. |
 | `wpsecscan check disable <id>` | Skip a check on future scans (`check enable <id>` undoes it). |
 | `--demo` | Show a sample report made of made-up findings; nothing is scanned. |
 | `--out DIR` | Write the reports to a directory, or give a file name with an extension. |

@@ -18,7 +18,7 @@ at least 16 characters. It exposes:
 | `POST /scan` | Start a scan in the background |
 | `GET /scan/<task_id>` | Status and, when done, the report |
 | `GET /reports/<filename>` | A saved JSON snapshot |
-| `GET /openapi.json` | Minimal OpenAPI 3 document |
+| `GET /openapi.json` | Short list of the routes in the style of OpenAPI 3; not a valid OpenAPI document |
 
 All endpoints except `/healthz` and `/readyz` need the header
 `Authorization: Bearer <token>`.

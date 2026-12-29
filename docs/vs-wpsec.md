@@ -22,7 +22,7 @@ GUI, not a web UI.
 | **Jira / Linear / GitHub Issues filing** | Yes |
 | **CI/CD integration** | Yes: `--fail-on` exit codes plus templates in `ci/` that need [corrections](ci.md#exit-codes) first |
 | **Aggressive payload checks** | Yes (`--aggressive`: SQLi, XSS, SSRF, path traversal), with ownership consent. By default they are dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai |
-| **WP companion plugin** | Yes, token-gated. With the default token setting part of its data is missing: see [wp-plugin.md](wp-plugin.md) |
+| **WP companion plugin** | Yes, token-gated. With the default token setting most of its data is missing: see [wp-plugin.md](wp-plugin.md) |
 | **PCI evidence pack** | A short JSON note with the detected payment plugins and five PCI DSS control numbers. It holds no test results |
 | **Headless DOM-XSS** | Yes (Playwright opt-in, with `--aggressive`) |
 | **YAML / nuclei templates** | Your own YAML templates, in a subset of the nuclei format, in `~/.wpsecscan/templates/`. Needs the `yaml` extra |

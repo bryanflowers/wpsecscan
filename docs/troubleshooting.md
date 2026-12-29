@@ -35,7 +35,7 @@ writes no report.
 
 **Fixes**:
 - Confirm the host is reachable from your machine: `nslookup <host>`.
-- Behind a corporate proxy? Set `HTTP_PROXY` / `HTTPS_PROXY` env vars
+- Behind a corporate proxy? Set the env var `HTTPS_PROXY` (`HTTP_PROXY` counts for `http://` sites only)
   OR pass `--proxy http://your.proxy:8080`.
 - To try another DNS resolver, change the DNS server in your operating system.
 
@@ -97,7 +97,8 @@ writes no report.
 **Symptom**: the proxy asks for a login (`407 Proxy Authentication Required`).
 
 **Fixes**:
-- Pass `--proxy-auth user:pass` alongside `--proxy <url>`.
+- Pass `--proxy-auth user:pass` alongside `--proxy <url>`. The address must start with
+  `http://`, `https://` or `socks5://`; without it v2.9.1 drops the proxy without a message.
 - NTLM proxies are not supported.
 
 ## v2.8.1 CI progress dots not appearing

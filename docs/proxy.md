@@ -19,6 +19,10 @@ wpsecscan https://example.com --quiet --proxy socks5://127.0.0.1:9050
 wpsecscan https://example.com --quiet --proxy http://proxy.example:8080 --proxy-auth alice:s3cret
 ```
 
+Always write `http://`, `https://` or `socks5://` in front of the proxy address. With `--proxy-auth`
+and an address without it, v2.9.1 drops the proxy without a message and connects
+directly from your address.
+
 For SOCKS5 you need the optional socksio dep:
 
 ```bash
@@ -36,10 +40,13 @@ These are read **without** a flag:
 |-----|---------|
 | `WPSECSCAN_PROXY_URL` | Same as `--proxy` |
 | `WPSECSCAN_PROXY_AUTH` | Same as `--proxy-auth` (`user:pass`) |
-| `HTTP_PROXY` | httpx auto-detects |
-| `HTTPS_PROXY` | httpx auto-detects |
+| `HTTP_PROXY` | httpx auto-detects; for `http://` sites only |
+| `HTTPS_PROXY` | httpx auto-detects; for `https://` sites |
 | `ALL_PROXY` | httpx auto-detects |
 | `NO_PROXY` | httpx auto-detects (comma-separated hostnames) |
+
+`--daemon` and `--api-server` ignore `--proxy` and `--proxy-auth`; they use these
+variables. `--continuous` uses neither `--proxy` nor the two `WPSECSCAN_` variables.
 
 Resolution order: explicit `--proxy` → `WPSECSCAN_PROXY_URL` → standard
 proxy env vars.

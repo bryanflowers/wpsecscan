@@ -67,7 +67,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`security_txt`](docs/checks/security_txt.md) | security.txt (RFC 9116) audit | no | Only checks that /.well-known/security.txt or /security.txt answers with 'Contact:'; the required Expires date and the rest of RFC 9116 are not checked. |
 | [`source_maps`](docs/checks/source_maps.md) | Source-map exposure | no | Opens only script addresses ending in .js; WordPress normally adds ?ver=, so most theme, plugin and core scripts are skipped and exposed .map files can be missed. |
 | [`upload_path_predictable`](docs/checks/upload_path_predictable.md) | Predictable upload paths | no | Counts any reply with status 200, so a site that answers unknown addresses with an ordinary page is told of 42 files that do not exist. A public `logo.png` uploaded this month or last month is reported MEDIUM. |
-| [`well_known`](docs/checks/well_known.md) | /.well-known/ resource enumeration | no |  |
+| [`well_known`](docs/checks/well_known.md) | /.well-known/ resource enumeration | no | Counts every reply with status 200 and 10 bytes or more and does not read what it says. A site that answers unknown addresses with 200 gets findings, four of them LOW, for files that do not exist. |
 | [`webdav`](docs/checks/webdav.md) | WebDAV / OPTIONS enumeration | no | Counts any HTTP 200 to PROPFIND, MOVE, COPY and the like as WebDAV, without reading the reply. A normal WordPress home page can answer 200, giving a false High. |
 | [`dev_params`](docs/checks/dev_params.md) | Beta/test/debug query parameters | no | Says that a parameter is used whenever the home page changes by over 500 bytes. A page cache or changing content can cause that, so it can list parameters the site never reads. |
 | [`uploads_year_listing`](docs/checks/uploads_year_listing.md) | /wp-content/uploads/YYYY/ directory listing | no |  |
@@ -88,7 +88,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`payment_gateway_test_keys`](docs/checks/payment_gateway_test_keys.md) | Payment-gateway test/sandbox key leak (#76) | no | Reads the HTML of five pages, no script files, and follows no redirect. It finds Stripe test keys, Stripe secret and restricted keys and AWS key IDs there; PayPal and Braintree keys are normally missed. |
 | [`composer_npm_typosquat`](docs/checks/composer_npm_typosquat.md) | Composer/npm typosquat dep advisory (A34) | no | Reads only lock files that anyone can download from your site (normally none) and compares names with 22 packages. pnpm and yarn names are not read; `preact` counts as a typosquat. |
 | [`github_actions_workflow_leak`](docs/checks/github_actions_workflow_leak.md) | CI workflow YAML exposed on webroot (A35) | no | Any reply with status 200 that holds `name:` or `on:` in its first 5,000 characters counts as a workflow file. `position:` in the styles of a page is enough, so an ordinary page there gives a false MEDIUM. |
-| [`trellis_yaml_audit`](docs/checks/trellis_yaml_audit.md) | Roots Trellis YAML exposure (N137) | no |  |
+| [`trellis_yaml_audit`](docs/checks/trellis_yaml_audit.md) | Roots Trellis YAML exposure (N137) | no | Asks for eight fixed file names, only one of them in a folder `trellis/`, and does not recognise an encrypted `vault.yml`. It never asks for `wordpress_sites.yml`. |
 | [`nextjs_env_var_exposure`](docs/checks/nextjs_env_var_exposure.md) | Next.js NEXT_PUBLIC_* secret-leak probe (F16) | no | Probably finds nothing on a normal site: it wants a Next.js manifest at a fixed address Next.js does not normally use; not tried on a live site. |
 
 ### Authentication & session
@@ -102,15 +102,15 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`nonce_freshness`](docs/checks/nonce_freshness.md) | WP nonce freshness audit | no | Not tested: in a full scan the three samples of a page are one cached copy, so it cannot tell whether a nonce ever changes. It can still report MEDIUM when two pages show the same nonce. |
 | [`oauth_redirect`](docs/checks/oauth_redirect.md) | OAuth / login redirect-URI | no | Counts any redirect containing the test host, so WordPress's usual send-to-login on authorize-application.php normally gives a false HIGH open redirect. |
 | [`login_timing`](docs/checks/login_timing.md) | Login timing side-channel (user enum) | no | Compares `admin` with a random name without checking that `admin` exists. Without such an account it can report no timing leak although real user names can be timed. |
-| [`oauth_oidc`](docs/checks/oauth_oidc.md) | OAuth2 / OIDC discovery audit | no |  |
+| [`oauth_oidc`](docs/checks/oauth_oidc.md) | OAuth2 / OIDC discovery audit | no | The `redirect_uri` test uses an invented client, so real weaknesses are unlikely to show. A login server that first sends visitors to its login page can get a false HIGH, because the test address stands inside that redirect. |
 | [`saml_xsw`](docs/checks/saml_xsw.md) | SAML / XSW endpoint discovery | no | Asks for nine addresses that the common SAML plugins for WordPress do not use (they answer at `wp-login.php` or the home page), so a SAML login is normally missed. Signature wrapping is not tested. |
 | [`companion_advanced`](docs/checks/companion_advanced.md) | Companion v1.1 endpoints: failed-login geo, Tor admin, backups, perms, 2FA | no | Needs a companion token. With the plugin's default setting at most 5 of its 17 reads work, and the rest fail silently. The list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. |
 | [`jwt_audit`](docs/checks/jwt_audit.md) | JWT audit (alg=none + weak HS256) | no | Tests only tokens that stand in the text or the cookies of four replies, and normal sites seldom have one there. Without a token the `alg=none` test does not run, not even with `--aggressive`. An unsigned token is never picked up. |
 | [`hibp`](docs/checks/hibp.md) | HaveIBeenPwned lookup | no | Without `--hibp-token` or `WPSECSCAN_HIBP_TOKEN` it looks nothing up and only prints links for you to check by hand. With a token it asks for the WordPress user names, but the service searches e-mail addresses, so "no breaches" says nothing. |
-| [`users_me_capability_leak`](docs/checks/users_me_capability_leak.md) | REST /users/me unauthenticated capabilities | no |  |
+| [`users_me_capability_leak`](docs/checks/users_me_capability_leak.md) | REST /users/me unauthenticated capabilities | no | Does not work on a normal WordPress API: the reply holds roles and capabilities only when they are asked for with `context=edit`, and the scanner does not ask. A site that shows strangers the reply of a logged-in user gets no finding. |
 | [`woocommerce_order_idor`](docs/checks/woocommerce_order_idor.md) | Unauthenticated WC order IDOR probe | no | Asks only for orders 1, 2 and 3. On a normal site those numbers belong to the first post and pages, so it probably finds nothing even when orders can be read. |
 | [`db_admin_login_probe`](docs/checks/db_admin_login_probe.md) | Adminer/phpMyAdmin login-form depth probe | no | Probably misses Adminer: its markers are not on the usual Adminer login page. It tries six fixed paths, and any 200 page that mentions phpMyAdmin counts as a login form. |
-| [`login_redirect_http_hop`](docs/checks/login_redirect_http_hop.md) | HTTP hop in /wp-login.php redirect chain | no |  |
+| [`login_redirect_http_hop`](docs/checks/login_redirect_http_hop.md) | HTTP hop in /wp-login.php redirect chain | no | Reports only when the chain of redirects ends on `https://`. A login page that is sent to `http://` and stays there, which is worse, gets no finding. |
 | [`oauth_redirect_misconfig`](docs/checks/oauth_redirect_misconfig.md) | OAuth redirect_uri staging/localhost misconfig | no | Looks only for plain Google, Facebook or Apple sign-in links on the home page. Login plugins and JavaScript buttons normally add none there, so it probably finds nothing. |
 | [`default_creds`](docs/checks/default_creds.md) | Default credentials probe | yes | With `--aggressive`: a correct admin password counts as rejected when WordPress first asks to confirm the admin e-mail address, and a lock-out message on the login page is not noticed. A block page with status 200 and no login form is reported as CRITICAL "Default credentials accepted". |
 | [`session_fixation`](docs/checks/session_fixation.md) | Session-fixation precondition probe | no | Sends made-up cookies with one request to the login page and never logs in, so the login session cookie itself is not tested. |
@@ -146,9 +146,9 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`smuggling_probe`](docs/checks/smuggling_probe.md) | HTTP request-smuggling indicators | no | Guesses from headers: HTTP/2 with Via, common behind CDNs, gives MEDIUM; the duplicate-header test cannot fire. With `--aggressive` an ordinary 200 reply can also count. |
 | [`cookie_consent`](docs/checks/cookie_consent.md) | GDPR/ePrivacy cookie-consent audit | no | Reads only cookies that the server sends with the home page and runs no JavaScript, so it normally misses Google Analytics or Facebook cookies and can call such a site compliant. |
 | [`tls_modern`](docs/checks/tls_modern.md) | TLS modern features: 0-RTT replay-risk + OCSP stapling + must-staple | no | Detects nothing: its must-staple, OCSP and 0-RTT tests look for words that `openssl` does not print there, so it reports no findings. Without `openssl` it only checks for TLS 1.3. |
-| [`permissions_policy`](docs/checks/permissions_policy.md) | Permissions-Policy header audit | no |  |
+| [`permissions_policy`](docs/checks/permissions_policy.md) | Permissions-Policy header audit | no | A good header without `interest-cohort=()` is still reported LOW. That entry opted out of Google FLoC, which Chrome has removed: ignore this finding. |
 | [`csp_report_endpoint`](docs/checks/csp_report_endpoint.md) | CSP report-uri/report-to endpoint health | no | Sends HEAD to `report-uri` addresses; `report-to` group names are never looked up. A collector that accepts only POST can be reported as broken. |
-| [`hsts_preload_eligibility`](docs/checks/hsts_preload_eligibility.md) | HSTS preload eligibility audit | no |  |
+| [`hsts_preload_eligibility`](docs/checks/hsts_preload_eligibility.md) | HSTS preload eligibility audit | no | Can say LOW "not yet submitted" when the domain is waiting for approval or hstspreload.org did not answer, and for names such as `www.example.com`, which cannot be submitted. Check your main domain there. |
 | [`ct_log_recent_certs`](docs/checks/ct_log_recent_certs.md) | CT-log recent unexpected cert issuances | no | Shows up to 15 names that crt.sh logged in 30 days for the last two parts of your host name (wrong for `.co.uk`). It cannot tell which are unexpected. |
 | [`http3_fingerprint`](docs/checks/http3_fingerprint.md) | HTTP/3 + QUIC fingerprint | no | Only reads the `Alt-Svc` and `Server` headers. No QUIC connection is made or fingerprinted. |
 | [`hpp`](docs/checks/hpp.md) | HTTP Parameter Pollution probe | yes | With `--aggressive`, sends one parameter twice and compares the replies. PHP simply reads the last value, so ordinary WordPress replies can be reported as parameter pollution. |
@@ -196,7 +196,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`wp_fork_detection`](docs/checks/wp_fork_detection.md) | WP fork detection (ClassicPress / Bedrock / headless) | no | Can call a site Bedrock just because /app/ addresses redirect or are forbidden, as when the typed address redirects to www. The word `Gatsby` in the home page counts as headless. |
 | [`rest_link_header`](docs/checks/rest_link_header.md) | Link: header leaks internal URLs | no | Flags another host in the Link header of the home page only if its name holds a word such as staging, dev or local. Private addresses like 192.168.x.x are not flagged. |
 | [`rest_fields_dos`](docs/checks/rest_fields_dos.md) | REST _fields=* DoS amplification probe | no | In WordPress `_fields` only narrows a reply, so `_fields=*` normally returns an almost empty answer. The probe then reports a tiny size and never measures the real reply. |
-| [`rest_namespace_leak`](docs/checks/rest_namespace_leak.md) | REST namespace internal-name leak | no |  |
+| [`rest_namespace_leak`](docs/checks/rest_namespace_leak.md) | REST namespace internal-name leak | no | Also matches parts of ordinary names, such as `latest-posts`, and reports them LOW. Names such as `test/v1` or `dev/v1` are not reported. |
 | [`ai_chatbot_endpoint_leak`](docs/checks/ai_chatbot_endpoint_leak.md) | AI-chatbot REST endpoint PII leak | no | Tries nine fixed REST addresses that chatbot plugins do not normally register, so it probably finds nothing. |
 | [`plugin_route_fuzz`](docs/checks/plugin_route_fuzz.md) | Plugin REST-route fuzzer | no | Does nothing: it reads the list of detected plugins in the wrong form, so it never probes a plugin route. |
 | [`xmlrpc_method_brute`](docs/checks/xmlrpc_method_brute.md) | XML-RPC hidden-method brute-force (#8) | no | Counts any reply without the no-such-method error as a hit and calls publicly listed methods hidden. Treat the names as unverified. |
@@ -212,7 +212,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`headless_templates`](docs/checks/headless_templates.md) | Headless DOM templates (Playwright) (#14) | yes | With `--aggressive`, runs only your own templates from `~/.wpsecscan/templates`; none are included. Needs a pip install with Playwright and PyYAML; the Windows `.exe` contains neither. |
 | [`websocket_fuzz`](docs/checks/websocket_fuzz.md) | WebSocket frame fuzzer (#23) | yes | With `--aggressive`, and only in a pip install to which you add the `websockets` package; the Windows `.exe` does not contain it. Without it nothing is tested. A WebSocket server that does not answer a test message can make the whole scan hang. |
 | [`synced_pattern_leak`](docs/checks/synced_pattern_leak.md) | Synced-pattern (block) public-leak probe (F9) | no |  |
-| [`rest_only_admin_probe`](docs/checks/rest_only_admin_probe.md) | REST-only headless /wp-admin lockdown (F15) | no |  |
+| [`rest_only_admin_probe`](docs/checks/rest_only_admin_probe.md) | REST-only headless /wp-admin lockdown (F15) | no | Takes a home page of under 5,000 characters, or one that does not name `wp-content/themes`, for a headless site. An ordinary WordPress whose theme files are combined by a cache plugin can get this MEDIUM finding too. |
 | [`wc_stores_api_rate_limit_oracle`](docs/checks/wc_stores_api_rate_limit_oracle.md) | WC Stores API cart-add rate-limit probe (F67) | no | Sends 5 add-to-cart requests and reports no rate limit if they finish within a second without a 429, even when all were rejected. |
 
 ### WordPress core, plugins & themes
@@ -232,7 +232,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`wp_cron_disabled`](docs/checks/wp_cron_disabled.md) | DISABLE_WP_CRON without replacement | no | DISABLE_WP_CRON does not change how wp-cron.php answers, so this cannot detect it or a missing replacement. It only notes a blocked or redirected wp-cron.php. |
 | [`wp_cron_cpu`](docs/checks/wp_cron_cpu.md) | wp-cron.php response-time amplification | no | Wrong result: in a full scan both timed requests are answered from the scan's cache, so the timing of `wp-cron.php` is not real. |
 | [`object_cache_dropin`](docs/checks/object_cache_dropin.md) | /wp-content/object-cache.php drop-in audit | no | Reports a HIGH source leak for any 200 reply with `<?php` or `object-cache` in its first 2,000 characters, so a 'not found' page can trigger it. A normal site runs the file, so the drop-in is not detected or audited. |
-| [`open_registration`](docs/checks/open_registration.md) | Open registration without membership plugin | no |  |
+| [`open_registration`](docs/checks/open_registration.md) | Open registration without membership plugin | no | Does not know LearnDash (`sfwd-lms`), Restrict Content, Tutor or WooCommerce Memberships. Where one of these runs and registration is open, it reports MEDIUM and says that no membership plugin was found. |
 | [`core_checksums`](docs/checks/core_checksums.md) | WP core file checksums vs wp.org manifest | no | Does nothing: a working server normally sends no PHP source to compare. If source is served, the hash types differ, giving a false CRITICAL. |
 | [`waf_bypass_probe`](docs/checks/waf_bypass_probe.md) | WAF bypass/passthrough probe | yes | With `--aggressive`, normally does not run: Cloudflare, Sucuri or an Akamai `Server` header turn aggressive mode off, and behind other detected firewalls it is skipped after three clean probes. |
 | [`gutenberg_blocks`](docs/checks/gutenberg_blocks.md) | Gutenberg block CVE scanner (#1) | no | Not tested: no CVE is matched. It asks for one file of each of five block plugins, and in the current releases on WordPress.org only the file of Genesis Blocks exists, so normally only that one can be detected. |
@@ -274,7 +274,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`xss_dom_sinks`](docs/checks/xss_dom_sinks.md) | DOM-XSS source/sink scan | no | Reads only the scripts written into the page at four addresses. Linked `.js` files are not read, so "No source-sink combinations found" says little. |
 | [`crlf_location_injection`](docs/checks/crlf_location_injection.md) | CRLF injection in Location header (redirect endpoints) | no |  |
 | [`sqli`](docs/checks/sqli.md) | SQL injection probes | yes | With `--aggressive`, probes five home-page parameters. Its timing test compares with a cached reply, so a page that takes over 2.5 seconds can be reported as critical blind SQL injection. |
-| [`xss_reflected`](docs/checks/xss_reflected.md) | Reflected XSS probes | yes |  |
+| [`xss_reflected`](docs/checks/xss_reflected.md) | Reflected XSS probes | yes | Tries only `s`, `p`, `author_name` and `post_type` on the home page. A normal WordPress search page that shows the word safely is reported LOW. |
 | [`path_traversal`](docs/checks/path_traversal.md) | Path traversal probes | yes | With `--aggressive`: only adds `file`, `doc`, `path`, `download` or `page` to the home page address, which WordPress ignores. The download scripts of plugins are never tried. |
 | [`sendmail_injection`](docs/checks/sendmail_injection.md) | Email header injection probe | yes | With `--aggressive`, posts a test e-mail value to three fixed addresses without finding your forms and looks for it in the reply. It normally cannot detect header injection. |
 | [`prototype_pollution`](docs/checks/prototype_pollution.md) | Prototype-pollution reflection probe | yes | With `--aggressive`: does not test it, but only looks if its test value comes back. WordPress repeats the query string in page-number links, so a blog with several pages of posts is probably reported MEDIUM. |
@@ -304,7 +304,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`abuseipdb_lookup`](docs/checks/abuseipdb_lookup.md) | AbuseIPDB reputation (opt-in) | no |  |
 | [`s3_bucket_discovery`](docs/checks/s3_bucket_discovery.md) | S3 bucket discovery + public-ACL | no | Guesses bucket names from your host name (first part, or all of it with dashes) and cannot tell who owns them, so a finding can be about a stranger's bucket. |
 | [`cloudflare_origin_leak`](docs/checks/cloudflare_origin_leak.md) | Cloudflare origin-IP leak via crt.sh + DNS history | no | Reads no DNS history: only names from crt.sh and common guesses (30 at most) in current DNS, plus MX if dnspython is installed. Google or Microsoft mail is then flagged too. |
-| [`host_header_validation`](docs/checks/host_header_validation.md) | Host-header validation on admin endpoints (DNS-rebinding) | no |  |
+| [`host_header_validation`](docs/checks/host_header_validation.md) | Host-header validation on admin endpoints (DNS-rebinding) | no | MEDIUM means only that the server answers under any host name, as many servers with one site do. It is no proof that DNS rebinding works: over `https://` the browser normally stops it, because the certificate does not fit. |
 | [`github_leak_search`](docs/checks/github_leak_search.md) | GitHub leaked-token search (opt-in) | no | Needs a GitHub token. A failed search (bad token, rate limit) counts as no match, so it can report "clean" when nothing was searched. |
 | [`hostname_collision`](docs/checks/hostname_collision.md) | Apex vs www hostname collision | no | Compares the two home pages without following redirects, so the normal redirect from example.com to www (or back) is reported as serving different content. |
 | [`yaml_templates`](docs/checks/yaml_templates.md) | YAML templates (nuclei-style) (#9) | no | Runs only your own templates from `~/.wpsecscan/templates`; none are included, so by default nothing is tested. |
@@ -329,7 +329,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`a11y_lite`](docs/checks/a11y_lite.md) | Accessibility smoke check | no |  |
 | [`sitemap_cve_probe`](docs/checks/sitemap_cve_probe.md) | Sitemap-driven CVE pattern probe | no | Adds five query strings to up to 25 sitemap pages and flags changes. No CVE is matched; one value is a path-traversal string, sent in a default scan. |
 | [`gtm_inventory`](docs/checks/gtm_inventory.md) | Google Tag Manager container inventory | no |  |
-| [`rum_beacons`](docs/checks/rum_beacons.md) | RUM beacon library detection | no |  |
+| [`rum_beacons`](docs/checks/rum_beacons.md) | RUM beacon library detection | no | Misses the usual script tags of Dynatrace, SpeedCurve and Akamai mPulse. |
 | [`email_obfuscation_audit`](docs/checks/email_obfuscation_audit.md) | Email obfuscation + raw-address leak audit | no | Lists raw email addresses only when it also finds an email-hiding library. Other home pages are not audited. |
 | [`dom_xss_headless`](docs/checks/dom_xss_headless.md) | Headless DOM-XSS (Playwright, opt-in) | yes | If the browser cannot start, for example because Linux lacks system libraries, it still reports that no marker fired. On Debian and Ubuntu `playwright install --with-deps chromium` installs them. |
 | [`privacy_inventory`](docs/checks/privacy_inventory.md) | Privacy/GDPR data + tracker inventory (#16-23) | no | Reads mostly the home page. A number of 13 to 19 digits, such as an ad ID or a Facebook Pixel ID, is reported HIGH as personal data, and text like `padding-top` as Google Analytics. Confirm by hand. |
@@ -364,7 +364,7 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | [`vercel_preview_url_leak`](docs/checks/vercel_preview_url_leak.md) | Vercel / Netlify preview-URL leak (A16) | no | Flags any link to vercel.app, netlify.app, github.io and similar hosts; it cannot tell a preview from an ordinary public site. |
 | [`form_builder_upload_bypass`](docs/checks/form_builder_upload_bypass.md) | Form-builder file-upload bypass advisory (A23) | no | Looks for the names of five form plugins on the home page and gives a fixed warning; no version or upload is tested. The plain word `formidable` counts as Formidable Forms. |
 | [`theme_json_font_ssrf`](docs/checks/theme_json_font_ssrf.md) | theme.json font-source SSRF surface (A24) | no | Probably finds nothing on a normal site: it reads global-styles without login and expects a font field themes do not normally use; not tried on a live site. |
-| [`wc_api_key_escalation`](docs/checks/wc_api_key_escalation.md) | WooCommerce REST key scope advisory (A28) | no |  |
+| [`wc_api_key_escalation`](docs/checks/wc_api_key_escalation.md) | WooCommerce REST key scope advisory (A28) | no | Takes a 401 or 403 from both addresses as a sign of WooCommerce, so a site that closes its REST API to visitors gets this LOW advice without WooCommerce. No API key is read or tested. |
 | [`font_library_api_ssrf`](docs/checks/font_library_api_ssrf.md) | WP 6.5 Font Library SSRF audit (O143) | no | Only checks whether two Font Library addresses can be read without login. SSRF is not tested. |
 | [`block_style_variations_url`](docs/checks/block_style_variations_url.md) | Block-style URL-prop SSRF (O145) | no | Only looks for `url()` links to private addresses in the home page. It does not test for SSRF. |
 | [`headless_vercel_netlify_detect`](docs/checks/headless_vercel_netlify_detect.md) | Headless WP on Vercel/Netlify with reachable REST (N138) | no | Acts only if the scanned host sends Vercel, Netlify or Pages headers: reports /wp-json/ if it answers 200, content unchecked. A WordPress backend on another host is not tested. |
@@ -386,67 +386,67 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | `schedule` | Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried); on Linux only with a file `.wpsecscan.toml` that holds `no_console = true` in your home folder, and only while you are logged in, unless you run `loginctl enable-linger` once. `pause` and `resume` do not touch the installed task. |
 | `digest` | Saves settings, but no digest is ever sent. |
 | `ai-cost` | Always empty: nothing records AI cost. |
-| `ai-options` |  |
+| `ai-options` | A scan uses none of these switches. Five of the ten act, each on its `ai-triage` command; the other five do nothing. |
 | `analytics` | The switch and the log commands exist, but no event is recorded. |
-| `db` | `status` and `update` work. Scans do not use a signature file fetched with `signatures`, and `alert-check` never raises an alert. |
+| `db` | `status` and `update` work, but `update` replaces the built-in list, and 23 of the 26 plugins on it are not in the feed today. Scans do not use a signature file fetched with `signatures`, and `alert-check` never raises an alert. |
 | `compare URL` |  |
 | `badge URL` |  |
-| `paths` |  |
-| `report` |  |
+| `paths` | Names the CVE cache `wordfence.json`. The real file is `vuln-db.json`, which the list leaves out. |
+| `report` | Opens the newest HTML report whose file name contains the host name, so it can open the report of a subdomain. It looks only in `~/.wpsecscan/reports` and the current folder. |
 | `annotate` | Marks a finding. The GUI and `snooze list` show the mark; the text of your note is not shown anywhere. |
 | `check` |  |
-| `config` | Only `config validate FILE` exists. It checks a daemon config. |
-| `verify-release` |  |
+| `config` | Only `config validate FILE` exists. It checks a daemon config in YAML, but it passes files that make the daemon stop or never scan: targets given as plain text, a target without `schedule`, or an hour of 25. |
+| `verify-release` | Needs `cosign` on your PATH and the `.sig` and `.pem` of the release beside the file. The Windows `.exe` checks itself; a pip install needs `--exe` with the file you downloaded. Without `cosign` it does not work: it cannot use current versions of sigstore-python. In a pip install without `--exe` it always fails. |
 | `watch` | Ends with an error before the first scan. |
 | `portfolio` | Needs a pip install; with the Windows `.exe` it scans nothing. Scans every saved site, but the dashboard left at the end shows only the last one. |
-| `refix` |  |
+| `refix` | Do not rely on `PASS`. It also comes when the site cannot be reached, and for checks that need the plugins, themes or version found by other checks, such as `plugin_cves`, because it runs the one check alone. |
 | `snooze` | Lists, imports or clears saved marks on findings; clearing by check id alone does nothing. Command-line scans still report those findings. |
 | `diff-tree` |  |
 | `pr-comment URL` | Finds no CVE, whatever the pull request holds. Do not take its comment as an all-clear. |
 | `publish` | Writes a signed scan receipt to your disk. Nothing is uploaded, and the `publish --verify` that the receipt page names does not exist. |
-| `only CHECK_ID URL` |  |
+| `only CHECK_ID URL` | Runs the one check without the checks that find plugins, themes and the WordPress version. So `theme_cves`, `core_cves` and `plugin_cemetery` find nothing here, `plugin_cves` finds nothing by version (with `--aggressive` it still runs its general probes), and "no findings" can also mean that the site did not answer. |
 | `doctor` | Reports `dnspython` as missing even when it is installed. |
-| `diff-agency OLD NEW` | Compares the site list, the risk scores, the worst severity and the totals per severity, not the findings. |
-| `playbook` |  |
-| `slack-app` | Posts an empty reply to Slack, because the scan that it starts prints nothing. Listens on all network interfaces unless you pass `--host`. |
-| `pr-status REPO SHA URL` |  |
-| `dashboard-templates` |  |
+| `diff-agency OLD NEW` | Works only with files of `--agency-dashboard`; with files of `--dashboard` it finds no sites. Compares only the site list and the risk scores: changes in severity and in the number of findings are always shown as none. |
+| `playbook` | Your entry for a check replaces the built-in one. Tags given with `--nuclei-tag` are shown only by `playbook show`. |
+| `slack-app` | Its result message in Slack holds only the address of the site, because the scan that it starts prints nothing. Listens on all network interfaces unless you pass `--host ADDRESS`, with a space. |
+| `pr-status REPO SHA URL` | Needs the token of a GitHub App, such as `GITHUB_TOKEN` in GitHub Actions with `checks: write`. GitHub refuses a personal access token for this. |
+| `dashboard-templates` | In the Datadog template the tiles for critical and high findings and both top lists ask for metrics that the scanner never sends (read in the template, not tried in Datadog). |
 | `creds` |  |
 | `sso` | Writes a file that nothing reads. There is no single sign-on. |
-| `hwkey` |  |
-| `owned` |  |
-| `cron-schedule` |  |
-| `sla report URL` |  |
-| `import-pentest FILE` | Reads a Burp issues export or a ZAP report, both as XML. It does not read project files. Alerts that ZAP rates as informational come in as medium. |
-| `scan-zip FILE` |  |
-| `reference-diff` |  |
-| `mobile-api` | Listens on all network interfaces unless you pass `--host`. Needs `WPSECSCAN_MOBILE_TOKEN`. |
+| `hwkey` | No hardware key is used. After `hwkey enable` an aggressive scan on the command line asks you to type YES or to set a token. `only`, `refix`, the GUI, the daemon and the REST API do not ask. |
+| `owned` | Without consent the default scan still runs, and that is not passive. `owned add localhost` is refused: use `--owned` there. |
+| `cron-schedule` | Needs a pip install. On a normal WordPress site its scans write no report unless you end the entry with `-- --quiet`, or the folder it starts in has a file `.wpsecscan.toml` with `no_console = true`. When both the day of the month and the weekday are set, both must match; in standard cron one of them is enough. |
+| `sla report URL` | Prints counts and the findings that are open for too long, with the number of days but without dates. After `import-pentest` it sees only the imported report as the latest scan, until a scan on a later day (UTC). |
+| `import-pentest FILE` | Reads a Burp issues export or a ZAP report, both as XML. It does not read project files. Alerts that ZAP rates as informational come in as medium. The import then counts as the latest scan of the site, so `sla report` takes the scanner's own findings for closed until a scan on a later day (UTC). |
+| `scan-zip FILE` | Looks for a few fixed text patterns and misses common forms, for example `eval($_POST[...])` and most SQL injections. A clean result proves little. |
+| `reference-diff` | Does not work with the file list of the companion plugin: the plugin calls the list `manifest`, the command expects `files`, and the list holds no WordPress core files. |
+| `mobile-api` | Listens on all network interfaces unless you pass `--host ADDRESS`, with a space (`--host=ADDRESS` is ignored). Needs `WPSECSCAN_MOBILE_TOKEN`. It lists every saved scan as a site of its own. |
 | `kev URL` | Runs a full default scan first, then filters the findings. Needs a pip install; with the Windows `.exe` it does not scan. |
-| `compare-portfolios OLD NEW` | Does not see added sites, removed sites or changed tags in a real `sites.json`. |
+| `compare-portfolios OLD NEW` | Does not see added sites, removed sites or changed tags in a real `sites.json`. What it prints under "Tag changes" compares only the last site of each file. |
 | `changelog URL` | Always empty: the checks do not save the data it reads. |
 | `replay HAR.json` |  |
 | `freeze URL` | Packs saved reports into an archive. It does not copy the site. |
-| `attest URL` | Writes an unsigned JSON summary. With `--keyless` it also prints a cosign command that you can run yourself. |
-| `compliance audit URL` |  |
-| `tournament URL A B` |  |
+| `attest URL` | Writes an unsigned JSON summary. With `--keyless` it also prints a command for cosign 2, written for bash. cosign 3 refuses it until you add `--bundle FILE`, and then writes only that file, no `.sig` or `.pem`. On Windows put the paths in quotes. |
+| `compliance audit URL` | A check counts as `FIRED` when it has any result, information included, and as `clean` also when it did not run. `soc2`, the default, lists NIST 800-53 and ISO 27001 numbers. |
+| `tournament URL A B` | Needs a pip install, and YAML configs need the `[yaml]` extra. A scan that takes more than 10 minutes counts as one without findings. When a scan fails in another way, it does not say so and compares older saved scans. |
 | `ai-agent URL` |  |
-| `triage interactive URL` |  |
+| `triage interactive URL` | Only writes your choices as comments into `policy.yml`. Nothing is snoozed, raised or sent. |
 | `rotation N LIST` |  |
-| `install-completion` | Writes the completion file. You add the `source` line to your shell yourself. |
-| `replay-prompt URL` |  |
+| `install-completion` | Writes the completion file for bash, zsh or fish. In bash you load it with `source`. In zsh add `~/.zfunc` to `fpath` and run `compinit`. fish finds it by itself. For PowerShell use `wpsecscan --completion powershell`. |
+| `replay-prompt URL` | Only writes your choices into a log file. Nothing is snoozed or sent. |
 | `undo` | Always reports an empty log: nothing writes it. |
-| `worker` |  |
+| `worker` | Needs a pip install, the `[ops]` extra and a Redis server. |
 | `learn` | Prints short lessons. It is not interactive. |
-| `audio-summary URL` | Needs `gTTS` (MP3) or `pyttsx3` (WAV). The `[tts]` extra installs both, and then `gTTS` is used; for sound made on your own computer install only `pyttsx3`. `gTTS` sends the score and the titles of the two worst findings to Google. |
+| `audio-summary URL` | Not in the Windows `.exe`. Needs `gTTS` (MP3) or `pyttsx3` (WAV, on macOS AIFF; on Linux also eSpeak NG). The `[tts]` extra installs both, and then `gTTS` is used; for sound made on your own computer install only `pyttsx3`. `gTTS` sends a short summary with the score and the titles of the two worst findings to Google. |
 | `marketplace` | The catalogue is empty, so there is nothing to list or install. The marketplace window of the GUI shows six sample entries whose links lead nowhere: do not use them. |
 | `submit-cve SLUG CVE` |  |
-| `ai-triage SUB` |  |
-| `emit FORMAT REPORT.json` | `spdx-sbom` lists the titles of findings, not each plugin and theme, and SPDX validators reject it when there are any. QRadar cannot split the fields of `leef`. `cef` puts a web address in the field `src`, where the format wants an IP address. |
-| `push PROVIDER REPORT.json` | `osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases, and `gitlab-ci` and `nuclei` write local files. Nuclei refuses the files of `nuclei`, because they name no author. Datadog refuses the incident of `datadog`, because a required field is missing. `wiz` posts the scanner's own JSON, without a login, to an address you give; it does not use the API of Wiz. |
-| `ai SUB` | `injection-check`, `control-map` and `visual-diff` work, without a language model. The others always answer "skipped". For `hipaa`, `control-map` lists NIST 800-53 controls. |
+| `ai-triage SUB` | Each name needs a language model and its switch in `ai-options`. Without them it prints an empty line or `[]` and ends without an error; for `kev` that looks like "no match". |
+| `emit FORMAT REPORT.json` | `spdx-sbom` lists the titles of findings, not each plugin and theme, and SPDX validators reject it; it also names a wrong license for the scanner (MIT). QRadar cannot split the fields of `leef`. `cef` puts a web address in the field `src`, where the format wants an IP address. `ce-plus`, `e8`, `hipaa-map` and `fedramp` count every check that has any result, "nothing found" included, so a clean site is shown with failures. `gdpr-dpia` calls for an assessment as soon as a finding contains a word such as "user" or "cookie". `cab` and `attestation-letter` give the day on which you run the command as the date of the scan. On Windows `risk-csv` has an empty row after every record. |
+| `push PROVIDER REPORT.json` | `osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases, and `gitlab-ci` and `nuclei` write local files. `exploitdb-xref` also finds nothing, because it does not know the present layout of the ExploitDB list. GitLab shows the high findings of `gitlab-ci` as "unknown". Nuclei refuses the files of `nuclei`, because they name no author. Datadog refuses the incident of `datadog`, because a required field is missing. `wiz` posts the high and critical findings as the scanner's own JSON, without a login, to an address you give; it does not use the API of Wiz. |
+| `ai SUB` | `injection-check`, `control-map` and `visual-diff` work, without a language model. The others always answer "skipped". `control-map` counts every check that has any result, "nothing found" included; for `hipaa` it lists NIST 800-53 controls, and for `soc2` nothing. |
 | `init` | Writes a config file that no scan reads. |
 | `benchmark URL` | Ends with an error before any check runs. |
-| `export-config` | Prints the saved config file and environment variables side by side. It does not show which value wins, and it prints secrets: proxy passwords, saved or from the environment, and webhook addresses. |
+| `export-config` | Prints `config.json`, the saved profiles, the disabled checks and the environment variables that start with `WPSECSCAN_` or `WPSCAN_` side by side. It does not show `.wpsecscan.toml`, nor which value wins, and it prints secrets: proxy passwords, saved or from the environment, and webhook addresses. |
 | `compare-pypi-version` |  |
 
 ## Formats and destinations
@@ -471,36 +471,54 @@ A default scan is not passive: besides page requests it sends up to 16 wrong log
 | `--patchstack-token` | Adds nothing: the address it is used with returns a web page, not data. |
 | `--ai-flag-anomalies-for-human` | Flags nothing: it calls a function that does not exist. |
 | `--ai-fp-predictor` | Adds no score: nothing writes the history it reads. |
-| `--ai-auto-snooze-info-findings` | Works only when you also have a policy file. |
+| `--ai-auto-snooze-info-findings` | Works only with a `policy.json` that is not empty, or a `policy.yml` and the `[yaml]` extra. |
 | `--ai-fix-pr-diff` | Writes `<stem>-<check>-fix.patch` and `.md`. Needs an AI key or Ollama. |
 | `--deterministic` | Reports still differ between runs: they hold times. |
 | `--profile` | Loads a profile saved in the GUI, without its saved password, timeout and deep-throttle pacing. |
-| `--aggressive` | Needs ownership consent, and is dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai, but not for Wordfence. |
+| `--aggressive` | Needs ownership consent, and is dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai, but not for Wordfence. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the aggressive checks are skipped after three in a row that find nothing. |
 | `--prove` | Sends extra requests for SQL injection and SSRF findings. The result is a hint, not proof. It is in the report, not in a file. |
 | `--companion-token` | Lasts 60 minutes; with the plugin's default setting it answers 5 requests. |
 | `--continuous` | Reads nothing more once the companion token has run out, but keeps running. |
-| `--proxy` | Main HTTP client only. SOCKS5 needs `httpx-socks` or `socksio` and does not work with the Windows `.exe`. |
+| `--proxy` | Main HTTP client only. `--daemon`, `--api-server` and `--continuous` ignore it; for the first two set `WPSECSCAN_PROXY_URL`. The environment variable `HTTP_PROXY` counts for `http://` sites only; for `https://` sites set `HTTPS_PROXY`. SOCKS5 needs `httpx-socks` or `socksio` and does not work with the Windows `.exe`. |
+| `--deep-throttle` | The other checks of the same scan send up to 16 wrong logins to the login page first (27 with `--aggressive`), and more by XML-RPC and other ways. A lock that comes that early is shown as a lock at attempt 1, or missed. A lock is recognized when the answer is HTTP 429 or 503 or holds a word such as "too many" or "recaptcha", so a login page that always holds such a word is reported as locked at attempt 1. Other locks can be missed, and one that drops the connection, as fail2ban does, always is: the report then says, as a high finding, that there is no throttling. |
+| `--ssh-audit` | The SSH login must start in the WordPress folder, or the server must have a `path:` line in `~/.wp-cli/config.yml`: the scanner has no option for the folder. Otherwise wp-cli finds no site, and the report looks clean. `--fail-on`, `--csv`, `--md` and `--sarif` have no effect here. |
+| `--file` | Give each comment its own line: a comment after an address becomes part of the address. Save the list as UTF-8 without BOM, otherwise the first address fails (`-Encoding utf8` in Windows PowerShell 5.1 adds one). |
+| `--wpscan-token` | Up to 25 plugins per scan. The report does not say when WPScan refuses the token or the daily quota is used up. From then on only the local CVE list is used. |
+| `--notion-min-sev` | Write the level in lower case. Any other spelling counts as `medium`. |
+| `--ai-explain-for` | Needs an AI key or Ollama. The auditor PDF shows only the first 120 characters of each text. |
+| `--agency-dashboard` | Together with `--json-only` no dashboard is written. |
 | `--insecure` | Main HTTP client only. The authenticated check still verifies the certificate. |
 | `--har` | Records the main HTTP client only. |
 | `--dry-run` | Shows the settings and the first 20 default checks (with `--aggressive` also the aggressive ones), disabled ones included. |
 | `--format` | Adds formats. JSON and HTML are still written unless you name only one of them. |
 | `--shell` | Only `report` and `wpsecscan` are loaded in the shell. |
-| `--replay-har` | Sends every recorded request again, writes included. A HAR file from a browser goes out with the same address, headers (cookies too, if the file has them; Chrome leaves them out by default) and body. In a file from the scanner's own `--har` the query strings that a check passed separately are missing, many test payloads among them, and form, JSON and upload bodies differ. Prints status and size for the first 50. Give an address to change the target. |
+| `--replay-har` | Sends every recorded request again, writes included. A HAR file from a browser goes out with the same address, headers (cookies too, if the file has them; Chrome leaves them out by default) and body. In a file from the scanner's own `--har` the query strings that a check passed separately are missing, many test payloads among them, and form, JSON and upload bodies differ. Prints status and size for the first 50. To change the target, give an address that starts with `http://` or `https://`; a path in it is ignored. |
 | `--attestation` | PDF with the `[pdf]` extra, otherwise HTML. |
 | `--auto-pr` | Works only together with `--auto-pr-repo`. |
 | `--tldr` | With `--file` only the first site is scanned, unless `--site-concurrency` is above 1. The exit code is 1 when a finding is at least as severe as `--fail-on` (one level only; without it, high), otherwise 0. With several sites at the same time there is no summary line, and the normal exit codes apply. |
+| `--xlsx-pivot` | Does not work: the run stops with an error, and the outputs that come after it are not written. |
+| `--auth-totp` | Does not log in with the plugin Two-Factor, because the scanner leaves out fields of its form. Use an application password, which needs no code. |
+| `--md-top` | The counts in the report then cover only the findings that are left. |
+| `--config` | The command line wins over the file, except when you type a value that equals the default, such as `--timeout 15`: then the value of the file is used. |
+| `--update-db` | Downloads the feed of this project, which has no entries from Wordfence today, whatever the help text says. It replaces the built-in list. |
+| `--push-min-sev` | Write the level in lower case. Any other spelling counts as `medium`. |
+| `--proxy-auth` | Write the address in `--proxy` with `http://`, `https://` or `socks5://`. Without it the proxy is dropped without a message, and the scan connects directly from your address. |
+| `--password-audit` | The hashcat commands that it prints need `--username` added, because the file holds user names too. Hashes of WordPress 6.8 and later (they start with `$wp$2y$`) also need mode 35500 instead of 400 (hashcat 8.0 or newer) and a file of their own. |
+| `--notion-database` | Notion refuses the calls of the script that it writes, because the script sends the text `$NOTION_TOKEN` and not your token. Put the `Authorization` header in double quotes before you run it. |
+| `--burp-export` | Burp cannot load the file: it reads its settings as JSON, and this is XML. The host list also holds sites of other companies that a finding links to, so do not copy it into a scan tool. |
 | `--demo` | Writes sample reports with made-up findings. No check runs. |
-| `--auditor-pdf` | Long evidence and fix texts are cut. |
-| `--live-sync` | Notion gets the score and the number of findings. The page is emptied first, so after several sites it shows only the last one. Confluence Cloud most likely gets nothing: Atlassian has announced the end of the interface that the scanner uses (not tried). Not the dashboard. |
-| `--vex-export` | The status is chosen from the severity. Without a finding that has a CVE the file is not valid OpenVEX: its list is empty. |
-| `--daemon` | YAML files need the `[yaml]` extra. Times are UTC. |
+| `--auditor-pdf` | Long evidence is cut. In the PDF long fix texts are cut too. |
+| `--live-sync` | Notion gets the score and the number of findings. The page is emptied first, its sub-pages included, so after several sites it shows only the last one. Confluence most likely gets nothing (not tried): the scanner sends a whole HTML page (with `--json-only` or `--tldr` one line with the score) where Confluence wants its own XML format, and Atlassian no longer lists the interface that it uses for Confluence Cloud. The dashboard goes to neither. |
+| `--vex-export` | The status is chosen from the severity. Where the plugin or theme belongs, the file has the name of the check; only the advice text of critical and high entries names it. CVEs that stand only in the text of a finding are left out. Without a finding that has a CVE of its own the file is not valid OpenVEX: its list is empty. |
+| `--daemon` | YAML files need the `[yaml]` extra. Times are UTC. Write Sunday as 0: with 7 or a name such as `sun` the daemon starts, but stops with an error when the hour of the schedule comes. When both the day of the month and the weekday are set, both must match. |
 
 ## Known limits
 
 Read in the code of v2.9.1 on 2026-12-29.
 
-- On a normal WordPress site a scan from the command line needs `--quiet`. Without it the scan stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets its login cookie without a SameSite flag, and the terminal output cannot show the text of that finding. With `--quiet` the reports are written and the terminal shows no findings. `sites scan`, `portfolio`, `cron-schedule`, the GitHub Action and the VS Code extension start scans without it. For them put a file named `.wpsecscan.toml` with the line `no_console = true` in the folder they start in. The GUI, `--daemon` and the REST API are not affected.
+- On a normal WordPress site a scan from the command line needs `--quiet`. Without it the scan stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets its login cookie without a SameSite flag, and the terminal output cannot show the text of that finding. With `--quiet` the reports are written and the terminal shows no findings. `sites scan`, `portfolio`, `cron-schedule`, the GitHub Action, the VS Code extension and the templates in `ci/` start scans without it. For them put a file named `.wpsecscan.toml` with the line `no_console = true` in the folder they start in. The GUI, `--daemon` and the REST API are not affected.
 - Write every address with `https://`, also in a list for `--file` and in the GUI's Multi-target window. Without it the scanner names every site `site`: reports can overwrite each other, and a scan can be compared with the scan of another site. The saved history knows only the host name: two WordPress installs under one host name share one history.
+- `--daemon` and `--api-server` take no scan options from the command line: `--proxy`, `--insecure`, `--timeout`, a login and the others have no effect, and no message says so. For a proxy set the environment variable `WPSECSCAN_PROXY_URL`. The daemon reads `timeout` and `concurrency` for each site from its file.
 - The scanner does not follow redirects. Give the final address of your site: if you scan `example.com` and it sends visitors to `www.example.com`, or `http` to `https`, most checks read only the empty redirect and find nothing, and some report something false, even as HIGH or CRITICAL.
 - Many checks take status 200 as proof that a file or an address exists. If your site answers unknown addresses with status 200 instead of 404, the report holds many false findings, CRITICAL ones too. Open the address in a browser before you believe such a finding.
 - `--out` must point inside the current folder or your user folder. With another folder the scan runs to the end and then writes no report. `WPSECSCAN_ALLOW_ANY_OUT=1` lifts this.
@@ -511,11 +529,11 @@ Read in the code of v2.9.1 on 2026-12-29.
 - No alert about new CVEs is ever sent: `db subscribe` stores an address, and `db alert-check` compares with a list that nothing fills.
 - The findings digest cannot be sent: `digest test` and `digest send` end with an error.
 - `schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\Windows\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. On Linux the job runs only while you are logged in, unless you run `loginctl enable-linger` once. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.
-- `kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install (`slack-app` posts an empty reply even then). With the `.exe` no scan runs; `kev` and `tournament` can only show results from an older saved scan, if there is one.
-- With the `--push-*` options a finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent (ServiceNow does not). The GUI's own GitHub option does not use this list: it files every finding again after each scan. Bugzilla 5.0 and 5.2 do not read the API key in the place where the scanner puts it, so nothing is filed there. Trac needs its XML-RPC plugin.
+- `kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install (`slack-app` posts only the address of the site even then). With the `.exe` no scan runs; `kev` and `tournament` can only show results from an older saved scan, if there is one.
+- With the `--push-*` options a finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent (ServiceNow does not). The GUI's own GitHub option does not use this list: it files every finding at or above your threshold again after each scan. Bugzilla 5.0 and 5.2 do not read the API key in the place where the scanner puts it, so nothing is filed there. Trac needs its XML-RPC plugin.
 - GitHub code scanning rejects the SARIF file: each location is a web address, not a file of a repository. DefectDojo reads it, but there critical findings become High, low become Info and info become Medium.
 - The Excel report, and the Word report with `python-docx`, fail when a finding quotes a binary file, such as an exposed `backup.zip`. The scan then ends with an error after the HTML and JSON reports are written: later outputs are not made, and with `--file` the sites that follow are not scanned.
-- A login adds little today. An application password reads only the list of users. The real password opens wp-admin instead, where the scanner reports if new users become administrators by default and, with wp-admin in English, lists the administrators if there is more than one, but on WordPress 6.8 no plugins, updates or Site Health items. The companion plugin gives the plugin list with plugin updates that are waiting, and critical Site Health items, without the tests for outdated WordPress, plugins, themes and PHP.
+- A login adds little today. An application password reads only the list of users. The real password opens wp-admin instead, where the scanner reports if new users become administrators by default and, with wp-admin in English, lists the administrators if there is more than one, but on WordPress 6.8 no plugins, updates or Site Health items. The companion plugin gives the plugin list with plugin updates that are waiting, and critical Site Health items, without the tests for outdated WordPress, plugins, themes and PHP. The scan asks for these last: with the plugin's default token limit of 10 it gets neither, so set the limit to 60 or more.
 - A token of the companion plugin lasts 60 minutes and has 10 uses by default. WordPress runs the plugin's token check twice for each request, so it answers 5. One scan asks for about 30, so with the default setting most answers are missing (set the limit to 60 or more), and a token saved for a weekly scan has expired by then.
 - The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran. For two-factor login it has two lists. The list of administrators holds only the first 500 accounts by login name and does not know Wordfence and WP 2FA, so those who use them are reported as having none. The other list knows only Wordfence Login Security, WP 2FA and the free Solid Security, so a site with the plugin Two-Factor or the full Wordfence plugin is told that no 2FA plugin is active. Its Site Health data leaves out the tests for outdated WordPress, plugins, themes and PHP, because they fail there (read in the code of WordPress 6.8, not tried).
 - The file monitor (`--continuous`) uses that token too, so with the default setting it reads nothing more after 5 polls, and nothing at all after 60 minutes, but keeps running. It watches only the folders of plugins and themes, not must-use plugins, WordPress itself, `wp-config.php` or uploads. There it leaves out files over 2 MB and, unless you change the option `wpsecscan_companion_file_monitor_exclude`, the folders `vendor`, `node_modules`, `cache`, `dist`, `build` and `.git`.

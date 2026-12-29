@@ -47,8 +47,8 @@ cookie inside the `authenticated` check only, and keeps it in memory.
 ## With 2FA
 
 Use an Application Password: it needs no code. `--auth-totp 123456` sends a code
-after the password, but without the other fields of a 2FA plugin's form, so do not
-count on it. We have not seen it work with Two-Factor or Wordfence.
+after the password, but without the other fields of a 2FA plugin's form. It does not
+work with the plugin Two-Factor, and we have not seen it work with Wordfence.
 
 If the login fails, the report says so.
 

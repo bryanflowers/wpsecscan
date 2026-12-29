@@ -454,6 +454,7 @@ docs/api-reference.md	Outbound webhooks are signed with HMAC-SHA256
 docs/api-reference.md	the SDKs include equivalent helpers
 docs/api-reference.md	Common codes: `scan_not_found`, `invalid_target`.
 docs/api-reference.md	The `X-Wpsec-Api-Version` response header
+docs/api-reference.md	Minimal OpenAPI 3 document
 docs/api-reference.md	Past scans for a URL
 docs/auth.md	admin AJAX, site-health internals
 docs/auth.md	They are scoped per-tool
@@ -465,6 +466,7 @@ docs/auth.md	admin-ajax.php?action=core-update-check
 docs/auth.md	**`wp-config.php` constants** indirectly
 docs/auth.md	**Admin AJAX action surface**
 docs/auth.md	no false positives from version-guessing
+docs/auth.md	We have not seen it work with Two-Factor or Wordfence
 docs/auth.md	If the account requires TOTP
 docs/auth.md	WP Application Password (recommended)
 docs/auth.md	--auth-pass 'real-pw'
@@ -630,6 +632,17 @@ docs/keyboard-only-walkthrough.md	turns colour off in the console
 docs/keyboard-only-walkthrough.md	`Tab` enters it
 docs/keyboard-only-walkthrough.md	with the label `accessibility`
 docs/known-limits.json	so after an update a default scan no longer reports their CVEs
+docs/known-limits.json	it also prints a cosign command that you can run yourself
+docs/known-limits.json	It checks a daemon config.
+docs/known-limits.json	`status` and `update` work.
+docs/known-limits.json	Compares the site list, the risk scores, the worst severity and the totals per severity
+docs/known-limits.json	on all network interfaces unless you pass `--host`.
+docs/known-limits.json	Writes the completion file.
+docs/known-limits.json	You add the `source` line to your shell yourself
+docs/known-limits.json	Prints the saved config file and environment variables side by side
+docs/known-limits.json	Works only when you also have a policy file
+docs/known-limits.json	Give an address to change the target.
+docs/known-limits.json	Long evidence and fix texts are cut
 docs/plugin-authoring.md	gets sandboxed-imported
 docs/plugin-authoring.md	plugin can't take down the others
 docs/plugin-authoring.md	- `IS_AGGRESSIVE: bool` — default `False`
@@ -663,6 +676,7 @@ docs/proxy.md	**All of these honor `--proxy` too.**
 docs/proxy.md	sites never see the scanner's real IP
 docs/proxy.md	talking to anything except the target
 docs/proxy.md	pip install 'httpx[socks]'
+docs/proxy.md	| `HTTP_PROXY` | httpx auto-detects |
 docs/proxy.md	VirusTotal / GreyNoise
 docs/release-pypi.md	Both indexes use **API-token authentication**
 docs/release-pypi.md	Both tokens are also mirrored at

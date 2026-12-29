@@ -10,8 +10,8 @@ and only the first 500 accounts by login name are read; administrators who use W
 no 2FA, and a site with the plugin Two-Factor is still told that no 2FA plugin is active)
 and critical Site Health items, without the tests for outdated WordPress,
 plugins, themes and PHP (they fail there).
-Read [the token limit](#token-limit) first: with the default setting this data
-is missing.
+Read [the token limit](#token-limit) first: with the default setting all of this
+data is missing.
 
 ## Install
 
