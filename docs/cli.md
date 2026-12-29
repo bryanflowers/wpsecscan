@@ -52,7 +52,7 @@ YES also gives consent for that run.
 | `--format F[,F...]` / `--output` | `json`, `html`, `csv`, `md`, `xlsx`, `sarif`, `burp`, `docx`, `exec-pdf` |
 | `--json-only` / `--html-only` | Write only the JSON or only the HTML report |
 | `--csv`, `--sarif`, `--md`, `--xlsx` | Also write that format |
-| `--burp-export`, `--exec-pdf`, `--docx` | Burp scope XML, one-page executive summary (PDF with reportlab, otherwise HTML), Word report (`.docx` with python-docx, otherwise RTF) |
+| `--burp-export`, `--exec-pdf`, `--docx` | Burp-style scope list in XML (loading it in Burp is not tried), one-page executive summary (PDF with reportlab, otherwise HTML), Word report (`.docx` with python-docx, otherwise RTF) |
 | `--sbom OUT.json` | Write a CycloneDX list of the Python packages installed beside the scanner and exit (no scan) |
 | `--quiet` | Suppress console output (still writes report files) |
 | `--tldr` | One-line score and finding count |
@@ -106,5 +106,5 @@ All AI is opt-in via env vars (see [ai.md](ai.md)). Override:
 | `wpsecscan schedule install/uninstall` | Weekly scan of `--weekly` sites and daily database update (pip install) |
 | `wpsecscan digest ...` | Saves digest settings; sending does not work in this version |
 | `wpsecscan owned add/remove/list` | Manage the owned-targets list |
-| `wpsecscan push PROVIDER REPORT.json` | Hand a saved report to one of 16 integrations. Not all send it: `gitlab-ci` and `nuclei` write local files, `osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases |
+| `wpsecscan push PROVIDER REPORT.json` | Hand a saved report to one of 16 integrations. Only `defectdojo` gets all of it, as SARIF. `shortcut`, `plane` and `wiz` get the high and critical findings; `circleci`, `azure-devops`, `buildkite`, `chat`, `hosting`, `automation` and `datadog` a short summary (`datadog` only when there is a critical finding); `gitlab-ci` and `nuclei` write local files, `osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases |
 | `wpsecscan ai SUB ...` | AI helpers (`remediation`, `plan`, `drift` and `waf-rule` are always skipped) |

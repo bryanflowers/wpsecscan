@@ -23,13 +23,16 @@
       },
       {
         "id": "default-posts",
-        "text": "Other POST requests: fake payment notices, NFT mint calls, AI chat messages, GraphQL queries, attempts without a login to install a plugin, create a post and export or erase personal data, and coupon guesses on a WooCommerce shop.",
+        "text": "Other POST requests include fake payment notices, NFT mint calls, AI chat messages, GraphQL queries and a `registerUser` mutation, a test login for the JWT plugin, more XML-RPC calls, attempts without a login to install a plugin, create a post and export or erase personal data, and on a WooCommerce shop add-to-cart calls and coupon guesses.",
         "proof": [
           "wpsecscan/checks/stripe_webhook_audit.py:45",
           "wpsecscan/checks/crypto_payment_callback_audit.py:32",
           "wpsecscan/checks/nft_mint_pubapi.py:31",
           "wpsecscan/checks/ai_agent_webhook_leak.py:46",
+          "wpsecscan/checks/wpgraphql.py:34",
           "wpsecscan/checks/wpgraphql.py:38",
+          "wpsecscan/checks/jwt_auth_plugin_audit.py:30-33",
+          "wpsecscan/checks/wc_stores_api_rate_limit_oracle.py:36-40",
           "wpsecscan/checks/plugin_install_rest_race.py:27",
           "wpsecscan/checks/wp_debug_display_via_rest.py:32",
           "wpsecscan/checks/gdpr_dsr_endpoint_enum.py:33",
@@ -57,7 +60,7 @@
       },
       {
         "id": "default-openapi",
-        "text": "`openapi_scanner` calls the routes of your OpenAPI file, if the site publishes one: up to 50 of them, with the listed method, POST, PUT, PATCH and DELETE included, and with `1` in place of placeholders such as `{id}`. It calls them under the address you scan and ignores a `servers` or `host` entry, but a path that is written as a full `https://` address is called as it stands, also on another host. This can change data. To avoid it: `wpsecscan check disable openapi_scanner`.",
+        "text": "`openapi_scanner` calls the routes of your OpenAPI file, if the site publishes one: up to 50 of them, with the listed method, POST, PUT, PATCH and DELETE included, and with `1` in place of `{id}`, `{user_id}`, `{userId}`, `{slug}` and `{name}`. It calls them under the address you scan and ignores a `servers` or `host` entry, but a path that is written as a full `https://` address is called as it stands, also on another host. This can change data. To avoid it: `wpsecscan check disable openapi_scanner`.",
         "proof": [
           "wpsecscan/checks/openapi_scanner.py:113",
           "wpsecscan/checks/openapi_scanner.py:121"
@@ -216,8 +219,28 @@
       ]
     },
     {
+      "id": "exe-restart",
+      "text": "`kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install. With the `.exe` no scan runs; `kev` can only show matches from an older saved scan, if there is one.",
+      "proof": [
+        "wpsecscan/__main__.py:2314-2324",
+        "wpsecscan/__main__.py:2985",
+        "wpsecscan/__main__.py:5460",
+        "wpsecscan/scheduler.py:196",
+        "wpsecscan/workflow_cmds.py:423",
+        "wpsecscan/perf_v27.py:76",
+        "wpsecscan/slack_app.py:54"
+      ]
+    },
+    {
+      "id": "issue-push",
+      "text": "A finding that was filed in one tracker is not filed in a second one: Jira, Linear, GitHub, Redmine, Bugzilla and Trac share one list of findings already sent.",
+      "proof": [
+        "wpsecscan/issue_push.py:26-60"
+      ]
+    },
+    {
       "id": "login",
-      "text": "A login adds little today. An application password reads only the list of users. The real password opens wp-admin instead, where the scanner finds the names of the administrators and a risky default role, but on WordPress 6.8 no plugins, updates or Site Health items. The companion plugin gives the plugin list with plugin updates that are waiting, and critical Site Health items.",
+      "text": "A login adds little today. An application password reads only the list of users. The real password opens wp-admin instead, where the scanner reports if new users become administrators by default and, with wp-admin in English, lists the administrators if there is more than one, but on WordPress 6.8 no plugins, updates or Site Health items. The companion plugin gives the plugin list with plugin updates that are waiting, and critical Site Health items.",
       "proof": [
         "wpsecscan/checks/authenticated.py:35",
         "wpsecscan/checks/authenticated.py:441-504",
@@ -233,11 +256,20 @@
       ]
     },
     {
+      "id": "companion-data",
+      "text": "The companion plugin's list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either. For backups it only tells whether UpdraftPlus, BlogVault or Solid Backups is active, not when a backup last ran.",
+      "proof": [
+        "wp-plugin/wpsecscan-companion/includes/rest.php:585-620",
+        "wp-plugin/wpsecscan-companion/includes/rest.php:664-695"
+      ]
+    },
+    {
       "id": "file-monitor",
-      "text": "The file monitor (`--continuous`) uses that token too, so with the default setting it reads nothing more after 5 polls, and nothing at all after 60 minutes, but keeps running.",
+      "text": "The file monitor (`--continuous`) uses that token too, so with the default setting it reads nothing more after 5 polls, and nothing at all after 60 minutes, but keeps running. The plugin's file list leaves out files over 2 MB and, unless you change the option `wpsecscan_companion_file_monitor_exclude`, the folders `vendor`, `node_modules`, `cache`, `dist`, `build` and `.git`.",
       "proof": [
         "wpsecscan/continuous_monitor.py:78-86",
-        "wp-plugin/wpsecscan-companion/includes/rest.php:270"
+        "wp-plugin/wpsecscan-companion/includes/rest.php:270",
+        "wp-plugin/wpsecscan-companion/includes/rest.php:402-441"
       ]
     },
     {
@@ -430,10 +462,11 @@
     },
     "companion_advanced": {
       "state": "less",
-      "text": "Needs a companion token. With the plugin's default setting at most 5 of its 17 reads work, and the rest fail silently. Failed logins show addresses, no location.",
+      "text": "Needs a companion token. With the plugin's default setting at most 5 of its 17 reads work, and the rest fail silently. The list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either.",
       "proof": [
         "wpsecscan/__main__.py:1378",
-        "wp-plugin/wpsecscan-companion/includes/rest.php:270-274"
+        "wp-plugin/wpsecscan-companion/includes/rest.php:270-274",
+        "wp-plugin/wpsecscan-companion/includes/rest.php:581-620"
       ]
     },
     "waf_lockout_guard": {
@@ -2275,7 +2308,7 @@
       ]
     },
     "kev": {
-      "text": "Runs a full default scan first, then filters the findings.",
+      "text": "Runs a full default scan first, then filters the findings. Needs a pip install; with the Windows `.exe` it does not scan.",
       "proof": [
         "wpsecscan/__main__.py:2298-2345"
       ]

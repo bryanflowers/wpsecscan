@@ -46,7 +46,8 @@ these fits your site:
   `shop.example.co.uk` or `myblog.wordpress.com`). The `subdomains` check takes
   the last two parts as your domain, so it looks up `co.uk` and requests up to
   25 hosts that belong to other people:
-  `wpsecscan check disable subdomains`
+  `wpsecscan check disable subdomains`. A few other checks still look up that domain,
+  so ignore what they report about it.
 - **Your site publishes an OpenAPI file.** The `openapi_scanner` check calls up
   to 50 of the listed routes with the listed method, DELETE included, and a route that is
   written as a full address on another host is called there:
@@ -91,7 +92,7 @@ the computer that signed the release, not the contents of the `.exe`.
 
 ### Option C: build the binaries
 
-Needs Python 3.10 or later. In PowerShell, in the project folder:
+Needs Python 3.10 to 3.13. In PowerShell, in the project folder:
 
 ```powershell
 .\build.ps1
@@ -198,8 +199,9 @@ when a finding is at least that severe, and with 0 when none is.
   seconds between them, to find when your site locks an address. It uses one
   made-up user and one fixed wrong password.
 - **Authenticated** (`--auth-user`, `--auth-pass`): logs in and opens
-  wp-admin pages. It reports the names of the administrators and a risky default
-  role, but on WordPress 6.8 no plugins, updates or Site Health items. An
+  wp-admin pages. It reports if new users become administrators by default and,
+  with wp-admin in English, lists the administrators if there is more than one, but on
+  WordPress 6.8 no plugins, updates or Site Health items. An
   application password reads the list of users instead ([details](docs/auth.md)).
 
 All checks but one have an OWASP Top 10 and a MITRE ATT&CK tag, and 189 have CWE
@@ -221,7 +223,7 @@ for it.
 | `--sarif` | `wpsecscan-<host>-<ts>.sarif` | SARIF 2.1.0, for example for GitHub code scanning |
 | `--md` | `wpsecscan-<host>-<ts>.md` | Markdown |
 | `--xlsx` | `wpsecscan-<host>-<ts>.xlsx` | Excel workbook with a sheet per OWASP category |
-| `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | Burp Suite scope |
+| `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | The hosts in the report as a Burp-style scope list in XML (loading it in Burp is not tried) |
 | `--exec-pdf` | `wpsecscan-<host>-<ts>-exec.pdf` | One-page summary; an HTML file without `reportlab` |
 | `--har FILE` | `FILE` | Requests of the main HTTP client, without cookies and authorization headers. `--replay-har` sends the requests of such a file again, writes included, but without some of the query strings and with different bodies |
 
@@ -249,11 +251,13 @@ wpsecscan ai control-map report.json --framework pci     # or iso27001
 ```
 
 `--push-jira`, `--push-linear`, `--push-servicenow`, `--push-github`,
-`--push-redmine`, `--push-bugzilla` and `--push-trac` file findings during a scan.
+`--push-redmine`, `--push-bugzilla` and `--push-trac` file findings during a scan. A finding
+filed in one of them is not filed in a second one (ServiceNow excepted).
 
 Language models are optional. `--ai-explain-for`, `ai-triage` and `ai-agent` use your
 own OpenAI or Anthropic key or your own Ollama server, and send it findings of your
-site. Unset the keys and the Ollama address to switch this off; see [docs/ai.md](docs/ai.md).
+site. Each `ai-triage` command is off until you switch it on with `wpsecscan ai-options set`.
+Unset the keys and the Ollama address to switch everything off; see [docs/ai.md](docs/ai.md).
 
 ## Scan again and again
 
@@ -264,6 +268,9 @@ wpsecscan compare https://your-wp-site.com   # difference between the last two s
 wpsecscan kev https://your-wp-site.com       # scan, then show only CVEs known to be exploited
 wpsecscan --daemon config.json           # own schedule, times in UTC; YAML needs the [yaml] extra
 ```
+
+`kev` needs a pip install. With the Windows `.exe` it does not scan; it can only show
+matches from an older saved scan.
 
 `schedule install` uses Task Scheduler, launchd or systemd. In v2.9.1 it works with a
 pip install, not with the `.exe`, and on Windows the weekly scan leaves no report: see
@@ -339,7 +346,7 @@ folder or `--out`.
 | Path | Content |
 |------|---------|
 | `sites.json` | Your site list |
-| `reports/` | A copy of each scan, for `compare` and the trend |
+| `reports/` | A copy of each scan (not of `--daemon` and `--api-server`), for `compare` and the trend |
 | `vuln-db.json` | The CVE list after `--update-db` |
 | `disabled_checks.json` | Checks you switched off |
 | `annotations.json`, `comments.json` | Your notes on findings |
@@ -360,7 +367,7 @@ Tokens and passwords can come from the environment instead of the command line:
 - **Use it only on sites you own** or have written permission to test.
 - `--aggressive` runs only the default scan unless you confirm ownership: `--owned`,
   `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, `owned` in a config file, or
-  YES at the prompt. It is also left out when the response headers show
+  YES at the prompt or in the GUI. It is also left out when the response headers show
   Cloudflare, Sucuri, Wordfence or Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is
   set. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or
   OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped

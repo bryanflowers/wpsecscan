@@ -58,7 +58,7 @@ and the task does not set that folder:
   in `~/wpsecscan-reports`.
 
 On Windows and macOS, make your own scheduled job instead: go to a folder of
-yours, then run `wpsecscan sites scan`.
+yours, then run `wpsecscan sites scan` (pip install; the `.exe` cannot run it).
 
 To run the same scans now:
 

@@ -5,7 +5,8 @@ token-protected REST endpoints for WPSecScan to pull diagnostics.
 
 Without it, the scanner guesses plugin versions from asset URLs and
 `readme.txt`. With it, the report can also get the server's own plugin list,
-the core version, administrators without 2FA and critical Site Health items.
+the core version, administrators without 2FA (only some two-factor plugins are
+recognised) and critical Site Health items.
 Read [the token limit](#token-limit) first: with the default setting this data
 is missing.
 

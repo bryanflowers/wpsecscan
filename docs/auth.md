@@ -59,8 +59,8 @@ Only with an Application Password:
 
 Only with the real password (WordPress gives this login no REST user list):
 
-- **Administrators** (`/wp-admin/users.php`): if there is more than one, lists
-  their names.
+- **Administrators** (`/wp-admin/users.php`): if there is more than one, and
+  wp-admin is in English, lists their names.
 - **Options** (`/wp-admin/options.php`): reports when new users become
   administrators by default.
 - **Themes** (`/wp-admin/themes.php`): the count of inactive themes is too high,

@@ -268,6 +268,9 @@ FEATURES.md	~30% faster on typical scans
 FEATURES.md	record every HTTP request/response
 FEATURES.md	each finding now ships with
 README.md	Read-only proof
+README.md	Needs Python 3.10 or later. In PowerShell
+README.md	It reports the names of the administrators
+README.md	A copy of each scan, for `compare`
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -494,6 +497,7 @@ docs/cli.md	| Weekly auto-scan |
 docs/cli.md	Email / webhook digest setup
 docs/cli.md	| AI helpers (7) |
 docs/cli.md	LLM cost log
+docs/cli.md	Burp scope XML
 docs/cli.md	to one of 16 providers
 docs/cli.md	filename stem
 docs/compliance.md	The framework-audit check adds findings that map the scan results to
@@ -759,6 +763,7 @@ site:README.md	Astro 5 static
 site:public/ai.txt	(the site is AGPLv3)
 site:public/schema/attest-v1.json	SHA-256 of the saved scan snapshot the attestation was built from
 site:public/schema/share-v1.json	share-link payloads (wpsecscan share)
+site:scripts/gen-llms.py	the others run in a default scan
 site:src/layouts/Base.astro	Free forever
 site:src/pages/compare.astro	Read-only proof helpers
 site:src/pages/compare.astro	credential-vault & marketplace actions
@@ -766,6 +771,8 @@ site:src/pages/compare.astro	{release.proof_helpers} (--prove)
 site:src/pages/compare.astro	{release.push_providers} providers (wpsecscan push
 site:src/pages/compare.astro	+ <code class="text-terminal-green">CHANGELOG.md</code>
 site:src/pages/compare.astro	`${release.proof_helpers} (--prove)`
+site:src/pages/docs.astro	failed-login addresses, backup status
+site:src/pages/docs.astro	Burp Suite (scope export
 site:src/pages/docs.astro	Three ways: pip, the Windows .exe
 site:src/pages/docs.astro	Walk every check with a synthetic site
 site:src/pages/docs.astro	Scan your site (passive checks only by default)
@@ -813,6 +820,7 @@ site:src/pages/docs.astro	or run the PowerShell helper:
 site:src/pages/docs.astro	The scaffolder generates a skeleton
 site:src/pages/docs.astro	control-map report.json --framework hipaa
 site:src/pages/docs.astro	checks send active payloads
+site:src/pages/download.astro	failed-login addresses
 site:src/pages/download.astro	any OS with Python (pip)
 site:src/pages/download.astro	on any OS with Python
 site:src/pages/download.astro	Release assets are Sigstore-signed
@@ -832,6 +840,7 @@ site:src/pages/features.astro	tag-passive">passive</span>
 site:src/pages/features.astro	'aggressive' : 'passive'
 site:src/pages/features.astro	aggressive (opt-in via --aggressive)
 site:src/pages/feedback.astro	Markdown is supported
+site:src/pages/index.astro	Most send the report to a service
 site:src/pages/index.astro	operatingSystem: 'Windows, macOS, Linux'
 site:src/pages/index.astro	integrations (feeds, exports and push targets
 site:src/pages/index.astro	carry GitHub build-provenance attestations
@@ -859,6 +868,8 @@ site:src/pages/index.astro	control-map (HIPAA/PCI)
 site:src/pages/index.astro	per-finding WAF-rule generation
 site:src/pages/index.astro	Cheaper-model fallback under a cents budget
 site:src/pages/index.astro	Always free. AGPLv3.
+site:src/pages/roadmap.astro	The mobile web app gained
+site:src/pages/roadmap.astro	The remediation loop and the drift alert do not work
 site:src/pages/roadmap.astro	shipped, deferred, and won't-do
 site:src/pages/roadmap.astro	what is deferred and not yet scheduled
 site:src/pages/roadmap.astro	but its plans were written on

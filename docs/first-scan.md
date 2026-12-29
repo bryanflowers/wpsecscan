@@ -21,8 +21,8 @@ Two default checks need care:
   people's hosts. Switch it off first: `wpsecscan check disable subdomains`.
 - `openapi_scanner`: if the site publishes an OpenAPI file, a scan calls up to
   50 of the listed routes with the listed method, DELETE included. A route that is
-  written as a full address on another host is called there. Placeholders
-  such as `{id}` are filled in with `1`.
+  written as a full address on another host is called there. `{id}` and
+  four other placeholders are filled in with `1`.
   `wpsecscan check disable openapi_scanner` avoids it.
 
 ## CLI
@@ -37,7 +37,7 @@ Output appears in the terminal. JSON + HTML reports are written to the current d
 
 | Flag | Effect |
 |------|--------|
-| `--aggressive` | Run aggressive (active payload) checks. **Only on sites you own**: these send actual SQLi / XSS / SSRF probes. Without recorded ownership the scan runs without them (`--owned`, `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, or YES at the prompt). They are also dropped when the response headers show Cloudflare, Sucuri, Wordfence or Akamai (unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set). Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing. |
+| `--aggressive` | Run aggressive (active payload) checks. **Only on sites you own**: these send actual SQLi / XSS / SSRF probes. Without recorded ownership the scan runs without them (`--owned`, `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, or YES at the prompt or in the GUI). They are also dropped when the response headers show Cloudflare, Sucuri, Wordfence or Akamai (unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set). Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing. |
 | `wpsecscan only <check_id> <url>` | Run a single check. See [checks/](checks/) for IDs. |
 | `wpsecscan check disable <id>` | Skip a check on future scans (`check enable <id>` undoes it). |
 | `--demo` | Show a sample report made of made-up findings; nothing is scanned. |
