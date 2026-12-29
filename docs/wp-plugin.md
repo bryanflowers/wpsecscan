@@ -15,7 +15,8 @@ is missing.
 
 ## Install
 
-1. In a source checkout run `python scripts/build-wp-plugin.py`. It writes
+1. In a source checkout run `python scripts/build-wp-plugin.py` (Linux and
+   macOS: `python3`). It writes
    `dist/wpsecscan-companion.zip`.
 2. WP admin → Plugins → Add New → Upload Plugin → choose the .zip → Install Now → Activate.
 3. The plugin adds a small admin page: **Settings → WPSecScan**.
@@ -24,8 +25,7 @@ is missing.
 ## Scan with the companion
 
 ```
-wpsecscan https://yoursite.com --quiet \
-          --companion-token 'pasted-token-here'
+wpsecscan https://yoursite.com --quiet --companion-token "pasted-token-here"
 ```
 
 The plugin's admin page shows the command with `--target`. The scanner has no

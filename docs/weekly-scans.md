@@ -13,7 +13,7 @@ Add sites on the command line.
 
 ```
 wpsecscan sites add https://site-a.com --weekly
-wpsecscan sites add https://site-b.com --weekly --auth-user admin --auth-app-password '…'
+wpsecscan sites add https://site-b.com --weekly --auth-user admin --auth-app-password "…"
 wpsecscan sites list
 wpsecscan sites remove https://site-a.com
 ```

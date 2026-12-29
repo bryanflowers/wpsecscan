@@ -34,7 +34,9 @@ Two default checks need care:
 wpsecscan https://example.com --quiet
 ```
 
-JSON + HTML reports are written to the current directory (change with `--out`).
+JSON + HTML reports are written to the current directory. `--out` changes that. It takes
+a folder, or a file name with an extension, inside the current folder or your user
+folder, unless `WPSECSCAN_ALLOW_ANY_OUT=1` is set.
 
 Do not leave out `--quiet` in v2.9.1. Without it the scan of a normal WordPress
 site stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report:
@@ -53,7 +55,7 @@ findings; read the reports. The GUI is not affected.
 | `--out DIR` | Write the reports to a directory, or give a file name with an extension. |
 | `--json-only` | Write only the JSON report (`--html-only` for only HTML). |
 | `--file urls.txt` | Scan a batch of URLs (one per line, each with `https://`). |
-| `--auth-user X --auth-pass Y` | Authenticated scan (see [auth](auth.md)). |
+| `--auth-user X --auth-pass -` | Authenticated scan; asks for the password (see [auth](auth.md)). |
 
 ## GUI
 

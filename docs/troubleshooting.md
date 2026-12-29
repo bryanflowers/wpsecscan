@@ -13,8 +13,8 @@ writes no report.
 - Add `--quiet`. This is needed on a normal WordPress site in v2.9.1: WordPress
   sets its login cookie without a SameSite flag, and the terminal output cannot
   show the text of that finding.
-- For commands that start scans themselves, such as `sites scan` and `portfolio`,
-  put a file named `.wpsecscan.toml` with the line `no_console = true` in the
+- For commands that start scans themselves, such as `sites scan` and `portfolio`
+  (pip install only; with the Windows `.exe` they scan nothing), put a file named `.wpsecscan.toml` with the line `no_console = true` in the
   folder you start them from.
 
 ## TLS verification failed
@@ -23,7 +23,8 @@ writes no report.
 
 **Fixes**:
 - The target's certificate is invalid or expired. Verify with
-  `openssl s_client -connect host:443`.
+  `openssl s_client -connect host:443`, or open the site in a browser (Windows has no
+  `openssl` of its own).
 - For known self-signed test sites only: `wpsecscan <url> --quiet --insecure`.
   The login of an authenticated scan still verifies the certificate.
   Do not use `--insecure` against production targets.
@@ -68,7 +69,8 @@ writes no report.
 **Symptom**: TCP-level failure mid-scan.
 
 **Fixes**:
-- Target may be temporarily down. Verify with `curl -I <url>`.
+- Target may be temporarily down. Verify with `curl -I <url>`
+  (in PowerShell `curl.exe -I <url>`).
 - Aggressive checks can trip an IDS/IPS into dropping traffic. Run the
   default scan first: `wpsecscan <url> --quiet` (no `--aggressive`).
   A default scan is not passive: besides page requests it sends wrong logins,

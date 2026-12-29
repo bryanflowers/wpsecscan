@@ -49,7 +49,9 @@ steps:
   - run: wpsecscan --file targets.shard-${{ matrix.shard }}.txt --quiet --dashboard --out reports/
   - uses: actions/upload-artifact@v4
     if: always()
-    with: { name: reports-${{ matrix.shard }}, path: reports/ }
+    with:
+      name: reports-${{ matrix.shard }}
+      path: reports/
 ```
 
 Each shard writes its own dashboard.
@@ -80,7 +82,9 @@ out_dir: ./reports
 
 Schedules are read in UTC. Aggressive checks run only with `owned: true` or an
 ownership entry (`wpsecscan owned add <host>` or `WPSECSCAN_OWNED_TARGETS`);
-without one the target gets a default scan.
+without one the target gets a default scan. Aggressive checks are also dropped, with no note in the report, when the response headers show
+Cloudflare or Sucuri, or a `Server` header names Akamai,
+unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set.
 
 ### 5. Redis queue (`wpsecscan worker`)
 

@@ -9,7 +9,7 @@ checks.
 ```bash
 git clone https://github.com/bryanflowers/wpsecscan
 cd wpsecscan
-python -m venv .venv
+python3 -m venv .venv        # Windows: python -m venv .venv
 . .venv/bin/activate         # Linux / Mac
 # .venv\Scripts\Activate.ps1  # Windows PowerShell
 pip install -e ".[test,yaml]"

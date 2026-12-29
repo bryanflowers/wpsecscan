@@ -21,7 +21,8 @@ wpsecscan schedule install --time 03:00      # Mon 03:00 scan + daily 02:00 DB r
 From this point on:
 
 - **Daily at 02:00** local time the vulnerability database is downloaded from the
-  nightly feed.
+  nightly feed. It replaces the built-in list, and today the feed lacks 23 of the 26
+  plugins on that list (see [known limits](known-limits.json)).
 - **Mondays at 03:00** local time the sites added with `--weekly` are scanned
   (pip install). In v2.9.1 this scan leaves no report on Windows, and probably none
   on macOS (not tried). On Linux it needs a file `.wpsecscan.toml` with the line
@@ -50,7 +51,7 @@ Output:
 ### Force refresh
 
 ```bash
-wpsecscan db update       # downloads the nightly feed
+wpsecscan db update       # downloads the nightly feed, which replaces the built-in list
 wpsecscan db signatures   # exploit_signatures.json from GitHub raw (no check reads this copy)
 ```
 

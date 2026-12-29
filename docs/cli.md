@@ -17,7 +17,7 @@ Before a first scan, read [first-scan.md](first-scan.md#before-you-scan): two de
 
 | Flag | Purpose |
 |------|---------|
-| `--aggressive` | Enable aggressive (active-payload) checks. Without recorded ownership they are skipped (below) |
+| `--aggressive` | Enable aggressive (active-payload) checks. Without recorded ownership they are skipped (below). They are also dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set; the report does not say so |
 | `--owned` | Mark this target as owned / authorised for this run |
 | `--prove` | Send extra read-only requests for SQL injection and SSRF findings; the result is a hint, not proof (needs `--aggressive`; see [proof](proof.md)) |
 | `--deep-throttle` | Add the deep login-throttle mapping check |
@@ -39,8 +39,8 @@ YES also gives consent for that run.
 | Flag | Purpose |
 |------|---------|
 | `--auth-user U` | Username for authenticated scan |
-| `--auth-pass P` | Password (cookie-login flow) |
-| `--auth-app-password P` | WP Application Password; reads the user list only (see [auth](auth.md)) |
+| `--auth-pass P` | Password (cookie-login flow). Use `--auth-pass -` to type it at a prompt: a crash report keeps the full command line |
+| `--auth-app-password P` | WP Application Password; reads the user list only (see [auth](auth.md)). The environment variable `WPSECSCAN_AUTH_APP_PASSWORD` keeps it out of crash reports |
 | `--auth-totp CODE` | 2FA code; do not count on it (see [auth](auth.md)) |
 | `--companion-token T` | Use the WP companion plugin token |
 
@@ -48,14 +48,14 @@ YES also gives consent for that run.
 
 | Flag | Purpose |
 |------|---------|
-| `--out PATH` | Output directory, or a file name with an extension (default: current directory). With `--file` give a directory |
+| `--out PATH` | Output directory, or a file name with an extension (default: current directory). It must lie in the current folder or your user folder, unless `WPSECSCAN_ALLOW_ANY_OUT=1` is set. With `--file` give a directory |
 | `--format F[,F...]` / `--output` | `json`, `html`, `csv`, `md`, `xlsx`, `sarif`, `burp`, `docx`, `exec-pdf` |
 | `--json-only` / `--html-only` | Write only the JSON or only the HTML report |
 | `--csv`, `--sarif`, `--md`, `--xlsx` | Also write that format |
 | `--burp-export`, `--exec-pdf`, `--docx` | Burp-style scope list in XML (loading it in Burp is not tried), one-page executive summary (PDF with reportlab, otherwise HTML), Word report (`.docx` with python-docx, otherwise RTF). Excel and `.docx` fail when a finding quotes a binary file |
 | `--sbom OUT.json` | Write a CycloneDX list of the Python packages installed beside the scanner and exit (no scan) |
 | `--quiet` | Show no findings in the terminal (still writes report files). In v2.9.1 a normal WordPress site needs it: without it the scan stops before it writes a report ([first-scan](first-scan.md#cli)) |
-| `--tldr` | One-line score and finding count |
+| `--tldr` | One-line score and finding count. With `--file` only the first site is scanned. With `--site-concurrency` above 1 all sites are scanned, but no score line is printed |
 | `--ai-explain-for AUDIENCE` | AI text for high and critical findings in the Markdown, CSV and auditor PDF reports |
 
 `wpsecscan emit FORMAT REPORT.json` writes 14 more export formats from a
@@ -92,7 +92,7 @@ All AI is opt-in via env vars (see [ai.md](ai.md)). Override:
 | `--user-agent UA` | Override default UA |
 | `--concurrency N` | Concurrent requests per host (default 10) |
 | `--timeout SECONDS` | Per-request timeout (default 15) |
-| `--profile NAME` | Load a named profile saved in the GUI |
+| `--profile NAME` | Load a named profile saved in the GUI, but not its password, timeout or deep-throttle pacing |
 | `--debug` | Verbose internal logging to `~/.wpsecscan/logs/` |
 | `--version` | Print version |
 
@@ -102,8 +102,8 @@ All AI is opt-in via env vars (see [ai.md](ai.md)). Override:
 
 | Subcommand | Purpose |
 |------------|---------|
-| `wpsecscan sites add/list/scan/remove` | Manage the persistent site list |
-| `wpsecscan schedule install/uninstall` | Weekly scan of `--weekly` sites and daily database update (pip install) |
+| `wpsecscan sites add/list/scan/remove` | Manage the persistent site list. `sites scan` needs a pip install |
+| `wpsecscan schedule install/uninstall` | Weekly scan of `--weekly` sites and daily database update (pip install). In v2.9.1 the weekly scan leaves no report on Windows, probably none on macOS (not tried), and on Linux needs a small file first and runs only while you are logged in (or after `loginctl enable-linger` once): see [weekly scans](weekly-scans.md#schedule) |
 | `wpsecscan digest ...` | Saves digest settings; sending does not work in this version |
 | `wpsecscan owned add/remove/list` | Manage the owned-targets list |
 | `wpsecscan push PROVIDER REPORT.json` | Hand a saved report to one of 16 integrations. Only `defectdojo` gets all of it, as SARIF. `shortcut`, `plane` and `wiz` get the high and critical findings (`wiz` posts them without a login to an address you give); `circleci`, `azure-devops`, `buildkite`, `chat`, `hosting` and `automation` a short summary; Datadog refuses what `datadog` sends, because a required field is missing; `gitlab-ci` and `nuclei` write local files (Nuclei refuses the files of `nuclei`, because they name no author), `osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases |

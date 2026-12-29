@@ -5,7 +5,8 @@ keyboard; the per-finding actions need a right-click.
 
 ## Launching
 
-Open a terminal and run `wpsecscan-gui`.
+Open a terminal and run `wpsecscan-gui`. On Linux, and with Python from Homebrew, the GUI also needs Tk: install the package
+`python3-tk` (Debian, Ubuntu) or `python-tk` (Homebrew) first.
 
 ## First scan
 
@@ -49,7 +50,7 @@ View > Theme: High Contrast (accessibility).
 ## Voice summary
 
 ```bash
-pip install "wpsecscan[tts]"
+pip install "wpsecscan[tts]"     # after a pipx install: pipx install --force "wpsecscan[tts]"
 wpsecscan audio-summary https://example.com --out summary.mp3
 ```
 

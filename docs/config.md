@@ -48,7 +48,7 @@ aggressive checks are skipped and the report carries an info finding
 ### Daemon config (`wpsecscan --daemon config.yml`)
 
 Each target entry can carry an `owned: true` key. Reading YAML needs the `yaml` extra
-(`pip install "wpsecscan[yaml]"`); without it, write the file as JSON.
+(`pip install "wpsecscan[yaml]"`, or `pipx install --force "wpsecscan[yaml]"`); without it, write the file as JSON.
 
 ```yaml
 targets:
@@ -60,12 +60,15 @@ targets:
 
 `aggressive: true` without consent (no `owned: true`, no env variable, no
 owned-targets entry) runs without the aggressive checks, and the daemon logs
-one warning per such target at startup.
+one warning per such target at startup. Aggressive checks are also dropped, with no note in the report, when the response headers show
+Cloudflare or Sucuri, or a `Server` header names Akamai,
+unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set.
 
 ## Inspecting config
 
 ```
-wpsecscan export-config              # saved settings, profiles, disabled checks, env variables
+wpsecscan export-config              # saved settings, profiles, disabled checks, env variables;
+                                     # shows proxy passwords and webhook addresses: do not share it
 wpsecscan config validate daemon.yml # lint a daemon YAML config
 wpsecscan doctor                     # optional deps + tokens audit
 ```

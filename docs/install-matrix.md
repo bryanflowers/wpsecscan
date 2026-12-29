@@ -12,11 +12,15 @@ wpsecscan --version
 
 PyPI: <https://pypi.org/project/wpsecscan/>. Needs Python 3.10+.
 
+Homebrew, Debian (from 12) and Ubuntu (from 23.04) refuse `pip install` outside a virtual
+environment. There, use `pipx install wpsecscan`.
+
 ## Windows binaries (no Python needed)
 
 1. Download `wpsecscan.exe` and `wpsecscan-gui.exe` (each about 22 MB) from
    <https://github.com/bryanflowers/wpsecscan/releases/latest>
-2. Drop them into `C:\Tools\` (or any folder on your PATH).
+2. Put them into a folder, for example `C:\Tools\`. To run `wpsecscan` from any other
+   folder, add that folder to your PATH; otherwise type the full path.
 3. Verify them (the binaries are not code-signed, so SmartScreen may warn):
    ```powershell
    gh attestation verify wpsecscan.exe --owner bryanflowers
@@ -32,8 +36,8 @@ The release also carries the wheel, the sdist, `SHA256SUMS.txt`, the
 ```bash
 git clone https://github.com/bryanflowers/wpsecscan
 cd wpsecscan
-python3 -m venv .venv && source .venv/bin/activate   # Linux / macOS
-pip install -e ".[all]"
+python3 -m venv .venv && source .venv/bin/activate   # Linux / macOS (Debian, Ubuntu: needs python3-venv)
+pip install -e ".[all]"   # Python 3.10 to 3.14; on 3.15 use: pip install -e .
 wpsecscan --demo
 ```
 

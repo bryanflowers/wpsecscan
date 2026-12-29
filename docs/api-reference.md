@@ -34,6 +34,9 @@ All endpoints except `/healthz` and `/readyz` need the header
 - Aggressive checks run only when consent resolves, from `owned: true`, the
   `WPSECSCAN_OWNED_TARGETS` environment variable, or the owned-targets file
   (`wpsecscan owned add <host>`). Otherwise the aggressive checks are not run.
+  They are also dropped when the response headers show Cloudflare or Sucuri, or a
+  `Server` header names Akamai, unless the server runs with
+  `WPSECSCAN_OVERRIDE_WAF_DERATE=1`. The answer still says `granted` then.
 - The `202` response is `{"task_id": "...", "status": "running", "consent": "..."}`
   where `consent` is `granted`, `downgraded` (aggressive was requested without
   consent, so the aggressive checks are not run) or `n/a` (not aggressive).

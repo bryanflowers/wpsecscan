@@ -16,15 +16,14 @@ The proxy URL can be:
 wpsecscan https://example.com --quiet --proxy socks5://127.0.0.1:9050
 
 # HTTP proxy with auth (password URL-encoded automatically):
-wpsecscan https://example.com --quiet \
-          --proxy http://proxy.example:8080 \
-          --proxy-auth alice:s3cret
+wpsecscan https://example.com --quiet --proxy http://proxy.example:8080 --proxy-auth alice:s3cret
 ```
 
 For SOCKS5 you need the optional socksio dep:
 
 ```bash
-pip install 'httpx[socks]'      # adds socksio
+pip install "httpx[socks]"              # adds socksio
+pipx inject wpsecscan socksio           # for a pipx install
 ```
 
 The Windows `.exe` does not contain it, so SOCKS5 does not work there.
@@ -51,13 +50,10 @@ Different sites can use different proxies:
 
 ```bash
 # Site A scanned via Tor:
-wpsecscan sites add https://a.example --weekly \
-          --proxy socks5://127.0.0.1:9050
+wpsecscan sites add https://a.example --weekly --proxy socks5://127.0.0.1:9050
 
 # Site B scanned via corporate HTTP proxy:
-wpsecscan sites add https://b.example --weekly \
-          --proxy http://corp-proxy:3128 \
-          --proxy-auth alice:s3cret
+wpsecscan sites add https://b.example --weekly --proxy http://corp-proxy:3128 --proxy-auth alice:s3cret
 
 # Site C scanned direct (no --proxy):
 wpsecscan sites add https://c.example --weekly
@@ -85,7 +81,7 @@ disable), then for an optional `user:pass`.
 
 ## Common gotchas
 
-- **`ImportError: socksio`**: install `httpx[socks]`.
+- **`ImportError: socksio`**: install `socksio` (see [CLI](#cli)).
 - **Tor browser's port (9150)** vs **Tor daemon's port (9050)** —
   the browser bundle runs SOCKS on `127.0.0.1:9150`; the standalone
   daemon defaults to `127.0.0.1:9050`. Easy to confuse.

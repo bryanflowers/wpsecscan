@@ -73,7 +73,8 @@ wpsecscan --version
 Homebrew, Debian (from 12) and Ubuntu (from 23.04) refuse `pip install` outside a virtual
 environment. There, use `pipx install wpsecscan` or make a virtual environment first.
 
-Optional extras, for example `pip install "wpsecscan[yaml]"`:
+Optional extras, for example `pip install "wpsecscan[yaml]"` (after a pipx install:
+`pipx install --force "wpsecscan[yaml]"`):
 
 | Extra | For |
 |-------|-----|
@@ -175,7 +176,9 @@ without it, high), otherwise with 0.
 
 ### Graphical interface
 
-1. Start `wpsecscan-gui.exe` (or `wpsecscan-gui` after a pip install).
+1. Start `wpsecscan-gui.exe` (or `wpsecscan-gui` after a pip install). On Linux, and with
+   Python from Homebrew, first install Tk: `python3-tk` (Debian, Ubuntu) or `python-tk`
+   (Homebrew).
 2. Paste the address into the URL field and click **Scan**.
 3. Click a finding in the tree to read its evidence and remediation. Findings of
    39 checks also show example attacker commands, but not with "Group by OWASP" on. <!-- claims-check: ignore -->
@@ -299,9 +302,11 @@ pip install, not with the `.exe`, and the weekly scan leaves no report on Window
 [docs/weekly-scans.md](docs/weekly-scans.md#schedule).
 
 `sites scan`, the weekly job and `portfolio` start scans without `--quiet`, so on a normal
-WordPress site they write no report (see [First scan](#first-scan)). Put a file named
+WordPress site they write no report (see [First scan](#first-scan)). `sites scan` and
+`portfolio` need a pip install; with the Windows `.exe` they scan nothing. Put a file named
 `.wpsecscan.toml` with the line `no_console = true` in the folder they start in (for the
-Linux job your home folder).
+Linux job your home folder). The Linux job runs only while you are logged in, unless you
+run `loginctl enable-linger` once.
 
 `--api-server HOST:PORT` offers scans over HTTP. It needs a token of 16
 characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and can be limited to the hosts in `WPSECSCAN_API_ALLOWED_TARGETS`;
@@ -319,7 +324,8 @@ asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
 - **Recent sites**: the URL field remembers the last 20.
 - **Several sites**: Tools → Multi-target scans a list and shows one row per site with
   the score and the change since the last scan. Write each address with `https://`;
-  without it the change is measured against another site.
+  without it the change is measured against another site. Two installs under one host name
+  share one history.
 - **Schedule** (packaged `.exe` only): Tools → Schedule registers a daily, weekly or
   monthly task. Pick an output folder inside your user folder.
 - **Compare**: Tools → Snapshot diff compares two saved JSON reports.
@@ -412,8 +418,9 @@ Tokens and passwords can come from the environment instead of the command line:
   logins.
 - Do not type a password on the command line: a crash report in `~/.wpsecscan/logs/`
   holds the full command. Use the environment variable or `--auth-pass -`.
-- A scan opens no listening port. `mobile-api`, `slack-app` and `--api-server` do, when
-  you start them; the first two listen on all network interfaces.
+- A scan opens no listening port. `mobile-api`, `slack-app`, `--api-server` and the
+  mobile companion of the GUI do, when you start them; all but `--api-server` listen on
+  all network interfaces.
 - `--proxy` covers the main HTTP client only. Some checks connect directly, so it does
   not hide your address.
 - A default scan asks outside services about your site: the
@@ -443,7 +450,8 @@ program, but its button *Add exclusion now* fails when the path has a space in i
 listed by `schtasks /Query | findstr WPSecScan` and removed with
 `schtasks /Delete /TN <name> /F`.
 
-**The GUI does not start**: check that `~/.wpsecscan` is writable. To see the error, run
+**The GUI does not start**: check that Tk is installed (Linux, Homebrew: see
+[Graphical interface](#graphical-interface)) and that `~/.wpsecscan` is writable. To see the error, run
 `python run_gui.py` from a source checkout.
 
 More in [docs/troubleshooting.md](docs/troubleshooting.md).

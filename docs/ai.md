@@ -20,6 +20,8 @@ key** — the project ships no inference cost.
 ## Configure a backend
 
 Pick one. If several are set, Anthropic is used first, then OpenAI, then Ollama.
+The lines with `export` are for Linux, macOS and Git Bash. In PowerShell write
+`$env:WPSECSCAN_ANTHROPIC_API_KEY="sk-ant-..."`, and the others the same way.
 
 **Anthropic** (recommended for accuracy):
 ```
@@ -31,7 +33,8 @@ export WPSECSCAN_ANTHROPIC_API_KEY=sk-ant-...
 export WPSECSCAN_OPENAI_API_KEY=sk-...
 ```
 
-**Ollama** (runs on the server you point it at):
+**Ollama** (runs on the server you point it at; leave out the first line where the
+Ollama app or service already runs):
 ```
 ollama serve &
 ollama pull llama3

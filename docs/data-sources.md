@@ -77,6 +77,8 @@ or run `wpsecscan db source-stats`.
 
 ## Run the aggregator yourself
 
+In a source checkout. On Linux and macOS, outside a virtual environment, type `python3`.
+
 ```bash
 # Anyone can run it. It writes a vuln-db.json in the same format as ours;
 # the entries depend on your tokens and the time of the run.

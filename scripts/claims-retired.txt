@@ -45,6 +45,7 @@ DEPENDENCIES.md	| opentelemetry-* | Apache-2.0 |
 DEPENDENCIES.md	Test matrix runs against Python 3.10
 DEPENDENCIES.md	and PRs are auto-merged
 DEPENDENCIES.md	bump the floor and cut a patch release
+DISTRIBUTED-SCAN.md	with: { name: reports-
 DISTRIBUTED-SCAN.md	supported pattern for scanning many sites in parallel
 DISTRIBUTED-SCAN.md	coordinator was descoped
 DISTRIBUTED-SCAN.md	Why no Redis worker pool
@@ -275,6 +276,7 @@ README.md	for example for GitHub code scanning
 README.md	Cloudflare, Sucuri, Wordfence or Akamai
 README.md	No findings table in the console
 README.md	run `.\scripts\add-defender-exclusion.ps1`
+README.md	the first two listen on all network interfaces
 README.md	**Compliance mappings for 12 frameworks**, per check
 README.md	`wpsecscan push` has 16 providers
 README.md	--out C:\scans\
@@ -505,6 +507,7 @@ docs/cli.md	Email / webhook digest setup
 docs/cli.md	| AI helpers (7) |
 docs/cli.md	LLM cost log
 docs/cli.md	Burp scope XML
+docs/cli.md	Load a named profile saved in the GUI |
 docs/cli.md	to one of 16 providers
 docs/cli.md	filename stem
 docs/compliance.md	The framework-audit check adds findings that map the scan results to
@@ -564,6 +567,7 @@ docs/first-scan.md	per-finding "fix it" snippets
 docs/first-scan.md	Star findings in the GUI to track
 docs/first-scan.md	Sucuri, Wordfence or Akamai
 docs/first-scan.md	Output appears in the terminal.
+docs/first-scan.md	(change with `--out`)
 docs/first-scan.md	GUI Diff view
 docs/first-scan.md	to pick a framework
 docs/gui.md	How aggressive mode differs
@@ -585,6 +589,7 @@ docs/gui.md	Focus log pane
 docs/gui.md	| Ctrl+/ | Search findings |
 docs/gui.md	| Ctrl+Shift+P | Command palette |
 docs/gui.md	Vim modal keys also available
+docs/gui.md	(or `python -m wpsecscan.gui`)
 docs/index.md	AI-assisted remediation (BYO key), compliance mappings
 docs/index.md	bring your own key, PII-masked
 docs/index.md	no data leaves your machine
@@ -596,9 +601,12 @@ docs/install-matrix.md	With compose, edit the target in
 docs/install-matrix.md	Every release from v2.2.0 on ships `SHA256SUMS.txt`
 docs/install-matrix.md	on PyPI have the same SHA-256 as the signed
 docs/install-matrix.md	PyPI itself holds no attestation
+docs/install-matrix.md	(or any folder on your PATH)
 docs/install.md	(run from an admin PowerShell, from a source checkout)
 docs/install.md	For the headless DOM-XSS check + screenshots
 docs/install.md	config + history + AI cost log
+docs/install.md	Copy them into a folder on your PATH
+docs/install.md	pip install -e '.[all,test]'
 docs/keyboard-only-walkthrough.md	every workflow in the GUI is reachable without a
 docs/keyboard-only-walkthrough.md	Press `Win` or `Alt` and type
 docs/keyboard-only-walkthrough.md	`Tab` focuses the URL input.
@@ -654,6 +662,7 @@ docs/proxy.md	opt-out via `WPSECSCAN_NO_UPDATE_CHECK=1`
 docs/proxy.md	**All of these honor `--proxy` too.**
 docs/proxy.md	sites never see the scanner's real IP
 docs/proxy.md	talking to anything except the target
+docs/proxy.md	pip install 'httpx[socks]'
 docs/proxy.md	VirusTotal / GreyNoise
 docs/release-pypi.md	Both indexes use **API-token authentication**
 docs/release-pypi.md	Both tokens are also mirrored at
@@ -773,8 +782,10 @@ docs/writing-a-check.md	Compliance-mapping settings for this scan
 docs/writing-a-check.md	set `aggressive=True` in the `ALL_CHECKS` tuple
 docs/writing-a-check.md	DB triggers, MFA status
 docs/writing-a-check.md	/wp-json/wpsecscan-companion/v1/
+docs/writing-a-check.md	FakeResponse, _ctx, run
 site:README.md	Astro 5 static
 site:public/ai.txt	(the site is AGPLv3)
+site:public/llms-full.txt	shows the last logged action
 site:public/schema/attest-v1.json	SHA-256 of the saved scan snapshot the attestation was built from
 site:public/schema/share-v1.json	share-link payloads (wpsecscan share)
 site:scripts/gen-llms.py	the others run in a default scan
@@ -783,6 +794,7 @@ site:src/pages/compare.astro	Read-only proof helpers
 site:src/pages/compare.astro	manual malware cleanups included in its paid plans
 site:src/pages/compare.astro	commercial use needs a paid license
 site:src/pages/compare.astro	paid plans include unlimited manual
+site:src/pages/compare.astro	a file-change monitor via the companion plugin (console
 site:src/pages/compare.astro	credential-vault & marketplace actions
 site:src/pages/compare.astro	{release.proof_helpers} (--prove)
 site:src/pages/compare.astro	{release.push_providers} providers (wpsecscan push

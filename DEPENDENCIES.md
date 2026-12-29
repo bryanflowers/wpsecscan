@@ -17,6 +17,8 @@ optional extras. A few optional imports are not covered by any extra.
 ## Optional extras
 
 Install with `pip install "wpsecscan[<extra>]"` or `pip install "wpsecscan[all]"`.
+`[ui]` and `[all]` need Python 3.10 to 3.14. After a pipx install use
+`pipx install --force "wpsecscan[<extra>]"`.
 
 | Extra | Packages | What uses them, and what does not |
 |-------|----------|-----------------------------------|
@@ -34,7 +36,8 @@ Install with `pip install "wpsecscan[<extra>]"` or `pip install "wpsecscan[all]"
 
 ## Imported but in no extra
 
-Install these by hand if you want the part that uses them.
+Install these by hand if you want the part that uses them. After a pipx install use
+`pipx inject wpsecscan PACKAGE`.
 
 | Package | Used by |
 |---------|---------|

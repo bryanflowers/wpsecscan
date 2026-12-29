@@ -9,6 +9,9 @@ your own tools, CI pipelines, or custom dashboards.
 pip install wpsecscan
 ```
 
+Where pip is refused (Homebrew, Debian from 12, Ubuntu from 23.04), make a virtual
+environment first. A pipx install does not make the package importable in your own code.
+
 To work from a source checkout instead:
 
 ```bash
@@ -89,7 +92,7 @@ from wpsecscan.models import ScanReport, CheckResult, Finding, SEVERITIES
 
 ```python
 from wpsecscan.reporters import (
-    console as console_reporter,   # rich-formatted terminal output
+    console as console_reporter,   # rich-formatted terminal output (see below)
     html as html_reporter,         # HTML with risk banner + exploit playbooks
     json_out as json_reporter,     # JSON with KEV/EPSS, OWASP/ATT&CK tags, PCI/NIST/ISO mappings
     markdown as md_reporter,       # GitHub-flavored markdown
@@ -101,6 +104,8 @@ from wpsecscan.reporters import (
 #   render(report) -> str (xlsx_out: bytes)
 #   write(report, path) -> None
 # console has only render(report, console=None), which prints and returns None.
+# In v2.9.1 it stops with a MarkupError on the report of a normal WordPress site;
+# use one of the others.
 ```
 
 ### Integrations

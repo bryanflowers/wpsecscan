@@ -211,7 +211,7 @@
   "limits": [
     {
       "id": "console-crash",
-      "text": "On a normal WordPress site a scan from the command line needs `--quiet`. Without it the scan stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets its login cookie without a SameSite flag, and the terminal output cannot show the text of that finding. With `--quiet` the reports are written and the terminal shows no findings. `sites scan`, `portfolio`, `cron-schedule` and the GitHub Action start scans without it. For them put a file named `.wpsecscan.toml` with the line `no_console = true` in the folder they start in. The GUI, `--daemon` and the REST API are not affected.",
+      "text": "On a normal WordPress site a scan from the command line needs `--quiet`. Without it the scan stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets its login cookie without a SameSite flag, and the terminal output cannot show the text of that finding. With `--quiet` the reports are written and the terminal shows no findings. `sites scan`, `portfolio`, `cron-schedule`, the GitHub Action and the VS Code extension start scans without it. For them put a file named `.wpsecscan.toml` with the line `no_console = true` in the folder they start in. The GUI, `--daemon` and the REST API are not affected.",
       "proof": [
         "wpsecscan/checks/cookies.py:99",
         "wpsecscan/reporters/console.py:135",
@@ -220,12 +220,13 @@
         "wpsecscan/__main__.py:2985",
         "wpsecscan/__main__.py:5460",
         "wpsecscan/scheduler.py:196",
-        ".github/actions/wpsecscan/action.yml:76"
+        ".github/actions/wpsecscan/action.yml:76",
+        "vscode-extension/src/extension.ts:101"
       ]
     },
     {
       "id": "bare-address",
-      "text": "Write every address with `https://`, also in a list for `--file` and in the GUI's Multi-target window. Without it the scanner names every site `site`: reports can overwrite each other, and a scan can be compared with the scan of another site.",
+      "text": "Write every address with `https://`, also in a list for `--file` and in the GUI's Multi-target window. Without it the scanner names every site `site`: reports can overwrite each other, and a scan can be compared with the scan of another site. The saved history knows only the host name: two WordPress installs under one host name share one history.",
       "proof": [
         "wpsecscan/__main__.py:41-43",
         "wpsecscan/__main__.py:91-97",
@@ -307,7 +308,7 @@
     },
     {
       "id": "schedule",
-      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
+      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. On Linux the job runs only while you are logged in, unless you run `loginctl enable-linger` once. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
       "proof": [
         "wpsecscan/__main__.py:5460",
         "wpsecscan/__main__.py:348",
@@ -436,7 +437,7 @@
     },
     {
       "id": "waf-derate",
-      "text": "`--aggressive` is dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai (not every Akamai site has one), unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set. It is not dropped for Wordfence: that plugin adds no header the scanner could see, so the attack probes are sent and can lock out your address. The report does not say so, and the command line normally does not show it. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing; those are named in the report.",
+      "text": "`--aggressive` is dropped when the response headers show Cloudflare or Sucuri, or a `Server` header names Akamai (not every Akamai site has one), unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set. The report does not say so, the command line normally does not show it, and the REST API still answers `granted`. `--aggressive` is not dropped for Wordfence: that plugin adds no header the scanner could see, so the attack probes are sent and can lock out your address. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing; those are named in the report.",
       "proof": [
         "wpsecscan/scanner.py:209-226",
         "wpsecscan/scanner.py:228-252",
@@ -2913,7 +2914,7 @@
       ]
     },
     "schedule": {
-      "text": "Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried); on Linux only with a file `.wpsecscan.toml` that holds `no_console = true` in your home folder. `pause` and `resume` do not touch the installed task.",
+      "text": "Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried); on Linux only with a file `.wpsecscan.toml` that holds `no_console = true` in your home folder, and only while you are logged in, unless you run `loginctl enable-linger` once. `pause` and `resume` do not touch the installed task.",
       "proof": [
         "wpsecscan/__main__.py:5460",
         "wpsecscan/__main__.py:348",

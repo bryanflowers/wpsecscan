@@ -22,10 +22,12 @@ first (the option "Disable WordPress application passwords").
 3. **Run with the App Password**:
 
 ```
-wpsecscan https://yoursite.com --quiet \
-          --auth-user admin \
-          --auth-app-password 'aBcD EfGh IjKl MnOp QrSt UvWx'
+wpsecscan https://yoursite.com --quiet --auth-user admin --auth-app-password "aBcD EfGh IjKl MnOp QrSt UvWx"
 ```
+
+A crash report in `~/.wpsecscan/logs/` holds the full command line, so also the
+password typed there. To avoid that, leave `--auth-app-password` out and set the
+environment variable `WPSECSCAN_AUTH_APP_PASSWORD`.
 
 When done, revoke the App Password in WP admin (the scanner doesn't
 need it again until the next scan).

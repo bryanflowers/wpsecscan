@@ -39,6 +39,10 @@ scan's own cache, so they prove nothing new, although the report says
   With no consent recorded, the aggressive checks and `--prove` are switched
   off and the rest of the default scan runs. Consent logic lives in
   `wpsecscan/consent.py`.
+- With consent, the aggressive checks are still dropped when the response headers show
+  Cloudflare or Sucuri, or a `Server` header names Akamai; then there is nothing to
+  prove either. `WPSECSCAN_OVERRIDE_WAF_DERATE=1` turns that off. The report does not
+  say that it happened.
 
 A default scan is not passive: besides page requests it sends wrong logins,
 attack test strings such as a script tag, false host names to your home page,

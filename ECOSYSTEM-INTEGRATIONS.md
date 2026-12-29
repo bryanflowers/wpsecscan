@@ -13,7 +13,9 @@ The folders `ansible`, `datadog`, `grafana`, `installer`, `openapi`, `postman`,
 **Status:** source in the repository, not published to the VS Code
 marketplace. Two directories: `vscode-extension/` (sidebar findings tree,
 diagnostics; see its README) and `editor/vscode/` (an unfinished
-sketch without a build set-up; it does not run as it is).
+sketch without a build set-up; it does not run as it is). The scan command of the
+first starts the scanner without `--quiet`, so with v2.9.1 it writes no report for a
+normal WordPress site. Run the scan yourself with `--quiet` in the project folder.
 
 ## Browser extension and mobile app
 

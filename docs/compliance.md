@@ -22,6 +22,13 @@ mappings.
 WPSECSCAN_COMPLIANCE_FRAMEWORK=hitrust wpsecscan https://yoursite.com --quiet
 ```
 
+In PowerShell:
+
+```powershell
+$env:WPSECSCAN_COMPLIANCE_FRAMEWORK="hitrust"
+wpsecscan https://yoursite.com --quiet
+```
+
 Valid values: `hitrust`, `cmmc`, `nist_csf`, `cis_v8`, `iso_27001_2022`.
 The framework-audit check adds one note that the mapping is loaded. The note
 mentions a `compliance_<name>` report section that does not exist. Without the

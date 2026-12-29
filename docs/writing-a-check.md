@@ -44,6 +44,7 @@ async def check(client: Client, ctx: dict) -> list[Finding]:
    ```bash
    python scripts/new-check.py --id my_check
    ```
+   On Linux and macOS, outside a virtual environment, type `python3`.
 
 2. **Implement** the logic. Always:
    - Use `client.get(path)` / `client.post(path, ...)` — never `requests`/`httpx` directly
@@ -69,12 +70,14 @@ async def check(client: Client, ctx: dict) -> list[Finding]:
 
 5. **Test** in `tests/test_my_check.py`:
    ```python
-   from tests.check_framework import FakeClient, FakeResponse, _ctx, run
+   import asyncio
+
+   from tests.check_framework import FakeClient, FakeResponse, _ctx
    from wpsecscan.checks.my_check import check as my_check
 
    def test_finds_readme():
        c = FakeClient({("GET", "/readme.html"): FakeResponse(200, "WordPress 6.5")})
-       findings = run(my_check(c, _ctx()))
+       findings = asyncio.run(my_check(c, _ctx()))
        assert any("readme" in f.title.lower() for f in findings)
    ```
 
