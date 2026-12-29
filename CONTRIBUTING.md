@@ -12,16 +12,17 @@ cd wpsecscan
 python -m venv .venv
 . .venv/bin/activate         # Linux / Mac
 # .venv\Scripts\Activate.ps1  # Windows PowerShell
-pip install -r requirements.txt
-pip install pytest
+pip install -e ".[test,yaml]"
 
-pytest -q                    # should report 358+ passing
-python run.py --demo         # see every feature working
+pytest -q                    # all tests should pass
+pip install ruff==0.8.4
+ruff check wpsecscan tests   # lint, same rules as CI
+python run.py --demo         # writes sample reports from made-up findings; no checks run
 python run_gui.py            # GUI
 ```
 
-Tests are mandatory for every PR. If you add a check, add a happy-path
-test in `tests/test_round_<latest>.py` or a new file.
+Add tests with every pull request. If you add a check, add a happy-path
+test in `tests/test_round_<latest>.py` or a new file under `tests/`.
 
 ## What we accept
 
@@ -32,15 +33,17 @@ test in `tests/test_round_<latest>.py` or a new file.
 - Bug fixes, perf improvements, test coverage
 - Doc / translation contributions
 - New integrations with public threat-intel feeds (CISA KEV, EPSS,
-  VirusTotal, OTX, etc.) — must be opt-in via a token flag
+  VirusTotal, OTX, etc.). A new feed that needs a key must be opt-in
+  through a token flag.
 - New GUI windows, themes, language packs
 
 ❌ **No:**
-- **Online password brute-force.** Period. The deep-throttle check
-  measures rate-limits with a synthetic non-existent user and a fixed
-  wrong password — never actual credential guessing.
-- **Auto-exploitation** beyond proof-of-concept marker payloads. The
-  exploit playbook prints commands; the scanner does not execute them.
+- **Password brute force.** The one login-guessing check is
+  aggressive-only and tries 10 fixed shipped defaults. The deep-throttle
+  check measures rate limits with a synthetic non-existent user and a
+  fixed wrong password.
+- **Exploitation** beyond the read-only follow-up requests of `--prove`. The exploit
+  playbook prints commands; the scanner does not execute them.
 - **Bypasses for detection** (timing evasion designed to slip past
   intrusion-detection systems on third-party infrastructure). WPSecScan
   is for sites you own; if you need to evade detection, you don't have
@@ -56,18 +59,29 @@ work — easier to redirect early.
 
 If you're adding a check at `wpsecscan/checks/<id>.py`:
 
+- [ ] Start with `python scripts/new-check.py` (options `--id`, `--title`,
+      `--aggressive`, `--description`). It writes the module from
+      `wpsecscan/checks/_template.py`
 - [ ] Module exports `async def check(client, ctx) -> list[Finding]`
 - [ ] Every `Finding(severity=...)` uses one of: `info|low|medium|high|critical`
-- [ ] Aggressive checks gate on `ctx.get("aggressive")` and short-circuit
-      with an `info` finding when off
 - [ ] Checks that need a token gate on `ctx.get("<token_name>")` and emit
       an info-level "skipped (no token)" finding when missing
-- [ ] Registered in `wpsecscan/checks/__init__.py` ALL_CHECKS with the
-      correct `aggressive` flag
+- [ ] Registered in `wpsecscan/checks/__init__.py`: import `check` and add
+      `(id, display name, function, aggressive)` to `ALL_CHECKS`
+- [ ] Aggressive check: set the `aggressive` flag to `True`; the scanner
+      then skips it unless aggressive mode is on. Also add its id to
+      `AGGRESSIVE_IDS` in `wpsecscan/scanner.py`
 - [ ] Tag entry added to `wpsecscan/data/check_tags.json` with `owasp`,
-      `attack`, `cwe`, `d3fend` fields
+      `owasp_label`, `attack`, `attack_label`; `cwe` and `d3fend` are
+      optional
 - [ ] Compliance entry added to `wpsecscan/data/compliance_map.json`
-- [ ] Reference URLs added to `wpsecscan/data/references.json`
+- [ ] Optional: add reference URLs to `wpsecscan/data/references.json`; they
+      appear on the check's docs page
+- [ ] `python scripts/lint-checks.py` reports no issues, and
+      `python scripts/generate-docs.py` has regenerated `docs/checks/`
+- [ ] Pinned counts updated in `tests/test_claims_check.py`,
+      `tests/test_export_site_data.py` and `tests/test_generate_docs.py`,
+      and the numbers in the README and docs
 - [ ] Test in `tests/test_round_*.py` covering at least the happy-path
       response and the skip path (if gated)
 - [ ] If the check does meaningful work an end user should SEE happen,
@@ -78,11 +92,10 @@ If you're adding a check at `wpsecscan/checks/<id>.py`:
 
 1. Fork + branch off `main`. Branch name: `feat/<short-slug>` or `fix/<short-slug>`.
 2. Run `pytest -q` locally — must pass green.
-3. Open the PR; the GitHub Actions tests workflow re-runs the suite.
+3. Open the PR; the GitHub Actions tests workflow runs `pytest` and `ruff`.
 4. CODEOWNERS auto-requests review for any change to active-payload
    checks (`sqli.py`, `default_creds.py`, `path_traversal.py`, etc.).
-5. We read every pull request, but we cannot promise a review time. If you
-   don't hear back, ping by commenting `@bryanflowers ping`.
+5. Open an issue if you get no answer.
 
 ## Commit style
 

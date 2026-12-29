@@ -5,17 +5,20 @@ key** — the project ships no inference cost.
 
 ## Privacy + safety guards
 
-- Every LLM call is preceded by **PII masking** (email / IP / card / SSN /
-  AWS-key / Stripe-key / GitHub PAT → `[REDACTED]`)
-- Every LLM call is preceded by a **prompt-injection guard** that strips
-  known instruction-overrider patterns from finding evidence
-- **Hard disable**: `WPSECSCAN_NO_AI=1` short-circuits every LLM call
-- **Cost tracking**: per-backend $-spend tallied in `~/.wpsecscan/ai_cost.json`
-- **Hallucination check**: optional re-prompt verifies LLM claims
+- Some AI features replace e-mail addresses, IPs, card numbers, SSNs and keys
+  with labels such as `[EMAIL]` before sending.
+- Others do not. `ai-triage exec-brief` sends the site address and the finding
+  counts. `ai-triage impact` sends the titles of the top three findings and
+  the revenue and transaction figures you set. `ai-agent` sends the site
+  address and the titles of high and critical findings.
+- Some AI features strip known instruction-override phrases from finding
+  evidence before sending. Not all do.
+- `WPSECSCAN_NO_AI=1` switches off `--ai-explain-for`, `--ai-fix-pr-diff` and
+  `--auto-pr-patches`. It does not stop `ai-triage` or `ai-agent`.
 
 ## Configure a backend
 
-Pick one (or several — last-configured wins by Anthropic → OpenAI → Ollama):
+Pick one. If several are set, Anthropic is used first, then OpenAI, then Ollama.
 
 **Anthropic** (recommended for accuracy):
 ```
@@ -27,48 +30,58 @@ export WPSECSCAN_ANTHROPIC_API_KEY=sk-ant-...
 export WPSECSCAN_OPENAI_API_KEY=sk-...
 ```
 
-**Ollama** (local — GDPR-safe):
+**Ollama** (runs on the server you point it at):
 ```
 ollama serve &
 ollama pull llama3
 export WPSECSCAN_OLLAMA_URL=http://localhost:11434
 ```
 
-**llama.cpp** (local — alternative to Ollama):
-```
-./server -m model.gguf --host 0.0.0.0 --port 8080
-export WPSECSCAN_LLAMA_CPP_URL=http://localhost:8080
-```
+`ANTHROPIC_API_KEY` and `OPENAI_API_KEY` are read too.
 
-## Features that use the LLM
+## What uses the model
 
-| Feature | What it does |
+| Command | What you get |
 |---------|--------------|
-| `remediation_augment` | Adds 3 concrete commands/configs to each finding |
-| `executive_summary` | Plain-English C-suite summary |
-| `query(question)` | Ask natural-language questions of the report |
-| `chain_explanation` | "How an attacker would chain these findings" |
-| `fix_pr_body` | Auto-write a GitHub PR description for the fix |
-| `replacement_plugin_recommender` | Suggests alternatives to vulnerable plugins |
-| `verify_claim` | Yes/no LLM fact-check of a claim |
+| `--ai-explain-for client` (or `dev`, `exec`) | AI text for high and critical findings, at most 25, in the Markdown, CSV and auditor PDF reports |
+| `--ai-fix-pr-diff CHECK_ID` | A draft patch and a pull-request description for the worst finding of that check, in local files |
+| `--auto-pr-patches` | The same for findings at or above `--push-min-sev` (default high) whose fix text names `wp-config.php`, `.htaccess`, `header.php` or `functions.php` |
+| `ai-triage exec-brief REPORT.json` | A short executive brief |
+| `ai-triage impact REPORT.json` | A business-impact estimate for the top three findings |
+| `ai-triage tickets REPORT.json` | Ticket drafts for up to 20 high and critical findings |
+| `ai-triage timeline EVENTS.json` | A narration of a list of events |
+| `ai-triage kev REPORT.json` | For findings with a CVE ID: whether it is in CISA KEV, and a short note from the model |
+| `ai-agent URL` | Suggested follow-up commands, based on the last saved scan of that URL |
 
-## Cost transparency
-
-```
-wpsecscan ai-cost
-```
-
-Prints token + USD usage per backend. The cost log is append-only and
-never sent anywhere.
-
-## Switching off mid-scan
-
-If a scan starts misbehaving (rate limits, weird outputs), kill the AI
-without aborting the scan:
+`REPORT.json` is the JSON report of a scan. Each `ai-triage` command has its own
+toggle and returns an empty result while the toggle is off:
 
 ```
-export WPSECSCAN_NO_AI=1
+wpsecscan ai-options set exec_brief_generator true
+wpsecscan ai-options set business_impact_estimator true
+wpsecscan ai-options set ticket_autogen true
+wpsecscan ai-options set timeline_narrator true
+wpsecscan ai-options set realtime_kev_correlation true
 ```
 
-Set this in the same shell and re-run. All AI helpers return `""`
-immediately; everything else proceeds normally.
+In v2.9.1 AI calls are not recorded, so `wpsecscan ai-cost` shows no costs.
+
+## `wpsecscan ai`
+
+`wpsecscan ai SUB` has 7 names. These work and use no language model:
+
+```
+wpsecscan ai injection-check RESPONSE.txt      # known prompt-injection phrases in a file
+wpsecscan ai control-map REPORT.json --framework pci   # or iso27001; hipaa lists NIST 800-53 control numbers
+wpsecscan ai visual-diff OLD.json NEW.json     # findings added and removed
+```
+
+In v2.9.1 `ai remediation`, `ai plan`, `ai drift` and `ai waf-rule` always
+answer `skipped`.
+
+## Running without AI
+
+To run without AI, unset the API keys and the Ollama URL before you start the
+scan.
+
+Known limits: https://wpsecscan.com/docs/#known-limits

@@ -61,9 +61,9 @@ async def check(client: Client, ctx: dict) -> list[Finding]:
 4. **Tag**: add an entry to `wpsecscan/data/check_tags.json`:
    ```json
    "my_check": {
-     "owasp": ["A05:2021"],
-     "mitre_attack": ["T1190"],
-     "cwe": ["CWE-200"]
+     "owasp": "A05:2021",
+     "attack": "T1190",
+     "cwe": "CWE-200"
    }
    ```
 
@@ -95,13 +95,16 @@ async def check(client: Client, ctx: dict) -> list[Finding]:
 
 ## ctx — what's in it
 
+The most useful keys; `wpsecscan/scanner.py` sets them all.
+
 | Key | Type | Description |
 |-----|------|-------------|
+| target | str | The URL that is scanned |
 | step | callable | Progress hook (GUI / TTY) |
 | shared | dict | Mutable state shared across checks (e.g. detected WP version) |
 | aggressive | bool | True when --aggressive mode |
-| authenticated | bool | True when admin cookie is present |
-| compliance | dict | Compliance-mapping settings for this scan |
+| auth_user, auth_pass, companion_token | str or None | Credentials, if given |
+| is_cancelled, is_paused | callable | Ask these in long checks |
 
 ## Performance tips
 
@@ -118,14 +121,17 @@ If your check sends a payload that:
 - Is detectable as an attack by a WAF
 - Could plausibly trigger an IDS
 
-set `aggressive=True` in the `ALL_CHECKS` tuple. These only run when
-the user passes `--aggressive`.
+set the fourth value of its `ALL_CHECKS` tuple to `True`. Such checks need
+ownership consent. A scan runs them with `--aggressive`; `only` and `refix`
+run them without that flag. A scan also skips them when the response headers show
+Cloudflare, Sucuri, Wordfence or Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set.
+Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing.
 
 ## Companion-plugin checks
 
 If your check needs data only the companion WP plugin can provide
-(e.g. DB triggers, MFA status), query:
-`/wp-json/wpsecscan-companion/v1/<endpoint>` and handle 404 gracefully
+(e.g. MFA status), query:
+`/wp-json/wpsecscan/v1/<endpoint>` and handle 404 gracefully
 (plugin not installed).
 
 ## Don't

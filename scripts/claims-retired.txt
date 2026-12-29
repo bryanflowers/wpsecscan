@@ -1,0 +1,917 @@
+# Sentences that were removed from the documents and the website in the claims audit
+# of 29 December 2026, because the code of v2.9.1 does not do what they said.
+# One per line: the file it stood in ("site:" = the website repository), a tab, the exact words.
+# scripts/claims-check.py fails when one of them comes back. Take a line out only
+# together with the code change that makes the sentence true.
+CODE-SIGNING.md	Defender heuristics tip towards quarantining
+CODE-SIGNING.md	after enough downloads have built reputation
+CODE-SIGNING.md	Trusted instantly (no reputation needed)
+CODE-SIGNING.md	SmartScreen warns until ~3000 downloads
+CODE-SIGNING.md	useful for SBOM provenance only
+CODE-SIGNING.md	**EV is the right call**
+CODE-SIGNING.md	cheapest EV, USB-token shipped
+CODE-SIGNING.md	most expensive, most respected
+CODE-SIGNING.md	/td sha256 /fd sha256 ^
+CODE-SIGNING.md	picks the first valid signing cert
+CODE-SIGNING.md	you need a cloud-HSM option
+CODE-SIGNING.md	requires a paid cert tied to the publishing
+CONTRIBUTING.md	pip install -r requirements.txt
+CONTRIBUTING.md	should report 358+ passing
+CONTRIBUTING.md	# see every feature working
+CONTRIBUTING.md	Tests are mandatory for every PR.
+CONTRIBUTING.md	must be opt-in via a token flag
+CONTRIBUTING.md	**Online password brute-force.** Period.
+CONTRIBUTING.md	never actual credential guessing
+CONTRIBUTING.md	beyond proof-of-concept marker payloads
+CONTRIBUTING.md	Aggressive checks gate on `ctx.get("aggressive")`
+CONTRIBUTING.md	`attack`, `cwe`, `d3fend` fields
+CONTRIBUTING.md	- [ ] Reference URLs added to
+CONTRIBUTING.md	We read every pull request
+CONTRIBUTING.md	hear back, ping by commenting
+DEPENDENCIES.md	non-trivial integration is an optional extra
+DEPENDENCIES.md	Required (4 packages)
+DEPENDENCIES.md	per-finding screenshots in HTML report
+DEPENDENCIES.md	| Daemon mode YAML config parsing |
+DEPENDENCIES.md	Shared CVE-DB cache (Redis)
+DEPENDENCIES.md	One OTLP span per check, shipped to your APM
+DEPENDENCIES.md	every optional package above
+DEPENDENCIES.md	These features use only Python stdlib
+DEPENDENCIES.md	60-flag argparse CLI
+DEPENDENCIES.md	Slack / Discord webhook bot (`chat_bot.py`)
+DEPENDENCIES.md	Audit-log shipping to Splunk HEC / Datadog / Loki
+DEPENDENCIES.md	including pinned versions + purl identifiers
+DEPENDENCIES.md	All required deps are permissive
+DEPENDENCIES.md	| opentelemetry-* | Apache-2.0 |
+DEPENDENCIES.md	Test matrix runs against Python 3.10
+DEPENDENCIES.md	and PRs are auto-merged
+DEPENDENCIES.md	bump the floor and cut a patch release
+DISTRIBUTED-SCAN.md	supported pattern for scanning many sites in parallel
+DISTRIBUTED-SCAN.md	coordinator was descoped
+DISTRIBUTED-SCAN.md	Why no Redis worker pool
+DISTRIBUTED-SCAN.md	--file targets.txt --concurrency 20
+DISTRIBUTED-SCAN.md	For 100+ targets, increase `--concurrency`
+DISTRIBUTED-SCAN.md	reporter against the combined directory
+DISTRIBUTED-SCAN.md	reporter on the combined directory
+DISTRIBUTED-SCAN.md	use a GitHub Actions matrix job (see
+DISTRIBUTED-SCAN.md	use `--daemon` with a YAML config
+DISTRIBUTED-SCAN.md	docs/daemon-config-example.yml
+DISTRIBUTED-SCAN.md	multi-target + a beefy host is faster
+DISTRIBUTED-SCAN.md	outperforms a single Redis pool
+DISTRIBUTED-SCAN.md	cover both extremes with no new moving parts
+ECOSYSTEM-INTEGRATIONS.md	holds source for a browser extension and
+ECOSYSTEM-INTEGRATIONS.md	a smaller sketch that wraps
+FEATURES.md	opt-in via `WPSECSCAN_OTLP_ENDPOINT`
+FEATURES.md	`reload_custom_checks()` without restarting the GUI
+FEATURES.md	resolved via `WPSECSCAN_PROXY_EU_WEST_1` env
+FEATURES.md	"did the fix work?" yes/no per finding
+FEATURES.md	Wordfence/NVD CVE explainer
+FEATURES.md	| (default) | `<host>-<ts>.html` |
+FEATURES.md	A complete index of what this tool checks
+FEATURES.md	`wpsecscan-mobile-api` exposes a PWA
+FEATURES.md	launcher with QR-code enrollment
+FEATURES.md	AI menu surfaces the `ai` helpers
+FEATURES.md	per-finding push / AI explain / export
+FEATURES.md	crt.sh + DNS bypass-prefix + MX
+FEATURES.md	passive CRLF probe at common WP
+FEATURES.md	so downstream checks adjust
+FEATURES.md	early-abort + critical finding when the
+FEATURES.md	polling daemon, delta-only notify
+FEATURES.md	with one agency dashboard + per-site
+FEATURES.md	HMAC-SHA256 webhook signing (`X-WPSecScan-Signature`)
+FEATURES.md	with HMAC; `history.verify_snapshot()` detects
+FEATURES.md	embedded inline per finding
+FEATURES.md	can pull every endpoint with one
+FEATURES.md	lockout-guard check (mid-flight)
+FEATURES.md	WPSecScan from a passive
+FEATURES.md	monitoring, wrappers for 10
+FEATURES.md	plus the watchers in `watchers.py`
+FEATURES.md	Exploit-DB / Metasploit / MITRE ATT&CK
+FEATURES.md	SVG badge, public scorecard, ELI5
+FEATURES.md	RN/Capacitor + WCAG AAA + screen-reader
+FEATURES.md	OpenAPI + Postman + webhook v2
+FEATURES.md	ARM64, diff/smart-skip, conn pool
+FEATURES.md	Slack/Teams bots, bingo
+FEATURES.md	regex-validated input, symlink guards
+FEATURES.md	PowerPoint .pptx, Word .docx
+FEATURES.md	Streamlit dashboard, Grafana
+FEATURES.md	SBOM diff + VEX annotation, quarterly trend
+FEATURES.md	Nuclei template auto-pull, Wordfence Cloud sync
+FEATURES.md	SiteCheck, Patchstack + WPScan write-back
+FEATURES.md	Kinsta / WP.com
+FEATURES.md	n8n recipe templates
+FEATURES.md	(E61-E70 + G78-G80):** daily digest
+FEATURES.md	watch mode (re-scan on file
+FEATURES.md	companion log tail, Apple Shortcuts recipe
+FEATURES.md	zsh completion, man page
+FEATURES.md	(every outbound IP logged, 50 MB cap
+FEATURES.md	JA3/JA4-lite TLS fingerprint
+FEATURES.md	registered webhooks when a vulnerability lands
+FEATURES.md	HTTPS supported via httpx
+FEATURES.md	`is_beginner()`, `effective_theme()` (OS-dark-mode-follow)
+FEATURES.md	`apply_sv_ttk_if_available()` opt-in via
+FEATURES.md	cookie fallback. 7 authenticated
+FEATURES.md	Email + Slack/Discord/Teams digest
+FEATURES.md	Opt-in GlitchTip/Sentry POST. Prior-crash
+FEATURES.md	public-history page, PDF with company
+FEATURES.md	marketplace patched-in lookup
+FEATURES.md	RPS limiter, Tor/SOCKS proxy
+FEATURES.md	screenshot per finding
+FEATURES.md	HackerOne/Bugcrowd autofill, ticketing integrations
+FEATURES.md	threat-intel (VirusTotal/GreyNoise), Terraform/Ansible
+FEATURES.md	Terraform/Ansible emit, lockout
+FEATURES.md	recovery via wp-cli, WP version drift
+FEATURES.md	DNS change watcher, subdomain takeover monitor
+FEATURES.md	(the best WordPress scanner)
+FEATURES.md	post-quantum, TLS 1.3, crypto
+FEATURES.md	RSA <2048 bit, curve preference
+FEATURES.md	ISO 27001:2022 Annex A — a 106-entry
+FEATURES.md	AI/ML output safety (#68-72):** hallucination-verification
+FEATURES.md	cost tracking, llama.cpp local backend
+FEATURES.md	GUI a11y audit, vim keys
+FEATURES.md	sound packs, quiet hours
+FEATURES.md	star/favourite, saved searches
+FEATURES.md	follow, sound packs, quiet hours
+FEATURES.md	Obsidian + Notion export
+FEATURES.md	Plugin-dev outreach (#83-86):** coordinated-disclosure
+FEATURES.md	Patchstack vendor, CVE 5.1 record builder
+FEATURES.md	per-target scan-time alerts, cache-hit-rate trend
+FEATURES.md	recorder (trace.zip), visual diff
+FEATURES.md	between scans, attacker-view MP4
+FEATURES.md	WebAuthn for API server (fido2)
+FEATURES.md	Yubikey GPG encryption
+FEATURES.md	TPM-backed secret storage (tpm2-tools / DPAPI)
+FEATURES.md	Cloudflare API push
+FEATURES.md	log-only mode flip
+FEATURES.md	mutation testing of WPSecScan's own checks
+FEATURES.md	X25519 encrypted scan-result sharing
+FEATURES.md	(best WordPress security scanner)
+FEATURES.md	GDPR mappings, risk-aging
+FEATURES.md	trust-center page generator
+FEATURES.md	CIDR-discovery (capped /24)
+FEATURES.md	scan-windowing — wave U
+FEATURES.md	$-cost-of-remediation + breach-exposure
+FEATURES.md	industry benchmark, priority queue
+FEATURES.md	(Mac .app, Linux .deb/.rpm)
+FEATURES.md	BloomFilter, worker-pool, per-check memoization
+FEATURES.md	CyberChef/Shodan link builders
+FEATURES.md	6 color themes, achievements
+FEATURES.md	Self-health, --profile cProfile, watchdog
+FEATURES.md	symlink-safe shred, sandboxed plugin subprocess
+FEATURES.md	Sigstore wrapper, permissions audit
+FEATURES.md	tutorial (8 steps), CTF practice mode
+FEATURES.md	explainer per check — wave CC
+FEATURES.md	`shred_older_than` symlink guard
+FEATURES.md	close to feature-coverage of
+FEATURES.md	20 realistic User-Agent pool with per-request
+FEATURES.md	External-API rate-limit awareness
+FEATURES.md	Out-of-band callback registration via
+FEATURES.md	Tech-fingerprint-driven template auto-selection
+FEATURES.md	Per-template payload substitution
+FEATURES.md	SHA256 manifest + optional GPG signature
+FEATURES.md	Named active/passive/authenticated/full modes
+FEATURES.md	Saved login flows per target
+FEATURES.md	sends oversized/malformed/XSS/SQL-meta frames
+FEATURES.md	`~/.wpsecscan/alert_filters.json` — hide / downgrade
+FEATURES.md	HTTP/2-multiplexing high-RPS burst
+FEATURES.md	send everything-except-CRLF, fire final byte
+FEATURES.md	Coalesce N HTTP/2 HEADERS frames
+FEATURES.md	Drop a Python script in `~/.wpsecscan/attacks/`
+FEATURES.md	Statistical outlier detection across N
+FEATURES.md	pause/resume long fuzz runs
+FEATURES.md	Read Burp Suite `.burp` SQLite projects
+FEATURES.md	Read `.pcap` / `.pcapng`
+FEATURES.md	Per-source "last updated" scoreboard
+FEATURES.md	`rate_limit.py` unbounded state dict
+FEATURES.md	all silent. Round-56 surfaces them
+FEATURES.md	every feature emits a
+FEATURES.md	across every severity/OWASP slot
+FEATURES.md	activity events at ~80 ms
+FEATURES.md	Writes every reporter's
+FEATURES.md	can show what fired during
+FEATURES.md	OTel traces, audit-log shipping, chat
+FEATURES.md	Escalates a confirmed SSRF candidate
+FEATURES.md	Uses public `rbndr.us` rebinder
+FEATURES.md	duplicate `?id=` with evil value
+FEATURES.md	Samples 12 nonces, computes
+FEATURES.md	different content flags a takeover-class
+FEATURES.md	probes known unauth REST endpoints
+FEATURES.md	Per-finding screenshot capture
+FEATURES.md	Reference link database
+FEATURES.md	**Compliance gap matrix** (`wpsecscan/compliance_gap.py`)
+FEATURES.md	auto-disable check after 3 failures
+FEATURES.md	**Incremental scan** (`wpsecscan/incremental.py`)
+FEATURES.md	Per-host learned baseline
+FEATURES.md	Redis-backed CVE DB share
+FEATURES.md	**Custom-check scaffold generator** (`wpsecscan/plugin_scaffold.py`)
+FEATURES.md	**Audit-log shipping** (`wpsecscan/audit_log_ship.py`)
+FEATURES.md	Slack + Discord chat bots
+FEATURES.md	Trend markdown export
+FEATURES.md	English + Spanish; user files
+FEATURES.md	HIBP / Wordfence / Patchstack / VT
+FEATURES.md	covers every wave A-H module
+FEATURES.md	Burp Suite project XML
+FEATURES.md	append-only JSONL who-ran-what-when
+FEATURES.md	tests per new module plus inventory
+FEATURES.md	Akamai, AWS WAF, …) and stashes
+FEATURES.md	/wp-json/wp/v2/users, login-error timing
+FEATURES.md	crt.sh, hackertarget, and Wayback
+FEATURES.md	WordPress-version fingerprint via /wp-admin favicon
+FEATURES.md	`favicon_hash` | **NEW**
+FEATURES.md	+ Disallow-line crawl
+FEATURES.md	Webshell paths in /wp-content/uploads/, install.php reachability
+FEATURES.md	admin-ajax.php throttle probe
+FEATURES.md	HttpOnly / SameSite / Domain scoping
+FEATURES.md	admin-ajax `check_ajax_referer` audit
+FEATURES.md	3 common OAuth-plugin endpoints
+FEATURES.md	Nonce expiry / replay window
+FEATURES.md	TLS version, cert expiry, cipher list
+FEATURES.md	Tests acceptance of TLS 1.0/1.1, weak
+FEATURES.md	missing default-src, wildcard hosts
+FEATURES.md	Passive HTTP request-smuggling indicators
+FEATURES.md	/wp-json/wp/v2/users + /settings leaks
+FEATURES.md	flags unauth POST/PUT/DELETE
+FEATURES.md	`ajax_surface` | Admin-ajax nopriv
+FEATURES.md	WPGraphQL introspection + namespace audit
+FEATURES.md	system.multicall + pingback.ping SSRF check
+FEATURES.md	jQuery/Bootstrap/Vue/React version detection
+FEATURES.md	legacy ?wc-api=, sub-plugin inventory
+FEATURES.md	against Wordfence Intelligence DB
+FEATURES.md	runs **307 confirmed exploit signatures**
+FEATURES.md	theme-CVE signatures (Bricks, Divi
+FEATURES.md	for discovered usernames + emails
+FEATURES.md	Multisite-specific surface (wp-signup.php, blog-list.json)
+FEATURES.md	error-based, time-based, UNION
+FEATURES.md	Alibaba metadata + internal IPs
+FEATURES.md	../, %2F, double-encode bypasses
+FEATURES.md	admin/password, admin/wordpress, admin/changeme
+FEATURES.md	`graphql_field_dos` | **NEW**
+FEATURES.md	After WAF is detected, sends
+FEATURES.md	dangerous options (default_role, can_compose_setup)
+FEATURES.md	`0` = clean / info only
+FEATURES.md	color-coded exploit playbooks per finding
+FEATURES.md	all enrichment HTML gets
+FEATURES.md	Persistent toast** (bottom-right)
+FEATURES.md	Run nuclei tag for this check
+FEATURES.md	Open in sqlmap (uses the proven
+FEATURES.md	webhook URL (Slack/Discord/Teams/PagerDuty)
+FEATURES.md	Local cache of the Wordfence
+FEATURES.md	`webhook.office.com` (Microsoft Teams)
+FEATURES.md	downgrade all unconfirmed findings
+FEATURES.md	aggressive check self-skips without
+FEATURES.md	Exploit signatures | **311**
+FEATURES.md	OWASP and ATT&CK on every entry
+FEATURES.md	takeover fingerprints (20 SaaS services)
+FEATURES.md	the remaining aggressive checks are skipped
+FEATURES.md	offers to resume from
+FEATURES.md	aggressive group stays sequential
+FEATURES.md	~30% faster on typical scans
+FEATURES.md	record every HTTP request/response
+FEATURES.md	each finding now ships with
+README.md	Read-only proof
+README.md	**Compliance mappings for 12 frameworks**, per check
+README.md	`wpsecscan push` has 16 providers
+README.md	--out C:\scans\
+README.md	wpsecscan ai waf-rule finding.json --target-waf cloudflare
+README.md	interactive first-run wizard
+README.md	time each check individually
+README.md	show effective merged config
+README.md	PWA backend + GUI launcher with QR enrol
+README.md	AI (16 push, 14 export, 7 AI helpers)
+README.md	Right-click a finding for "Push to…"
+README.md	**cookie-tossing chain** detection
+README.md	HAR 1.2 recording of every HTTP request
+README.md	Loads with one click. Stored in
+README.md	`[CONFIRMED]` findings are HIGH; presence of a WAF downgrades
+README.md	one POST to Slack/Discord/Teams/PagerDuty
+README.md	every finding's detail pane includes concrete attacker-side commands
+README.md	Aggressive mode runs passive unless
+README.md	Everything is stored in `~/.wpsecscan/`
+README.md	Cron-style state for `wpsecscan schedule`
+README.md	Starred findings (GUI sidebar)
+README.md	Local cache of the aggregated CVE database
+README.md	Override the base dir with the `WPSECSCAN_HOME`
+README.md	it ships references to those attack patterns
+README.md	to see the traceback: `wpsecscan-gui.exe`
+README.md	| Exploit signatures        | **311** |
+README.md	opt-in analytics (off by default
+README.md	Network and Information Security Directive
+README.md	Aggressive checks run passive unless the target is marked as owned
+README.md	the GitHub release assets (
+README.md	exposes a read-only, token-gated REST endpoint
+README.md	so the scanner gets authoritative plugin/theme diagnostics in one round-trip instead of HTTP-probe guessing
+README.md	on 2026-10-12 four did (NVD 500, Mitre 185, GHSA 23, OSV 10; 710 entries after merge) and four returned
+README.md	` fires the moment a new CVE drops for a plugin you have installed
+README.md	registers a daily 02:00 CVE-refresh + weekly 03:00 site scan on Windows Task Scheduler / macOS launchd /
+README.md	`wpsecscan emit` writes 14 more export formats from a saved report (CycloneDX / SPDX SBOM, CEF, LEEF
+README.md	one continuous file-change monitor (`--continuous`, needs the companion plugin and its token)
+README.md	plus watchers in `watchers.py` for WordPress version drift, core-file hash diffs, DNS changes, subdomain
+README.md	plus wrappers for Exploit-DB links, Metasploit module mapping, ATT&CK Navigator and STIX export, MISP,
+README.md	(7 `wpsecscan ai` helpers)
+README.md	with PII masking + prompt-injection guard
+README.md	per-backend cost tracking
+README.md	Bring your own OpenAI / Anthropic / Ollama / llama.cpp key
+README.md	`WPSECSCAN_NO_AI=1` to hard-disable
+README.md	supports SOCKS5/HTTP proxies (Tor friendly)
+README.md	`WPSECSCAN_NO_NETWORK=1` for air-gapped mode
+README.md	optional GUI minimize-to-tray feature
+README.md	`[ops]` (redis for the shared CVE-DB cache)
+README.md	`[all]` to install everything
+README.md	Each release from v2.2.0 on also carries `SHA256SUMS.txt`, Sigstore `.sig`/`.pem` files and a CycloneDX SBOM
+README.md	Requires Python 3.10+ and PyInstaller
+README.md	click any finding to read
+README.md	Aggressive mode (active payload checks
+README.md	HIPAA/FedRAMP/CMMC mappings
+README.md	one of 16 destinations
+README.md	Sentry release-health correlation
+README.md	AI helpers (LLM-backed; respects existing AI provider config)
+README.md	--framework hipaa
+README.md	3.10/3.11 CI green
+README.md	Passive checks always run
+README.md	aggressive checks need `--aggressive`
+README.md	beta/test/debug query-parameter discovery
+README.md	WAF rule-set identification (CRS / AWS / Cloudflare Managed / Wordfence Premium)
+README.md	dangling-CDN takeover candidates
+README.md	the nightly aggregated feed
+README.md	311 exploit signatures
+README.md	+ 224 payloads
+README.md	VirusTotal URL/IP enrichment
+README.md	error-based + time-blind escalator
+README.md	SSTI (7 template engines)
+README.md	active HTTP smuggling (CL.TE / TE.CL)
+README.md	Passive / intel checks
+README.md	NVD/Wordfence CVE explainer
+README.md	drag-and-drop HTML diff viewer
+README.md	exploit-playbook walker (right-click any finding)
+README.md	`Dockerfile` + `docker-compose.yml`
+README.md	audit-log JSONL of every scan invocation
+README.md	driven by a YAML config
+README.md	every check fires fake findings
+README.md	every integration fires a fake activity event
+README.md	Writes one of every artifact
+README.md	Diff with last scan
+README.md	Send data anywhere except to the WordPress URLs you type in
+README.md	Open any listening port on your machine
+README.md	All active payloads are read-only
+README.md	The payload library is enforced at load-time with a pytest invariant that scans for any write-side operations
+README.md	The webhook URL allow-list rejects raw IPs, internal addresses
+README.md	Authenticated scans run with the credentials you provide but never log them
+README.md	Online password brute-force is permanently out of scope
+README.md	--aggressive  Enable active payload checks (SQLi, XSS, SSRF, etc.)
+README.md	For each confirmed aggressive finding, run a read-only proof extractor
+README.md	-v / -vv  Increase console verbosity (per-check / HTTP-level)
+README.md	--completion {bash,zsh,powershell}
+README.md	db  vuln DB management (status / update /
+README.md	digest  Configure SMTP / webhook digests of new findings
+README.md	Every sensitive flag
+README.md	Outputs to a folder you pick
+README.md	scheduled-task URL validator enforces a strict regex to prevent shell-meta injection
+README.md	The same kind of detection trips sqlmap, Metasploit, nuclei, and Gophish
+README.md	each URL has its own per-request timeout
+README.md	list them with `schtasks /Query /TN WPSecScan_*`
+README.md	you must publish your modified source
+README.md	Windows protected your PC
+ROADMAP.md	last updated 2026-05-24 for v2.2.0 release
+ROADMAP.md	165 features across active
+ROADMAP.md	AGPLv3 + WP companion plugin + 15
+ROADMAP.md	In progress (next 30 days
+ROADMAP.md	AI-assisted triage (Group C, deferred from round-64)
+ROADMAP.md	Real third-party security audit kickoff
+ROADMAP.md	OpenSSF Scorecard score targeting > 7.0
+ROADMAP.md	pip release on PyPI with Sigstore signatures
+ROADMAP.md	Q3 2026 (v2.4.0)
+ROADMAP.md	React Native mobile clients
+ROADMAP.md	Kubernetes operator implementation
+ROADMAP.md	Distributed coordinator across N workers
+ROADMAP.md	Spanish + German GUI localisation completion
+ROADMAP.md	Q4 2026 (v3.0.0)
+ROADMAP.md	E&O insurance program
+ROADMAP.md	Third-party audit report published
+ROADMAP.md	Annual State of WP Security report
+ROADMAP.md	"Request a check" voting page
+ROADMAP.md	- Discord: TBD
+ROADMAP.md	keeps Defender FP rate low
+SDK.md	from wpsecscan import scan
+SDK.md	# passive only
+SDK.md	deep_throttle_attempts=120, deep_throttle_pacing_s=10.0
+SDK.md	KEV/EPSS/CWE/compliance enrichment
+SDK.md	# Every reporter exposes:
+SDK.md	{cve: {epss, percentile}}
+SDK.md	auto-discovered on the next scan
+SDK.md	(auto-merged into the signature DB)
+SDK.md	(auto-merged into the payload library)
+SDK.md	the loader rejects write-side payloads
+SDK.md	Long-running checks (deep_throttle, sitemap probes) poll
+SDK.md	## Stability promise
+SDK.md	- **stable**: `scan()`, `Finding`, `CheckResult`
+SDK.md	will only happen at major version bumps
+SECURITY.md	Any check that probes the network outside
+SECURITY.md	Dependency vulnerabilities in pinned wheels
+docs/_config.yml	150+ checks, runs locally
+docs/ai.md	Every LLM call is preceded by
+docs/ai.md	**prompt-injection guard** that strips
+docs/ai.md	short-circuits every LLM call
+docs/ai.md	per-backend $-spend tallied in
+docs/ai.md	**Hallucination check**: optional re-prompt
+docs/ai.md	last-configured wins by
+docs/ai.md	**Ollama** (local — GDPR-safe)
+docs/ai.md	**llama.cpp** (local — alternative to Ollama)
+docs/ai.md	Adds 3 concrete commands/configs to each finding
+docs/ai.md	Plain-English C-suite summary
+docs/ai.md	Ask natural-language questions of the report
+docs/ai.md	How an attacker would chain these findings
+docs/ai.md	Auto-write a GitHub PR description for the fix
+docs/ai.md	Suggests alternatives to vulnerable plugins
+docs/ai.md	Yes/no LLM fact-check of a claim
+docs/ai.md	Prints token + USD usage per backend
+docs/ai.md	without aborting the scan:
+docs/ai.md	All AI helpers return `""`
+docs/analytics.md	record which features get used
+docs/analytics.md	Events are written to a file on your machine
+docs/analytics.md	(or tick the box in the GUI)
+docs/analytics.md	`Tools → Analytics options...`
+docs/analytics.md	Events live in `~/.wpsecscan/analytics/events.jsonl`
+docs/analytics.md	## What the module records (when enabled)
+docs/analytics.md	regenerated at the start of each calendar quarter
+docs/api-reference.md	formal OpenAPI spec at [openapi
+docs/api-reference.md	| `GET /healthz` | `{"ok": true}` |
+docs/api-reference.md	marks the target as owned for this request
+docs/api-reference.md	Otherwise the scan is downgraded to passive.
+docs/api-reference.md	no consent resolved, so the scan runs passive
+docs/api-reference.md	There is no SSO, role-based access control
+docs/api-reference.md	All endpoints require a Bearer JWT
+docs/api-reference.md	wpsecscan daemon login --username admin
+docs/api-reference.md	Outbound webhooks are signed with HMAC-SHA256
+docs/api-reference.md	the SDKs include equivalent helpers
+docs/api-reference.md	Common codes: `scan_not_found`, `invalid_target`.
+docs/api-reference.md	The `X-Wpsec-Api-Version` response header
+docs/api-reference.md	Past scans for a URL
+docs/auth.md	admin AJAX, site-health internals
+docs/auth.md	They are scoped per-tool
+docs/auth.md	reuses it across checks. Cookie is held in memory only
+docs/auth.md	The scanner prompts interactively if
+docs/auth.md	**Full user roster**
+docs/auth.md	site_health_get_directory_sizes
+docs/auth.md	admin-ajax.php?action=core-update-check
+docs/auth.md	**`wp-config.php` constants** indirectly
+docs/auth.md	**Admin AJAX action surface**
+docs/auth.md	no false positives from version-guessing
+docs/auth.md	If the account requires TOTP
+docs/auth.md	WP Application Password (recommended)
+docs/auth.md	--auth-pass 'real-pw'
+docs/auto-update.md	Weekly check, manual download
+docs/auto-update.md	WPSECSCAN_NO_UPDATE_CHECK=1
+docs/auto-update.md	Wordfence/Patchstack/OSV vuln data
+docs/auto-update.md	Pattern data → `~/.wpsecscan/exploit_signatures.json`
+docs/auto-update.md	alerts when a NEW CVE lands
+docs/auto-update.md	your CVE DB refreshes (Wordfence + Patchstack + OSV)
+docs/auto-update.md	every site in your list gets scanned
+docs/auto-update.md	if a new CVE matches one of your installed plugins
+docs/auto-update.md	entries:       18,234
+docs/auto-update.md	# Wordfence + Patchstack (if token set) + OSV
+docs/auto-update.md	# Fire on any new CVE for any tracked plugin/theme
+docs/auto-update.md	This is what the scheduled task runs.
+docs/auto-update.md	Each subscription POST is a single JSON object
+docs/auto-update.md	Compatible with: Slack incoming webhooks
+docs/auto-update.md	Wordfence Intelligence and OSV.dev are free, no key needed.
+docs/auto-update.md	# Or temporarily pause it:
+docs/auto-update.md	# Block all network from the scanner (air-gapped mode):
+docs/auto-update.md	REST calls to wordfence.com / patchstack.com
+docs/auto-update.md	your tracked sites are never sent
+docs/ci.md	Scan complete, clean or info-only
+docs/ci.md	Ready-made templates
+docs/cli.md	List the checks that would run, then exit
+docs/cli.md	They run passive unless the target is marked as owned (below)
+docs/cli.md	For each confirmed aggressive finding, run a read-only proof helper
+docs/cli.md	Aggressive mode runs passive unless the target is marked as owned
+docs/cli.md	one-page executive PDF
+docs/cli.md	Write a CycloneDX SBOM and exit
+docs/cli.md	Compliance mappings are in the JSON/HTML report automatically
+docs/cli.md	analysis with `wpsecscan compliance audit URL --framework F`. See
+docs/cli.md	Hard-disable all AI features
+docs/cli.md	LLM-written summaries in the report
+docs/cli.md	saved via the GUI or `wpsecscan profile save`
+docs/cli.md	| Weekly auto-scan |
+docs/cli.md	Email / webhook digest setup
+docs/cli.md	| AI helpers (7) |
+docs/cli.md	LLM cost log
+docs/cli.md	to one of 16 providers
+docs/cli.md	filename stem
+docs/compliance.md	The framework-audit check adds findings that map the scan results to
+docs/compliance.md	## PCI 4.0 evidence pack
+docs/compliance.md	For sites accepting cards (Woo, Stripe, PayPal, Square), the payment
+docs/compliance.md	(override the directory with
+docs/compliance.md	and a checklist of SAQ-A /
+docs/compliance.md	SAQ-A-EP requirements. Attach to your QSA workpaper.
+docs/compliance.md	ISO 27001:2013
+docs/compliance.md	You can override any of these by dropping a same-named file into
+docs/compliance.md	it's merged at scan time (user file wins)
+docs/config.md	WPSecScan stores all state under
+docs/config.md	Starred finding IDs
+docs/config.md	Saved search filters
+docs/config.md	Per-check duration samples
+docs/config.md	Per-target scan time samples
+docs/config.md	Cache-hit-rate samples
+docs/config.md	AI false-positive learning DB
+docs/config.md	Remediation A/B store
+docs/config.md	Hash-chained audit log
+docs/config.md	Suppress sound effects
+docs/config.md	Quiet hours range (default 22-7)
+docs/config.md	llama.cpp server URL
+docs/config.md	Where the weekly digest goes
+docs/config.md	Cloudflare API (for WAF tuning)
+docs/config.md	scan runs passive and the report carries an info finding
+docs/config.md	There are three consent sources
+docs/config.md	owned-targets entry) runs passive
+docs/config.md	# effective merged config
+docs/config.md	User-supplied translations
+docs/data-sources.md	Wordfence Intelligence (free tier)
+docs/data-sources.md	~15,000 WP entries when key is set
+docs/data-sources.md	WP plugins via Composer ecosystem
+docs/data-sources.md	60/hr anonymous, 5,000/hr with PAT
+docs/data-sources.md	Every CVE that affects a packaged dep
+docs/data-sources.md	All published CVEs since 1999
+docs/data-sources.md	~9k WP-specific entries with rich metadata
+docs/data-sources.md	columns in the table above ("Free?", "Coverage")
+docs/data-sources.md	outputs a vuln-db.json identical to ours
+docs/data-sources.md	Raises GHSA limit from 60/hr
+docs/data-sources.md	Point users' scanners at YOUR fork's data-feed branch
+docs/data-sources.md	Don't fetch anything; use only embedded fallback
+docs/data-sources.md	daily 02:00 UTC DB refresh + weekly
+docs/data-sources.md	every source above permits redistribution
+docs/data-sources.md	each one in `_sources` per entry
+docs/data-sources.md	1,000 req/min anonymous
+docs/data-sources.md	CC0 (public domain)
+docs/data-sources.md	CC0 (canonical CVE source)
+docs/data-sources.md	we cap our pulls
+docs/data-sources.md	the only paid integration
+docs/first-scan.md	They run passive unless the target is marked as owned (`--owned`
+docs/first-scan.md	so you can see every check fire
+docs/first-scan.md	Tools → Settings → AI
+docs/first-scan.md	Tools → Settings → Compliance
+docs/first-scan.md	per-finding "fix it" snippets
+docs/first-scan.md	Star findings in the GUI to track
+docs/first-scan.md	GUI Diff view
+docs/first-scan.md	to pick a framework
+docs/gui.md	How aggressive mode differs
+docs/gui.md	Tools → Settings for API keys + AI config
+docs/gui.md	Activity log / Live dashboard
+docs/gui.md	remediation, OWASP/MITRE/compliance chips)
+docs/gui.md	New scan / Open report / Recent / Quit
+docs/gui.md	Settings · Sites manager · Dashboard · Diff · CTF practice
+docs/gui.md	Theme (6 themes) · Compact mode · Full-screen
+docs/gui.md	Tutorial · Check explainer · About
+docs/gui.md	locale (en/es/fr/de/pt-br/ja/zh-cn), sound pack, quiet hours
+docs/gui.md	API key per backend, opt-in toggle, cost cap
+docs/gui.md	**Compliance**: default framework
+docs/gui.md	**Scheduler**: weekly scan time
+docs/gui.md	SMTP / Slack webhook for digests
+docs/gui.md	WPSECSCAN_HOME override, custom check directory
+docs/gui.md	| Ctrl+E | Export report |
+docs/gui.md	Focus log pane
+docs/gui.md	| Ctrl+/ | Search findings |
+docs/gui.md	| Ctrl+Shift+P | Command palette |
+docs/gui.md	Vim modal keys also available
+docs/index.md	AI-assisted remediation (BYO key), compliance mappings
+docs/index.md	bring your own key, PII-masked
+docs/index.md	no data leaves your machine
+docs/index.md	**bundled AI**
+docs/install-matrix.md	Three channels exist
+docs/install-matrix.md	No other package-manager listing, container-registry image or
+docs/install-matrix.md	docker-compose.yml`. No image is
+docs/install-matrix.md	With compose, edit the target in
+docs/install-matrix.md	Every release from v2.2.0 on ships `SHA256SUMS.txt`
+docs/install-matrix.md	on PyPI have the same SHA-256 as the signed
+docs/install-matrix.md	PyPI itself holds no attestation
+docs/install.md	(run from an admin PowerShell, from a source checkout)
+docs/install.md	For the headless DOM-XSS check + screenshots
+docs/install.md	config + history + AI cost log
+docs/keyboard-only-walkthrough.md	every workflow in the GUI is reachable without a
+docs/keyboard-only-walkthrough.md	Press `Win` or `Alt` and type
+docs/keyboard-only-walkthrough.md	`Tab` focuses the URL input.
+docs/keyboard-only-walkthrough.md	focuses **Start scan** button.
+docs/keyboard-only-walkthrough.md	`Delete` → snoozes for 7 days.
+docs/keyboard-only-walkthrough.md	`Ctrl+S` → file-save dialog.
+docs/keyboard-only-walkthrough.md	| `Alt+F` | File menu |
+docs/keyboard-only-walkthrough.md	| `Alt+T` | Tools menu |
+docs/keyboard-only-walkthrough.md	| `Alt+V` | View menu |
+docs/keyboard-only-walkthrough.md	| `Alt+H` | Help menu |
+docs/keyboard-only-walkthrough.md	| `Ctrl+E` | Export findings (CSV) |
+docs/keyboard-only-walkthrough.md	| `Ctrl+D` | Diff vs last scan |
+docs/keyboard-only-walkthrough.md	Show full shortcuts cheat-sheet
+docs/keyboard-only-walkthrough.md	wpsecscan --screen-reader scan
+docs/keyboard-only-walkthrough.md	Strips colour + box-drawing + emoji.
+docs/keyboard-only-walkthrough.md	wpsecscan --high-contrast scan
+docs/keyboard-only-walkthrough.md	Bold severity tag, no colour.
+docs/keyboard-only-walkthrough.md	wpsecscan --voice-summary
+docs/keyboard-only-walkthrough.md	wpsecscan[ui]` for pyttsx3.
+docs/keyboard-only-walkthrough.md	`Tab` enters it
+docs/keyboard-only-walkthrough.md	with the label `accessibility`
+docs/plugin-authoring.md	gets sandboxed-imported
+docs/plugin-authoring.md	plugin can't take down the others
+docs/plugin-authoring.md	- `IS_AGGRESSIVE: bool` — default `False`
+docs/plugin-authoring.md	overlay into `~/.wpsecscan/check_tags.json`
+docs/plugin-authoring.md	Same overlay pattern works for
+docs/plugin-authoring.md	The bundled checks all enforce these
+docs/proof.md	redacted evidence artifact
+docs/proof.md	Each one serves one aggressive check id
+docs/proof.md	| Version string. No tables
+docs/proof.md	will fetch a loopback address
+docs/proof.md	the helper does not send another request. | A note saying so.
+docs/proof.md	Helpers make single read requests
+docs/proof.md	Output goes through a redaction step
+docs/proof.md	the scan is downgraded to passive
+docs/proof.md	output directory as `proof-<check_id>.txt`
+docs/proof.md	injection vector found by detection
+docs/proof.md	is repeatable
+docs/proof.md	repeats on a second request
+docs/proxy.md	for every scanner HTTP/HTTPS request
+docs/proxy.md	For the .exe builds this is bundled.
+docs/proxy.md	password is **sealed at rest**
+docs/proxy.md	Look for the "Congratulations.
+docs/proxy.md	string in the report — confirms routing
+docs/proxy.md	print(check_tor_exit())
+docs/proxy.md	**Tools → Settings → Proxy**
+docs/proxy.md	"Test connection" button uses
+docs/proxy.md	your apparent public IP (works for any proxy
+docs/proxy.md	.exe, which already includes it
+docs/proxy.md	opt-out via `WPSECSCAN_NO_UPDATE_CHECK=1`
+docs/proxy.md	**All of these honor `--proxy` too.**
+docs/proxy.md	sites never see the scanner's real IP
+docs/proxy.md	talking to anything except the target
+docs/proxy.md	VirusTotal / GreyNoise
+docs/release-pypi.md	Both indexes use **API-token authentication**
+docs/release-pypi.md	Both tokens are also mirrored at
+docs/release-pypi.md	for rotation reference
+docs/release-pypi.md	Issued an API token on each
+docs/release-pypi.md	Registered both as repo secrets
+docs/release-pypi.md	Edit `pyproject.toml` and `wpsecscan/__init__.py`
+docs/release-pypi.md	`release-attestation.yml` workflow will then attach
+docs/release-pypi.md	When a token leaks or expires
+docs/release-pypi.md	Token-based authentication failed
+docs/release-pypi.md	instead of a tag once you're past first-publish
+docs/release-pypi.md	`400 File already exists`
+docs/release-pypi.md	Missing required field
+docs/release-pypi.md	Require reviews
+docs/sdk-helpers.md	CLI surface (via `wpsecscan ai <SUB>`)
+docs/sdk-helpers.md	auto_control_mapper(report, framework="hipaa")
+docs/sdk-helpers.md	returns a theme dict consumable by `reporters.auditor_pdf`
+docs/sdk-helpers.md	to your reporter call site as the `theme=` kwarg
+docs/sdk-helpers.md	object dict into a wpsecscan creds-vault entry
+docs/sdk-helpers.md	All 13 functions are exposed
+docs/sdk-helpers.md	in-memory image buffers
+docs/sdk-helpers.md	inplace=True
+docs/sdk-helpers.md	rather than via the CLI
+docs/troubleshooting.md	Mirrors the GUI's `_suggest_for_error()` guidance
+docs/troubleshooting.md	**Symptom**: `ssl.SSLCertVerificationError
+docs/troubleshooting.md	**Symptom**: `socket.gaierror
+docs/troubleshooting.md	WPSECSCAN_DNS_SERVER=1.1.1.1
+docs/troubleshooting.md	refuses to spoof browsers
+docs/troubleshooting.md	Enable polite pacing: `--timeout 30`
+docs/troubleshooting.md	passive-only first: `wpsecscan <url>`
+docs/troubleshooting.md	**Symptom**: `httpx.ReadTimeout` errors.
+docs/troubleshooting.md	(default is 30s)
+docs/troubleshooting.md	**Symptom**: `httpx.ProxyError
+docs/troubleshooting.md	see `docs/proxy.md` for the `httpx-ntlm` setup
+docs/troubleshooting.md	ambiguous option: --out
+docs/troubleshooting.md	mode will reset connections
+docs/vs-wpsec.md	closest direct commercial competitor
+docs/vs-wpsec.md	Premium €39/mo; White-label €395/mo
+docs/vs-wpsec.md	no data leaves you
+docs/vs-wpsec.md	SaaS — site data sent to their cloud
+docs/vs-wpsec.md	Smaller curated check list
+docs/vs-wpsec.md	`wpsecscan sites` + GUI tab
+docs/vs-wpsec.md	Yes (via `wpsecscan digest`)
+docs/vs-wpsec.md	Yes (webhook env vars)
+docs/vs-wpsec.md	Webhook only (Premium)
+docs/vs-wpsec.md	No (passive vuln-DB only)
+docs/vs-wpsec.md	token-gated REST endpoint for richest data
+docs/vs-wpsec.md	Yes (JSON for QSA workpaper)
+docs/vs-wpsec.md	Yes — drop into `~/.wpsecscan/plugins/`
+docs/vs-wpsec.md	Yubikey GPG, TPM/DPAPI sealing
+docs/vs-wpsec.md	**Browser-extension launcher** | Yes (Chrome/Firefox)
+docs/vs-wpsec.md	**Offline mode / air-gapped** | Yes
+docs/vs-wpsec.md	Your machine. Period.
+docs/vs-wpsec.md	Their EU servers
+docs/vs-wpsec.md	Where wpsec.com wins
+docs/vs-wpsec.md	More checks** across deeper categories
+docs/vs-wpsec.md	vs none advertised
+docs/vs-wpsec.md	AI-augmented remediation** with prompt-injection guard
+docs/vs-wpsec.md	authoritative plugin/theme data (no HTTP-probe guessing)
+docs/vs-wpsec.md	nothing leaves the machine
+docs/vs-wpsec.md	Both ship: vuln-DB matching, dashboard, scheduling, email alerts
+docs/vs-wpsec.md	partial (PDF logo support added in round-60)
+docs/vs-wpsec.md	GitHub Pages stub exists
+docs/vs-wpsec.md	That's the equivalent of the Premium tier
+docs/vs-wpsec.md	no data ever sent to a third party
+docs/vs-wpsec.md	Cookie + Application Password + 2FA
+docs/weekly-scans.md	single dashboard with risk-score trends
+docs/weekly-scans.md	**Tools → Sites → Add site**
+docs/weekly-scans.md	gpg-encrypted elsewhere
+docs/weekly-scans.md	Registers a Windows Task Scheduler entry
+docs/weekly-scans.md	**Tools → Dashboard** opens a tab
+docs/weekly-scans.md	columns: last scan time, risk score (with sparkline trend)
+docs/weekly-scans.md	click any row → opens the site's latest report
+docs/weekly-scans.md	click "diff" → shows only findings new
+docs/weekly-scans.md	a digest is mailed to `WPSECSCAN_DIGEST_EMAIL`
+docs/weekly-scans.md	sends a test email
+docs/weekly-scans.md	SMTP, Slack webhook, or Resend API
+docs/weekly-scans.md	## Disabling without uninstalling
+docs/wp-org-submission.md	(audited + compliant)
+docs/wp-org-submission.md	already done in v1.10.0
+docs/wp-org-submission.md	`Stable tag: 1.0.0` matches `Version: 1.0.0`
+docs/wp-org-submission.md	No "calling home" or external HTTP requests
+docs/wp-org-submission.md	Uninstall.php wipes options on plugin delete
+docs/wp-org-submission.md	just exposes a read-only REST endpoint
+docs/wp-org-submission.md	(`1.0.0` → `1.0.1`)
+docs/wp-org-submission.md	svn cp trunk tags/1.0.0
+docs/wp-org-submission.md	Release 1.0.0 — initial wp.org publication
+docs/wp-org-submission.md	`Stable tag: 1.0.0`
+docs/wp-org-submission.md	will show v1.0.0 from trunk
+docs/wp-org-submission.md	verify-checksums
+docs/wp-org-submission.md	JPG is rejected
+docs/wp-org-submission.md	Figma (free)
+docs/wp-org-submission.md	"active support" badge
+docs/wp-org-submission.md	ABSPATH guard on every PHP file
+docs/wp-plugin.md	private REST endpoint
+docs/wp-plugin.md	guess at plugin versions by HTTP-probing
+docs/wp-plugin.md	With it, you get exact file hashes
+docs/wp-plugin.md	auth endpoints, capability list
+docs/wp-plugin.md	all in one round-trip
+docs/wp-plugin.md	`wpsecscan-companion.zip` from the [latest release]
+docs/wp-plugin.md	**Settings → WPSecScan companion**
+docs/wp-plugin.md	The plugin validates it once, then invalidates it
+docs/wp-plugin.md	single-use, expires after 60 minutes if unused
+docs/wp-plugin.md	HTTPS only — the plugin refuses non-TLS requests
+docs/wp-plugin.md	no plaintext API keys (these are masked)
+docs/wp-plugin.md	in the companion admin page so you can audit when
+docs/wp-plugin.md	WP version, multisite flag, install path (relative)
+docs/wp-plugin.md	next_run, schedule, source_plugin
+docs/wp-plugin.md	output of WP's built-in `WP_Site_Health` checks
+docs/wp-plugin.md	removes its options + revokes any active token
+docs/writing-a-check.md	"mitre_attack": ["T1190"]
+docs/writing-a-check.md	"owasp": ["A05:2021"]
+docs/writing-a-check.md	| authenticated | bool | True when admin cookie is present |
+docs/writing-a-check.md	Compliance-mapping settings for this scan
+docs/writing-a-check.md	set `aggressive=True` in the `ALL_CHECKS` tuple
+docs/writing-a-check.md	DB triggers, MFA status
+docs/writing-a-check.md	/wp-json/wpsecscan-companion/v1/
+site:README.md	Astro 5 static
+site:public/ai.txt	(the site is AGPLv3)
+site:public/schema/attest-v1.json	SHA-256 of the saved scan snapshot the attestation was built from
+site:public/schema/share-v1.json	share-link payloads (wpsecscan share)
+site:src/layouts/Base.astro	Free forever
+site:src/pages/compare.astro	Read-only proof helpers
+site:src/pages/compare.astro	credential-vault & marketplace actions
+site:src/pages/compare.astro	{release.proof_helpers} (--prove)
+site:src/pages/compare.astro	{release.push_providers} providers (wpsecscan push
+site:src/pages/compare.astro	+ <code class="text-terminal-green">CHANGELOG.md</code>
+site:src/pages/compare.astro	`${release.proof_helpers} (--prove)`
+site:src/pages/docs.astro	Three ways: pip, the Windows .exe
+site:src/pages/docs.astro	Walk every check with a synthetic site
+site:src/pages/docs.astro	Scan your site (passive checks only by default)
+site:src/pages/docs.astro	Also write read-only proof artifacts for confirmed findings
+site:src/pages/docs.astro	for each confirmed aggressive finding
+site:src/pages/docs.astro	writes it under the scan's output directory as
+site:src/pages/docs.astro	proof-CHECK_ID.txt
+site:src/pages/docs.astro	marked as owned: pass <code>--owned</code>
+site:src/pages/docs.astro	Otherwise the scan runs passive and records why
+site:src/pages/docs.astro	Three umbrella subcommands work from saved scan reports
+site:src/pages/docs.astro	({release.push_providers} destinations)
+site:src/pages/docs.astro	{release.ai_helpers} LLM helpers
+site:src/pages/docs.astro	LLM helpers (OpenAI, Anthropic or Ollama)
+site:src/pages/docs.astro	waf-rule finding.json --target-waf cloudflare
+site:src/pages/docs.astro	wpsecscan ai drift https://example.com 42
+site:src/pages/docs.astro	# env vars per provider
+site:src/pages/docs.astro	# interactive first-run wizard
+site:src/pages/docs.astro	per-check timing table
+site:src/pages/docs.astro	otherwise it is downgraded to passive
+site:src/pages/docs.astro	# cron: daily at 3am
+site:src/pages/docs.astro	export WPSECSCAN_API_TOKEN=change-me
+site:src/pages/docs.astro	ownership consent for <code>"aggressive": true</code>
+site:src/pages/docs.astro	so the scan runs passive
+site:src/pages/docs.astro	Add sites to your list and install the scheduled job
+site:src/pages/docs.astro	server-side checks (MFA audit, DB triggers
+site:src/pages/docs.astro	Generate a shared secret in the plugin settings
+site:src/pages/docs.astro	store it with the site entry or pass it for a single scan
+site:src/pages/docs.astro	sites add https://example.com --companion-token
+site:src/pages/docs.astro	AI-assisted triage toggles behind an opt-in panel
+site:src/pages/docs.astro	subcommand has {release.ai_helpers} helpers
+site:src/pages/docs.astro	ai-options set severity_auto_tuner true
+site:src/pages/docs.astro	delete everything locally
+site:src/pages/docs.astro	<div>• Nuclei templates</div>
+site:src/pages/docs.astro	<div>• Grafana dashboard</div>
+site:src/pages/docs.astro	<div>• Prometheus exporter</div>
+site:src/pages/docs.astro	Slack · Teams · Discord webhooks
+site:src/pages/docs.astro	OpenAPI 3.1 + Postman
+site:src/pages/docs.astro	Webhook v2 (HMAC+nonce)
+site:src/pages/docs.astro	Ansible role · HashiCorp Sentinel
+site:src/pages/docs.astro	The Python, JavaScript and Go SDKs are source-only
+site:src/pages/docs.astro	The Ansible role is in
+site:src/pages/docs.astro	on first run. It's a known
+site:src/pages/docs.astro	false-positive because the binary contains
+site:src/pages/docs.astro	or run the PowerShell helper:
+site:src/pages/docs.astro	The scaffolder generates a skeleton
+site:src/pages/docs.astro	control-map report.json --framework hipaa
+site:src/pages/docs.astro	checks send active payloads
+site:src/pages/download.astro	any OS with Python (pip)
+site:src/pages/download.astro	on any OS with Python
+site:src/pages/download.astro	Release assets are Sigstore-signed
+site:src/pages/download.astro	Sigstore-signed release assets with
+site:src/pages/download.astro	SmartScreen will
+site:src/pages/download.astro	Defender may also flag the .exe
+site:src/pages/download.astro	a known false-positive
+site:src/pages/download.astro	pip (cross-platform)
+site:src/pages/download.astro	MFA audit, DB triggers
+site:src/pages/download.astro	DB triggers, wp-cron jobs
+site:src/pages/download.astro	webhook URL inventory
+site:src/pages/download.astro	token-gated REST endpoint that WPSecScan reads
+site:src/pages/download.astro	Software Bill of Materials (CycloneDX).
+site:src/pages/download.astro	walk every check with a fake site
+site:src/pages/features.astro	} passive</span>
+site:src/pages/features.astro	tag-passive">passive</span>
+site:src/pages/features.astro	'aggressive' : 'passive'
+site:src/pages/features.astro	aggressive (opt-in via --aggressive)
+site:src/pages/feedback.astro	Markdown is supported
+site:src/pages/index.astro	operatingSystem: 'Windows, macOS, Linux'
+site:src/pages/index.astro	integrations (feeds, exports and push targets
+site:src/pages/index.astro	carry GitHub build-provenance attestations
+site:src/pages/index.astro	LLM-backed helpers — remediation, WAF rule gen
+site:src/pages/index.astro	{release.ai_helpers} LLM-backed helpers (BYO key)
+site:src/pages/index.astro	integrations — GitLab CI, CircleCI, Sentry
+site:src/pages/index.astro	{release.push_providers} push integrations
+site:src/pages/index.astro	— wpsecscan (illustrative output)
+site:src/pages/index.astro	(52 plugins, no author drift)
+site:src/pages/index.astro	Scanned in 1m 47s · Report: report.json
+site:src/pages/index.astro	Compliance report covers: {release
+site:src/pages/index.astro	Authenticode-signed, so a SmartScreen
+site:src/pages/index.astro	CycloneDX SBOM. Binaries are not
+site:src/pages/index.astro	{release.threat_intel_providers} threat-intel integrations
+site:src/pages/index.astro	CISA KEV · EPSS · Exploit-DB · Metasploit
+site:src/pages/index.astro	local Metasploit lookup, not ten live feeds
+site:src/pages/index.astro	otherwise the scan runs passive
+site:src/pages/index.astro	read-only proof helpers are available via
+site:src/pages/index.astro	prints changed files to the console
+site:src/pages/index.astro	<code>--daemon CONFIG.yml</code> on a schedule
+site:src/pages/index.astro	vault and marketplace actions are written to
+site:src/pages/index.astro	agentic remediation, self-improving scan plan
+site:src/pages/index.astro	prompt-injection detection, anomaly drift
+site:src/pages/index.astro	control-map (HIPAA/PCI)
+site:src/pages/index.astro	per-finding WAF-rule generation
+site:src/pages/index.astro	Cheaper-model fallback under a cents budget
+site:src/pages/index.astro	Always free. AGPLv3.
+site:src/pages/roadmap.astro	shipped, deferred, and won't-do
+site:src/pages/roadmap.astro	what is deferred and not yet scheduled
+site:src/pages/roadmap.astro	but its plans were written on
+site:src/pages/roadmap.astro	about 930 new cases
+site:src/pages/roadmap.astro	the suite went from 1,396
+site:src/pages/roadmap.astro	Aggressive checks run only against targets you have marked
+site:src/pages/roadmap.astro	JWT <code>alg=none</code> confirmation
+site:src/pages/roadmap.astro	3 Critical, 10 High and
+site:src/pages/roadmap.astro	7 Medium bugs fixed
+site:src/pages/roadmap.astro	never probed in <code>payment_commerce_deep</code>
+site:src/pages/roadmap.astro	2 Critical + 7 High + 12 Medium/Low
+site:src/pages/roadmap.astro	patchstack token wiring
+site:src/pages/roadmap.astro	10 UX wins (4 new keyboard
+site:src/pages/roadmap.astro	The GUI now surfaces the emit/push/ai
+site:src/pages/roadmap.astro	push providers + {release.ai_helpers} AI
+site:src/pages/roadmap.astro	1 new AI helper
+site:src/pages/roadmap.astro	(LLM-generated WAF rules). 9 UX wins:
+site:src/pages/roadmap.astro	SOCKS5 proxy fix
+site:src/pages/roadmap.astro	(6 LLM helpers).
+site:src/pages/roadmap.astro	cart-abandonment XSS, Stripe
+site:src/pages/roadmap.astro	11 AI features (agentic remediation
+site:src/pages/roadmap.astro	16 compliance and enterprise features
+site:src/pages/roadmap.astro	risk register, CMMC 2.0 Level 2 evidence
+site:src/pages/roadmap.astro	57 fixes/additions: 46 bugs
+site:src/pages/roadmap.astro	5-tier smart-explain
+site:src/pages/roadmap.astro	interactive HTML dashboard with
+site:src/pages/roadmap.astro	2026-05-27 – 2026-05-29
+site:src/pages/roadmap.astro	15 new integrations: Vault/1Password
+site:src/pages/roadmap.astro	HackerOne template, VirusTotal/urlscan
+site:src/pages/roadmap.astro	Teams reaction snooze
+site:src/pages/roadmap.astro	a GH-Pages-hosted check marketplace
+site:src/pages/roadmap.astro	SAML/OIDC configure flow
+site:src/pages/roadmap.astro	v2.6.0: 42 new checks
+site:src/pages/roadmap.astro	10 AI-triage features (opt-in, behind
+site:src/pages/roadmap.astro	Opt-in transparent local-first usage analytics.
+site:src/pages/roadmap.astro	consent-gated verification helpers
+site:src/pages/roadmap.astro	(later reworked — see v2.9.0), threat-intel integrations
+site:src/pages/roadmap.astro	and enterprise-mode scaffolds.
+site:src/pages/roadmap.astro	font-mono">2026-05-20</span>
+site:src/pages/roadmap.astro	font-mono">2026-05-23</span>
+site:src/pages/roadmap.astro	WP companion plugin. Licensing
+site:src/pages/roadmap.astro	Planned next (no date set)
+site:src/pages/roadmap.astro	Repair of the nightly CVE feed
+site:src/pages/roadmap.astro	Deferred from earlier releases
+site:src/pages/roadmap.astro	the repo's ROADMAP.md lists
+site:src/pages/roadmap.astro	moving the 7 checks that build
+site:src/pages/roadmap.astro	multi-target window with per-URL status
+site:src/pages/roadmap.astro	native clients are scaffolds
+site:src/pages/roadmap.astro	(both scaffolds today)
+site:src/pages/roadmap.astro	OpenSSF Scorecard score above 7.0
+site:src/pages/roadmap.astro	Longer term (v3.0.0, no date set)
+site:src/pages/roadmap.astro	E&amp;O insurance program
+site:src/pages/roadmap.astro	inaugural edition
+site:src/pages/roadmap.astro	works on every subcommand
+site:src/pages/verify.astro	PyInstaller builds are not byte-reproducible
+site:src/pages/verify.astro	will not match ours hash-for-hash

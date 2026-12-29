@@ -1,78 +1,63 @@
 # Keyboard-only WPSecScan GUI walkthrough
 
-Round-64 #103 — every workflow in the GUI is reachable without a
-mouse. This page documents the exact key sequences.
+Scanning, moving through findings and the shortcuts below work from the
+keyboard; the per-finding actions need a right-click.
 
 ## Launching
 
-1. Press `Win` or `Alt` and type `wpsecscan` → `Enter`.
-2. Or from a terminal: `wpsecscan-gui` → `Enter`.
+Open a terminal and run `wpsecscan-gui`.
 
 ## First scan
 
-1. `Tab` focuses the URL input.
+1. The URL field has focus when the window opens.
 2. Type the target URL.
-3. `Tab` → focuses **Start scan** button.
-4. `Enter` runs it.
-5. Findings populate the Treeview. `Tab` enters it. Arrow keys
-   navigate; `Enter` expands.
+3. Press `Enter` in the URL field, or `F5`, to start the scan.
+4. The findings appear grouped by check. `Ctrl+E` opens all groups; `Ctrl+Down`
+   and `Ctrl+Up` move from finding to finding and show its details.
 
 ## Snoozing a finding
 
-1. Arrow-down to the finding.
-2. `Delete` → snoozes for 7 days.
+The GUI has no snooze key. The `wpsecscan snooze` command lists, imports
+(from a CSV file) and clears annotations.
 
 ## Exporting
 
-1. `Ctrl+S` → file-save dialog. Choose format from extension.
-2. `Tab` to the filename input. Type, `Enter`.
-
-## Menu navigation
-
-| Key | Result |
-|-----|--------|
-| `Alt+F` | File menu |
-| `Alt+T` | Tools menu |
-| `Alt+V` | View menu |
-| `Alt+H` | Help menu |
-| `Esc` | Close menu / cancel scan |
+1. `Ctrl+Shift+E` exports Markdown. CSV and SARIF have their own buttons above the
+   findings; File > Export As has other formats, such as SPDX and CEF.
+2. In the Markdown file dialog, `Tab` to the filename input. Type, `Enter`.
 
 ## Most-used shortcuts
 
 | Shortcut | Action |
 |----------|--------|
 | `Ctrl+T` | Payload tester |
-| `Ctrl+E` | Export findings (CSV) |
+| `Ctrl+E` | Expand all findings |
 | `Ctrl+R` | Re-run scan |
-| `Ctrl+D` | Diff vs last scan |
-| `Ctrl+/` | Show full shortcuts cheat-sheet |
+| `Alt+D` | "Diff w/ last": in v2.9.1 it compares the scan with itself and shows no difference; use `Ctrl+D` |
+| `Ctrl+D` | Compare two snapshots |
+| `Esc` | Close menu / cancel scan |
 
-## Screen-reader mode (CLI)
+Help > Keyboard shortcuts lists others, such as `Ctrl+Down` for the next
+finding.
 
-```bash
-wpsecscan --screen-reader scan https://example.com
-```
+## Colour and contrast
 
-Strips colour + box-drawing + emoji. Outputs one finding per line.
-
-## High-contrast mode (CLI)
-
-```bash
-wpsecscan --high-contrast scan https://example.com
-```
-
-Bold severity tag, no colour. Compatible with any terminal palette.
+`wpsecscan https://example.com --no-color` turns colour off in the console.
+There is no screen-reader mode. In the GUI choose
+View > Theme: High Contrast (accessibility).
 
 ## Voice summary
 
 ```bash
-wpsecscan --voice-summary out.wav scan https://example.com
+pip install "wpsecscan[tts]"
+wpsecscan audio-summary https://example.com --out summary.mp3
 ```
 
-Writes a spoken executive summary. Requires `pip install
-wpsecscan[ui]` for pyttsx3.
+This writes a spoken summary of the last saved scan of that URL to an audio
+file. The `tts` extra installs gTTS, which sends the summary text to Google to
+make the audio.
 
 ## Reporting accessibility bugs
 
-Open an issue: <https://github.com/bryanflowers/wpsecscan/issues>
-with the label `accessibility`.
+Open a bug report at <https://github.com/bryanflowers/wpsecscan/issues> and put
+"accessibility" in the title.

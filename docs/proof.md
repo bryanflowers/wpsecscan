@@ -1,27 +1,28 @@
 # Proof helpers (`--prove`)
 
-`--prove` (`-P`) turns "the scanner thinks this finding is real" into a small,
-redacted evidence artifact. There are five helpers, defined in the `PROVERS`
-table in `wpsecscan/prove.py`. Each one serves one aggressive check id and
-collects one narrow fact.
+`--prove` (`-P`) adds the result of a follow-up request to the finding in the
+report. Read it as a hint, not as proof. There are five helpers, defined in the `PROVERS` table in
+`wpsecscan/prove.py`. In v2.9.1 only two of them, `sqli` and `ssrf`, send a new
+request. The ones for `path_traversal` and `xss_reflected` are answered from the
+scan's own cache, so they prove nothing new, although the report says
+"deterministic". The fifth, for open redirects, does nothing.
 
-| Check id | What is verified | Evidence kept |
+| Check id | What it does | Evidence kept |
 |---|---|---|
-| `sqli` | That the injection vector found by detection works, shown by reading the database version only. | Version string. No tables, schema or user data. |
-| `path_traversal` | That the file read seen during detection is repeatable. It does not move on to other files. | A short, redacted preview of the same read (200-byte cap). |
-| `ssrf` | That the vulnerable endpoint will fetch a loopback address. Loopback only: no cloud-metadata or private-range targets. | HTTP status and a 100-character body preview. |
-| `xss_reflected` | That the reflection seen during detection repeats on a second request. Nothing is submitted. | A yes/no repeatability flag and the marker. |
-| `open_redirect` | Nothing extra. Detection already shows the redirect, so the helper does not send another request. | A note saying so. |
+| `sqli` | Asks for the database version, nothing else. For a time-based finding it compares with no normal request, so a page that is merely slow is reported as `mysql_version_family=8.x`. | The database version, or only its major number (8 or 5) for time-based and boolean cases. No tables, schema or user data. |
+| `path_traversal` | Nothing new in v2.9.1: the answer comes from the scan's own cache. It does not move on to other files. | A short, partly masked preview (200 characters at most) of the answer already seen. |
+| `ssrf` | Sends a loopback address to the parameter and records the status and first 100 characters; it does not prove the fetch happened: any HTML page, an error page too, is reported as "Internal localhost reachable". Loopback only: no cloud-metadata or private-range targets. | HTTP status and a 100-character body preview. |
+| `xss_reflected` | Nothing new in v2.9.1: the answer comes from the scan's own cache. Nothing is submitted. | A yes/no flag and the marker. |
 
 ## Read-only
 
 - Every SQL string is a module-level constant, never built from input.
   `_assert_select_only` rejects multi-statement SQL, anything over 600 bytes,
-  and any write, schema, file or transaction keyword. It runs on every
+  and a list of write, schema, file and transaction keywords. It runs on every
   constant when the module is imported.
-- Helpers make single read requests and never write to the scanned site.
-- Output goes through a redaction step before it reaches a report, so database
-  passwords and API keys are masked.
+- The SQL injection helper sends one or two GET requests and the SSRF helper one.
+- Only the path-traversal preview is masked, and only for `wp-config` secrets,
+  long hex strings and `sk-` keys. Check both previews before sharing a report.
 - Anything beyond this (table dumps, hash extraction, file writes, code
   execution) is out of scope. Use a dedicated tool for that, on a target you
   are authorised to test.
@@ -32,9 +33,19 @@ collects one narrow fact.
   there is nothing to prove.
 - `--prove` is single-target. It refuses `--file` batch mode with exit code 64.
 - Aggressive mode needs ownership consent for the target host: `--owned`, the
-  `WPSECSCAN_OWNED_TARGETS` environment variable, or `wpsecscan owned add <host>`.
-  With no consent recorded, the scan is downgraded to passive, so there are no
-  aggressive findings and nothing to prove. Consent logic lives in
+  `WPSECSCAN_OWNED_TARGETS` environment variable, `wpsecscan owned add <host>`,
+  `owned = true` in a config file (a `.wpsecscan.toml` in the current folder is
+  loaded without asking), or typing YES when asked on a terminal.
+  With no consent recorded, the aggressive checks and `--prove` are switched
+  off and the rest of the default scan runs. Consent logic lives in
   `wpsecscan/consent.py`.
 
-Evidence is written under the scan's output directory as `proof-<check_id>.txt`.
+A default scan is not passive: besides page requests it sends wrong logins, POST
+requests such as fake payment notices, and write methods such as PUT and DELETE,
+and it asks outside services about your site. Full list of limits:
+<https://wpsecscan.com/docs/#known-limits>
+
+## Where the evidence goes
+
+Evidence is included in the HTML and JSON report. No separate proof file is
+written, even though `--help` mentions one.

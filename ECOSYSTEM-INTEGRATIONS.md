@@ -5,17 +5,23 @@ on this page is published to a package manager or marketplace; the real
 distribution channels are PyPI (`pip install wpsecscan`), the GitHub
 release assets, and a source install.
 
+The folders `ansible`, `datadog`, `grafana`, `installer`, `openapi`, `postman`,
+`prometheus`, `sdks` and `sentinel` hold code that does not work with v2.9.1.
+
 ## VS Code extension
 
 **Status:** source in the repository, not published to the VS Code
 marketplace. Two directories: `vscode-extension/` (sidebar findings tree,
-diagnostics; see its README) and `editor/vscode/` (a smaller sketch that
-wraps the CLI from a terminal command).
+diagnostics; see its README) and `editor/vscode/` (an unfinished
+sketch without a build set-up; it does not run as it is).
 
 ## Browser extension and mobile app
 
-**Status:** `browser-extension/` holds source for a browser extension and
-`editor/mobile-app/README.md` is a design note. Neither is published.
+**Status:** two browser-extension sources: `browser-extension/` (overlay on
+wp-admin) and `editor/browser-extension/` (right-click scan launcher).
+Neither works with v2.9.1; see the
+[known limits](https://wpsecscan.com/docs/#known-limits).
+`editor/mobile-app/README.md` is a design note. None of these is published.
 
 ## Mac `.app` / Linux `.deb` / `.rpm`
 

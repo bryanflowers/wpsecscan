@@ -410,11 +410,11 @@ def build_page(cid: str, display: str, fn, aggressive: bool, category: str) -> t
             "Calls inside loops send more than one request, so treat this as a minimum.")
     if aggressive:
         footprint.append(
-            "This is an aggressive check: it sends active probes. It only runs with "
-            "--aggressive, and without --owned (or a recorded ownership consent for the "
-            "host) the scanner downgrades the run to passive checks only.")
+            "This is an aggressive check: it sends active probes. A scan runs it only with "
+            "--aggressive and an ownership consent for the host (--owned, or one recorded "
+            "earlier). Without the consent the scan runs its default checks only.")
     else:
-        footprint.append("This is a passive check: it runs without --aggressive.")
+        footprint.append("This check is part of the default scan: it runs without --aggressive.")
     if footprint:
         body += ["## Request footprint", ""]
         for line in footprint:

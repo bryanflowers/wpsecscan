@@ -1,30 +1,30 @@
 # Auto-updating WPSecScan
 
-There are **three** things that get updated, on three different cadences.
+Two things get updated: the program and the vulnerability database.
 
 | Layer | What it is | Default cadence | How to change |
 |-------|------------|-----------------|---------------|
-| **Scanner binary** | `wpsecscan.exe` / `wpsecscan-gui.exe` | Weekly check, manual download | `WPSECSCAN_NO_UPDATE_CHECK=1` to disable |
-| **CVE database** | Wordfence/Patchstack/OSV vuln data → `~/.wpsecscan/vuln-db.json` | Daily refresh (round-61+) | `wpsecscan schedule install` registers it |
-| **Exploit signatures** | Pattern data → `~/.wpsecscan/exploit_signatures.json` | On-demand | `wpsecscan db signatures` |
+| **Scanner binary** | `wpsecscan.exe` / `wpsecscan-gui.exe` | The command line checks when a scan starts, the GUI when it opens; the answer is reused for a day; manual download | `--no-update-check` turns it off on the command line; the GUI has no switch |
+| **CVE database** | Vulnerability data from the project's nightly feed (NVD, Mitre, GitHub advisories, OSV) → `~/.wpsecscan/vuln-db.json` | Daily refresh once scheduled | `wpsecscan schedule install` (pip install) registers it |
 
-## Quick start — get fully automated
+Exploit signatures ship with the program. `wpsecscan db signatures` downloads a
+copy that no check reads.
+
+## Quick start
 
 ```bash
 # Once, after install
 wpsecscan sites add https://yoursite.com --weekly
 wpsecscan schedule install --time 03:00      # Mon 03:00 scan + daily 02:00 DB refresh
-
-# Optional: alerts when a NEW CVE lands for a plugin you have installed
-wpsecscan db subscribe https://hooks.slack.com/services/T.../B.../xxx
 ```
 
-That's it. From this point on:
+From this point on:
 
-- **Daily at 02:00** — your CVE DB refreshes (Wordfence + Patchstack + OSV)
-- **Mondays at 03:00** — every site in your list gets scanned
-- **Immediately** — if a new CVE matches one of your installed plugins, the
-  webhook fires
+- **Daily at 02:00** local time the vulnerability database is downloaded from the
+  nightly feed.
+- **Mondays at 03:00** local time the sites added with `--weekly` are scanned
+  (pip install). On Windows this scan leaves no report in v2.9.1; see
+  [weekly scans](weekly-scans.md#schedule).
 
 ## Manual commands
 
@@ -37,9 +37,9 @@ wpsecscan db status
 Output:
 ```
   source:        cache
-  cache path:    /home/bryan/.wpsecscan/vuln-db.json
+  cache path:    /home/you/.wpsecscan/vuln-db.json
   cache exists:  True
-  entries:       18,234
+  entries:       730
   age:           1 days
   stale:         False  (threshold 7 days)
 ```
@@ -47,85 +47,47 @@ Output:
 ### Force refresh
 
 ```bash
-wpsecscan db update                          # Wordfence + Patchstack (if token set) + OSV
-wpsecscan db signatures                      # exploit_signatures.json from GitHub raw
+wpsecscan db update       # downloads the nightly feed; adds Patchstack data if a token is set
+wpsecscan db signatures   # exploit_signatures.json from GitHub raw (no check reads this copy)
 ```
 
-### Subscribe to new-CVE alerts
+### CVE alerts
 
-```bash
-# Fire on any new CVE for any tracked plugin/theme:
-wpsecscan db subscribe https://hooks.slack.com/services/T.../B.../xxx
-
-# Only fire for one specific site:
-wpsecscan db subscribe https://hooks.example/abc --site https://acme.com
-
-# Friendly label for the subscription:
-wpsecscan db subscribe https://hooks.example/abc --label ops-on-call
-
-# Remove a subscription:
-wpsecscan db unsubscribe https://hooks.slack.com/services/T.../B.../xxx
-```
-
-### Manually check for new alerts
-
-```bash
-wpsecscan db alert-check
-```
-
-This is what the scheduled task runs. Manually triggering it is useful
-after `db update` to immediately notify on freshly-published CVEs.
-
-## What the webhook receives
-
-Each subscription POST is a single JSON object:
-
-```json
-{
-  "event": "cve_alert",
-  "site_url": "https://acme.com",
-  "plugin_slug": "contact-form-7",
-  "installed_version": "5.9.1",
-  "cve": "CVE-2026-12345",
-  "severity": "high",
-  "title": "Authenticated CSRF in Contact Form 7"
-}
-```
-
-Compatible with: Slack incoming webhooks, Discord webhooks (with
-slight reformatting), generic HTTP receivers (n8n, Zapier, Make).
+In v2.9.1 `wpsecscan db subscribe WEBHOOK_URL` saves a webhook and
+`wpsecscan db alert-check` runs, but no alert is sent.
+`wpsecscan db unsubscribe WEBHOOK_URL` removes a saved webhook.
 
 ## API keys (optional)
 
-Setting these env vars enriches the CVE DB:
+Setting this env var adds Patchstack data to the CVE DB:
 
 ```bash
 export WPSECSCAN_PATCHSTACK_TOKEN=ps_...    # Patchstack premium feed
 ```
 
-Wordfence Intelligence and OSV.dev are free, no key needed.
+OSV.dev needs no key. The Wordfence API the scanner used is withdrawn.
 
 ## Opting out
 
 ```bash
 # Stop the scheduler entirely:
 wpsecscan schedule uninstall
-
-# Or temporarily pause it:
-wpsecscan schedule pause
-wpsecscan schedule resume
-
-# Block all network from the scanner (air-gapped mode):
-export WPSECSCAN_NO_NETWORK=1
 ```
+
+`schedule pause` and `schedule resume` only write a flag that the scheduled scan
+does not read. To stop scheduled runs, use `schedule uninstall`.
+
+`WPSECSCAN_NO_NETWORK=1` skips some outside lookups. It does not stop the
+scanner using the network.
 
 ## Privacy
 
 - No telemetry. The scanner doesn't phone home.
-- The binary-update check is a single GET against GitHub Releases —
-  set `WPSECSCAN_NO_UPDATE_CHECK=1` to disable.
-- CVE-DB fetches are public REST calls to wordfence.com / patchstack.com
-  / osv.dev / api.github.com — your tracked sites are never sent
-  anywhere.
+- The binary-update check is a single GET against GitHub Releases. Use
+  `--no-update-check` to turn it off on the command line; the GUI has no switch.
+- The vulnerability download does not include your site list. Scanning a site
+  does send its hostname to some outside services.
 - Webhook subscriptions live ONLY on your machine
   (`~/.wpsecscan/cve_subscriptions.json`). No registration with us.
+
+Known limits: https://wpsecscan.com/docs/#known-limits

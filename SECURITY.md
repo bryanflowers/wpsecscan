@@ -35,9 +35,10 @@ days, we'll discuss extension with you.
 **In scope:**
 - Code execution / path traversal / credential disclosure in WPSecScan
   itself (CLI, GUI, API server, daemon, reporters)
-- Any check that probes the network outside the user's declared target
+- Any request to a host outside the target that the documentation does not
+  describe
 - Token / secret leakage in saved JSON reports or the audit log
-- Dependency vulnerabilities in pinned wheels (see `wpsecscan --sbom`)
+- Vulnerabilities in the dependencies (see `wpsecscan --sbom out.json`)
 
 **Out of scope:**
 - Bugs in the websites WPSecScan scans (those are findings, not security

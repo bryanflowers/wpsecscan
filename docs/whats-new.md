@@ -1,5 +1,7 @@
 # What's new
 
+This page is history: it says what the releases v2.7.x to v2.8.2 announced; for later ones read [CHANGELOG.md](../CHANGELOG.md). What does not work in v2.9.1 is listed at https://wpsecscan.com/docs/#known-limits.
+
 Quick-scan version highlights for upgrading users. Full detail lives
 in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -33,7 +35,8 @@ in [CHANGELOG.md](../CHANGELOG.md).
 - **Confirmation prompts** on `creds rm <site>` (bulk) and
   `snooze clear <url>` to prevent accidental data loss.
 - **Webhook HTTPS-only** by default — `wpsecscan push` refuses plain
-  HTTP destinations unless `WPSECSCAN_ALLOW_INSECURE_WEBHOOK=1`.
+  HTTP webhooks unless `WPSECSCAN_ALLOW_INSECURE_WEBHOOK=1`; the
+  DefectDojo target is not checked.
 
 ## v2.8.1
 
@@ -69,6 +72,6 @@ in [CHANGELOG.md](../CHANGELOG.md).
 
 ```bash
 pip install --upgrade wpsecscan
-# Or use the new --self-update flag:
+# For pip installs you can also use:
 wpsecscan --self-update
 ```

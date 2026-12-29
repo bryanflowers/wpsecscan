@@ -1,10 +1,12 @@
 # Troubleshooting common scan errors
 
-Mirrors the GUI's `_suggest_for_error()` guidance for CLI users.
+For network errors a scan normally prints no error name. The failed requests
+get no answer, and checks find little or nothing. What does not work in
+v2.9.1 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 
 ## TLS verification failed
 
-**Symptom**: `ssl.SSLCertVerificationError: certificate verify failed`.
+**Symptom**: checks find little or nothing on an `https://` site.
 
 **Fixes**:
 - The target's certificate is invalid or expired. Verify with
@@ -14,13 +16,13 @@ Mirrors the GUI's `_suggest_for_error()` guidance for CLI users.
 
 ## DNS lookup failed
 
-**Symptom**: `socket.gaierror: [Errno 11001] getaddrinfo failed`.
+**Symptom**: checks find little or nothing, and the host name may not resolve.
 
 **Fixes**:
 - Confirm the host is reachable from your machine: `nslookup <host>`.
 - Behind a corporate proxy? Set `HTTP_PROXY` / `HTTPS_PROXY` env vars
   OR pass `--proxy http://your.proxy:8080`.
-- Try a different DNS resolver: `WPSECSCAN_DNS_SERVER=1.1.1.1`.
+- To try another DNS resolver, change the DNS server in your operating system.
 
 ## HTTP 403 Forbidden on every probe
 
@@ -30,8 +32,10 @@ Mirrors the GUI's `_suggest_for_error()` guidance for CLI users.
 - Allow-list your scanner IP in the WAF (Cloudflare / Wordfence /
   Sucuri / WP Cerber). Authorized scanning requires it.
 - For Cloudflare, set `--user-agent "Mozilla/5.0 (compatible; ...)"`
-  to a less obvious one. Note: WPSecScan refuses to spoof browsers
-  by default; you must opt in explicitly.
+  to a less obvious one. Most requests identify themselves as
+  WPSecScan by default. A few checks send the HTTP library's own name
+  (`python-httpx`), which `--user-agent` does not change, and logged-in requests
+  use a Chrome User-Agent.
 
 ## HTTP 429 Too Many Requests
 
@@ -39,7 +43,8 @@ Mirrors the GUI's `_suggest_for_error()` guidance for CLI users.
 
 **Fixes**:
 - Lower concurrency: `--concurrency 2`.
-- Enable polite pacing: `--timeout 30` (more relaxed).
+- `--timeout` does not pace the scan. It only sets how long a request of the main
+  HTTP client may take; some checks use fixed limits.
 - If the site has its own rate-limit (rate-limit-by-IP), your scan
   shares the bucket with legitimate users. Schedule scans for
   off-peak windows.
@@ -50,27 +55,30 @@ Mirrors the GUI's `_suggest_for_error()` guidance for CLI users.
 
 **Fixes**:
 - Target may be temporarily down. Verify with `curl -I <url>`.
-- Aggressive checks can trip an IDS/IPS into dropping traffic. Run
-  passive-only first: `wpsecscan <url>` (no `--aggressive`).
-- A Cloudflare "I'm under attack" mode will reset connections —
-  pause it for the duration of the scan window.
+- Aggressive checks can trip an IDS/IPS into dropping traffic. Run the
+  default scan first: `wpsecscan <url>` (no `--aggressive`).
+  A default scan is not passive: besides page requests it sends wrong
+  logins, POST requests such as fake payment notices, and write methods such as
+  PUT and DELETE, and it asks outside services about your site.
+- Cloudflare's "I'm under attack" mode answers with a challenge page instead of
+  your site: pause it for the duration of the scan window.
 
 ## Read timeout
 
-**Symptom**: `httpx.ReadTimeout` errors.
+**Symptom**: checks find little or nothing on a slow site.
 
 **Fixes**:
-- Increase `--timeout 60` (default is 30s).
+- Increase `--timeout 60` (default is 15 seconds).
 - The target is slow under load. Combine with `--concurrency 1` to
   serialize requests so the server has time to respond.
 
 ## Proxy auth failed
 
-**Symptom**: `httpx.ProxyError: 407 Proxy Authentication Required`.
+**Symptom**: the proxy asks for a login (`407 Proxy Authentication Required`).
 
 **Fixes**:
 - Pass `--proxy-auth user:pass` alongside `--proxy <url>`.
-- For NTLM proxies, see `docs/proxy.md` for the `httpx-ntlm` setup.
+- NTLM proxies are not supported.
 
 ## v2.8.1 CI progress dots not appearing
 
@@ -78,14 +86,6 @@ Mirrors the GUI's `_suggest_for_error()` guidance for CLI users.
 
 **Fix**: this was a regression in v2.8.1 (`_ci_on_progress` parameter
 order was reversed). Upgrade to v2.8.2.
-
-## `--out` raising `argparse.ArgumentError`
-
-**Symptom**: any v2.8.1 invocation using `--out` raises
-"ambiguous option: --out".
-
-**Fix**: this was a regression introduced by the `--output` alias in
-v2.8.1. Upgrade to v2.8.2.
 
 ## Open an issue
 

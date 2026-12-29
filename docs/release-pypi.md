@@ -8,31 +8,15 @@ PyPI publishes** (the user-facing release).
 
 ## Auth model (as shipped)
 
-Both indexes use **API-token authentication**, stored as repo-level
-GitHub Actions secrets. We initially intended to use PyPI Trusted
-Publisher OIDC, but the user-side OIDC mapping turned out fragile
-during initial onboarding — API tokens were faster to ship and the
-secrets are scoped to the `wpsecscan` project only.
+Both indexes use **PyPI Trusted Publishing** (OIDC); no token is stored.
 
-| Index    | Secret name           | Issued at                                            |
-|----------|-----------------------|------------------------------------------------------|
-| TestPyPI | `TEST_PYPI_API_TOKEN` | https://test.pypi.org/manage/account/token/          |
-| PyPI     | `PYPI_API_TOKEN`      | https://pypi.org/manage/account/token/               |
+## One-time setup
 
-Both tokens are also mirrored at
-`C:\Users\bryan\migration\HANDOFF.md` for rotation reference.
-
-## One-time setup (already done)
-
-1. Created accounts on both pypi.org and test.pypi.org (separate
-   sign-ups, separate credentials, separate token namespaces).
-2. Issued an API token on each, scoped to the `wpsecscan` project.
-3. Registered both as repo secrets:
-   ```
-   gh secret set TEST_PYPI_API_TOKEN --repo bryanflowers/wpsecscan --body "<test-token>"
-   gh secret set PYPI_API_TOKEN      --repo bryanflowers/wpsecscan --body "<real-token>"
-   ```
-4. Created GitHub Actions environments `pypi` and `testpypi`. Optional
+1. Create accounts on both pypi.org and test.pypi.org.
+2. Configure a Trusted Publisher for `pypi-publish.yml` on each (owner and
+   repository as in the address of this repository on GitHub, environment
+   `pypi` on PyPI and `testpypi` on TestPyPI).
+3. Create the GitHub Actions environments `pypi` and `testpypi`. Optional
    but recommended: add a **required reviewer** to the `pypi`
    environment so real releases require a manual approval click.
 
@@ -42,12 +26,10 @@ Every release follows the same four steps.
 
 ### Step 1 — bump the version
 
-1. Edit `pyproject.toml` and `wpsecscan/__init__.py`:
-   ```toml
-   version = "X.Y.Z"     # in pyproject.toml
-   ```
-   ```python
-   __version__ = "X.Y.Z"  # in wpsecscan/__init__.py
+1. Run the bump script. It updates `pyproject.toml` and the files listed in its
+   `RULES`; version numbers in the documents are changed by hand:
+   ```bash
+   python scripts/bump-version.py --set X.Y.Z
    ```
 2. Update `CHANGELOG.md` — move the `[Unreleased]` heading down and
    insert a new `## [vX.Y.Z] — YYYY-MM-DD` section above it.
@@ -79,8 +61,7 @@ wpsecscan --version
 ```
 
 If anything fails (most commonly: PyPI metadata complaint about the
-`README.md` content-type, an unfilled author/email field, or a tag
-mismatch), fix forward in a new commit + re-run the dry run.
+`README.md` content-type), fix forward in a new commit + re-run the dry run.
 
 ### Step 3 — real publish
 
@@ -103,44 +84,34 @@ pip install wpsecscan==X.Y.Z
 wpsecscan --version
 ```
 
-Also create a GitHub release tag pointing at the version commit:
+Also create a GitHub release tag pointing at the version commit. Upload the
+.exe, wheel and sdist when you create the release. `build.ps1` puts the .exe
+files in `dist/`. Fetch the wheel and sdist of the publish run into the same
+folder with `gh run download`; the workflow keeps them for 3 days.
 
 ```bash
 git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin vX.Y.Z
-gh release create vX.Y.Z --notes-from-tag
+gh release create vX.Y.Z --notes-from-tag dist/*.exe dist/*.whl dist/*.tar.gz
 ```
 
-The existing `release-attestation.yml` workflow will then attach
-cosign signatures + SHA256SUMS + the SBOM to the release.
-
-## Token rotation
-
-When a token leaks or expires, issue a new one and update both the
-GitHub secret AND the mirror in `C:\Users\bryan\migration\HANDOFF.md`:
-
-```
-gh secret set TEST_PYPI_API_TOKEN --repo bryanflowers/wpsecscan --body "<new-test-token>"
-gh secret set PYPI_API_TOKEN      --repo bryanflowers/wpsecscan --body "<new-real-token>"
-```
+The `release-attestation.yml` workflow signs what is attached, and adds
+`SHA256SUMS.txt`, the `.sig`/`.pem` files and the SBOM.
 
 ## Common failures
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `Token-based authentication failed` | Token secret missing, expired, or scoped to a different project | Re-issue at the relevant token page, then `gh secret set` (see Rotation above) |
-| `400 File already exists` | This version was already published | Bump the patch (PyPI is immutable — you can't republish the same version) |
+| The publish job passes but no new file appears | The file was already published and the workflow sets `skip-existing: true` | Bump the version |
 | `400 'summary' field must be 512 characters or less` | pyproject.toml `description` is too long | Shorten `description` in pyproject.toml. The README handles the long form |
 | `README content-type` complaint | Long-description format wrong | Ensure `[project] readme = "README.md"` in pyproject.toml; PyPI infers content-type from the extension |
-| `Missing required field 'author'` | Stripped from pyproject during a refactor | Add back `authors = [{ name = "..." }]` under `[project]` |
 
 ## Hardening for production
 
 - Enable PyPI 2FA on the account that owns the project.
-- Enable the **Require reviews** rule on the `pypi` GitHub
+- Enable the **Required reviewers** rule on the `pypi` GitHub
   environment so no single commit can ship a release unattended.
-- Pin the `pypa/gh-action-pypi-publish` action to a specific SHA
-  instead of a tag once you're past first-publish iteration.
+- The actions in `pypi-publish.yml` are pinned to commit SHAs.
 - After the first real publish, snapshot the SHA256 of the released
   `.whl` and `.tar.gz` somewhere offline — Sigstore signatures
   cover this, but a manual hash is a good last-line check.

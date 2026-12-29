@@ -6,14 +6,18 @@
 2. Copy them into a folder on your PATH (e.g. `C:\Tools\`).
 3. Optionally check them first: see [verify-release.md](verify-release.md).
 
-### Defender false-positive
-The .exe is unsigned (cost-saving choice). Defender may flag pattern-detection
-strings as suspicious. The repository ships a helper that adds an exclusion
-(run from an admin PowerShell, from a source checkout):
+### If Defender flags the file
+The .exe is unsigned. Defender may flag it because of the web-shell names it
+looks for. The repository ships a helper that adds an exclusion.
+From a source checkout, run it in an admin PowerShell with the path of your
+copy:
 
 ```
-powershell -ExecutionPolicy Bypass -File scripts\add-defender-exclusion.ps1
+powershell -ExecutionPolicy Bypass -File scripts\add-defender-exclusion.ps1 -ExePath C:\Tools\wpsecscan.exe
 ```
+
+It excludes the whole folder that holds the .exe (here `C:\Tools\`) from
+Defender.
 
 ## Windows (pip)
 
@@ -29,7 +33,8 @@ python -m pip install --user wpsecscan
 wpsecscan --version
 ```
 
-For the headless DOM-XSS check + screenshots:
+For the headless DOM-XSS check and your own headless templates (both run only with `--aggressive`; the templates also need
+`wpsecscan[yaml]`):
 ```
 python -m pip install --user 'wpsecscan[browser]'
 playwright install chromium
@@ -40,7 +45,7 @@ playwright install chromium
 ```
 git clone https://github.com/bryanflowers/wpsecscan
 cd wpsecscan
-pip install -e '.[all]'
+pip install -e '.[all,test]'
 pytest -q
 ```
 
@@ -53,5 +58,5 @@ too if you want to drop config and history.
 ### pip
 ```
 pip uninstall wpsecscan
-rm -rf ~/.wpsecscan        # optional — removes config + history + AI cost log
+rm -rf ~/.wpsecscan        # optional: removes config and history
 ```

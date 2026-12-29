@@ -4,55 +4,48 @@ Launch: double-click `wpsecscan-gui.exe` (or `python -m wpsecscan.gui`).
 
 ## First run
 
-A welcome tour appears (skippable). Covers:
-- Where to type the target URL
-- How aggressive mode differs
-- Tools → Settings for API keys + AI config
-- Reports folder
+A welcome tour appears (skippable). Its five steps cover the URL box, scan
+profile, Scan button, saving reports and more tools.
 
 ## Layout
 
 ```
 ┌────────────────────────────────────────────────────┐
-│ URL: [____________________] [Scan] [Aggressive]    │  ← top bar
+│ URL: [_______________________________] [Scan]      │  ← top bar
+│ [ ] Aggressive mode                                │
 ├──────────────────┬─────────────────────────────────┤
-│ Findings tree    │ Activity log / Live dashboard   │
-│  • Critical (2)  │  [09:14:22] core_version probe… │
-│  • High (5)      │  [09:14:23] plugins enum: 12    │
-│  • Medium (12)   │  [09:14:24] tls_deep handshake… │
-│  • Low (8)       │  ...                            │
-│  • Info (40)     │                                 │
-├──────────────────┴─────────────────────────────────┤
-│ Selected finding details (severity, evidence,      │
-│ remediation, OWASP/MITRE/compliance chips)         │
-└────────────────────────────────────────────────────┘
+│ Findings tree    │ [Finding detail] [Activity]     │
+│  (by check)      │                                 │
+│                  │                                 │
+└──────────────────┴─────────────────────────────────┘
 ```
+
+Left: findings by check (grouping and sorting options). Right: Finding detail
+and Activity tabs. Finding detail (right pane): severity, evidence, remediation,
+OWASP and ATT&CK labels.
 
 ## Menus
 
-**File**: New scan / Open report / Recent / Quit
-**Tools**: Settings · Sites manager · Dashboard · Diff · CTF practice · Tutorial
-**View**: Theme (6 themes) · Compact mode · Full-screen
-**Help**: Tutorial · Check explainer · About · Check for updates
+- **File**: Profiles, Save current settings as profile, Open saved JSON report,
+  Export all findings as Markdown, Export As, Push to, Settings.
+- **Tools** include Payload Tester, Multi-target scan, Schedule recurring scan
+  (Windows), trends and diff views, Saved sites, drop-in marketplace, Demo mode,
+  enable/disable checks and vuln DB status.
+- **View**: Language (it changes only the title of the Tools menu), text-to-speech, theme (dark, light, high contrast).
+- **Help**: Keyboard shortcuts, Tutorial, Setup wizard, Check for updates now,
+  What's new, Defender warnings, About.
 
 ## Settings dialog
 
-- **General**: theme, locale (en/es/fr/de/pt-br/ja/zh-cn), sound pack, quiet hours
-- **AI**: API key per backend, opt-in toggle, cost cap
-- **Compliance**: default framework
-- **Scheduler**: weekly scan time
-- **Notifications**: SMTP / Slack webhook for digests
-- **Advanced**: WPSECSCAN_HOME override, custom check directory
+Settings (File menu): deep-throttle attempts and pacing, HTTP timeout,
+webhook in Slack's message form (a plain Discord address expects another form), GitHub issues, enabled checks.
 
 ## Keyboard shortcuts
 
 | Key | Action |
 |-----|--------|
 | Ctrl+R | Rescan current target |
-| Ctrl+E | Export report |
-| Ctrl+L | Focus log pane |
-| Ctrl+/ | Search findings |
-| Ctrl+Shift+P | Command palette |
+| Ctrl+E | Expand all |
+| Ctrl+L | Go to the URL box |
+| Ctrl+F | Search findings |
 | Ctrl+Q | Quit |
-
-Vim modal keys also available (h/j/k/l navigation) — enable in Settings.

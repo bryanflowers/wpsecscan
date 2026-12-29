@@ -1,8 +1,7 @@
 # WPSecScan installation matrix
 
-Three channels exist: PyPI, the GitHub release assets, and a source
-install. No other package-manager listing, container-registry image or
-installer is published. Pick the one that fits your platform.
+This page covers PyPI, the GitHub release assets and a source
+install. Pick the one that fits your platform.
 
 ## pip (Windows, macOS, Linux)
 
@@ -18,7 +17,7 @@ PyPI: <https://pypi.org/project/wpsecscan/>. Needs Python 3.10+.
 1. Download `wpsecscan.exe` and `wpsecscan-gui.exe` (each about 22 MB) from
    <https://github.com/bryanflowers/wpsecscan/releases/latest>
 2. Drop them into `C:\Tools\` (or any folder on your PATH).
-3. Verify them (the binaries are not code-signed, so SmartScreen will warn):
+3. Verify them (the binaries are not code-signed, so SmartScreen may warn):
    ```powershell
    gh attestation verify wpsecscan.exe --owner bryanflowers
    ```
@@ -40,26 +39,30 @@ wpsecscan --demo
 
 ## Containers (build it yourself)
 
-The repository has a `Dockerfile` and a `docker-compose.yml`. No image is
-published, so build locally:
+The repository has a `Dockerfile` and a `docker-compose.yml`. Build the
+image locally:
 
 ```bash
 docker build -t wpsecscan .
 docker run --rm wpsecscan https://example.com
 ```
 
-With compose, edit the target in `docker-compose.yml` (or a `.env` file)
-and run `docker compose run --rm wpsecscan`.
+With compose, set the target in `docker-compose.yml` (or `WPSEC_TARGET` in
+a `.env` file) and run `docker compose run --rm wpsecscan`. As shipped, this
+command runs the scan, then ends in an error and writes no report. To fix it,
+add `WPSECSCAN_ALLOW_ANY_OUT: "1"` under `environment` in
+`docker-compose.yml`. On Linux the `./reports` folder must also be writable by
+user ID 10001. The command also passes `--aggressive`, which needs ownership
+consent.
 
 ## Verifying
 
-Every release from v2.2.0 on ships `SHA256SUMS.txt`, Sigstore signatures and GitHub
-build-provenance attestations. See [verify-release.md](verify-release.md).
+The v2.9.1 release carries `SHA256SUMS.txt` and Sigstore `.sig`/`.pem`
+files. See [verify-release.md](verify-release.md).
 
 ## Per-channel verification
 
 | Channel | Verifies as |
 |---------|-------------|
-| pip | For v2.9.1 the wheel and the sdist on PyPI have the same SHA-256 as the signed release assets (compare with `SHA256SUMS.txt`); PyPI itself holds no attestation for them |
 | .exe / wheel / sdist direct | `gh attestation verify` + Sigstore `.sig`/`.pem` + `SHA256SUMS.txt` (see verify-release.md) |
 | source | `git` tag; install from source (see verify-release.md) |

@@ -1,75 +1,96 @@
 # G4 — Distributed scanning
 
-WPSecScan's supported pattern for scanning many sites in parallel is the
-existing **multi-target** flow. The plan to ship a Redis-backed worker
-coordinator was descoped — the multi-target pattern covers the use cases
-that motivated it, without adding a new daemon to operate.
+To scan many sites, use `--file`, and `--site-concurrency N` to scan several
+sites at once. There is no coordinator. `wpsecscan worker` can take URLs from
+a Redis list that you fill.
 
 ## Patterns
 
 ### 1. Multi-target file (single host)
 
 ```
-wpsecscan --file targets.txt --concurrency 20 --out reports/
+wpsecscan --file targets.txt --site-concurrency 5 --dashboard --out reports/
 ```
 
-- One line per URL in `targets.txt` (blank lines + `#` comments ignored).
-- Each target gets its own JSON / HTML report under the output directory.
-- The dashboard report (`--dashboard`) consolidates risk scores across
-  every target into one HTML page.
-- For 100+ targets, increase `--concurrency` and add `--quiet` so the
-  console doesn't become the bottleneck.
+- One URL per line in `targets.txt` (blank lines and lines starting with `#` are
+  ignored).
+- Each target gets its own JSON and HTML report in the output folder. The folder
+  must be under the current folder or your home folder.
+- `--dashboard` writes one HTML page with the risk scores of all targets in the
+  run.
+- For many targets, raise `--site-concurrency` and add `--quiet`.
 
-### 2. Sharded multi-host (true parallel)
+### 2. Several hosts
 
-Split the target list across N hosts and run multi-target on each:
+Split the target list and run one part on each host:
 
 ```
 # host A
-wpsecscan --file targets.shard-1-of-4.txt --out reports/
+wpsecscan --file targets.shard-1-of-4.txt --dashboard --out reports/
 
 # host B
-wpsecscan --file targets.shard-2-of-4.txt --out reports/
-
-# etc
+wpsecscan --file targets.shard-2-of-4.txt --dashboard --out reports/
 ```
 
-Then `rsync` every host's `reports/` into one place and run the dashboard
-reporter against the combined directory.
+Each host writes its own dashboard (`--dashboard`); there is no command to merge
+them.
 
-### 3. GitHub Actions matrix (no infra)
+### 3. GitHub Actions matrix
 
-For free distributed scanning, use a GitHub Actions matrix job (see
-`.github/workflows/wpsecscan.yml`):
+A sketch, not tested. It leaves out the checkout and install steps.
 
 ```yaml
 strategy:
   matrix:
     shard: [1, 2, 3, 4]
 steps:
-  - run: wpsecscan --file targets.shard-${{ matrix.shard }}.txt --out reports/
+  - run: wpsecscan --file targets.shard-${{ matrix.shard }}.txt --dashboard --out reports/
   - uses: actions/upload-artifact@v4
+    if: always()
     with: { name: reports-${{ matrix.shard }}, path: reports/ }
 ```
 
-A second job downloads all shard artifacts and runs the dashboard
-reporter on the combined directory.
+Each shard writes its own dashboard.
 
 ### 4. Daemon mode (--daemon CONFIG.yml)
 
-For recurring scans (nightly / weekly), use `--daemon` with a YAML config
-listing targets + cron expressions. It's a single host but handles the
-scheduling. See `docs/daemon-config-example.yml`.
+For recurring scans, `--daemon` reads a list of targets with cron expressions
+and runs on one host. It takes a JSON config, or YAML with the `yaml` extra.
 
-## Why no Redis worker pool
+```
+wpsecscan --daemon config.yml
+```
 
-The Redis pattern was attractive on paper but adds:
+```yaml
+targets:
+  - url: https://your-wp-site.com
+    schedule: "0 3 * * *"        # cron: daily at 03:00 UTC
+    aggressive: false
+    fail_on: high                # send a webhook message from this severity on
+  - url: https://shop.your-wp-site.com
+    schedule: "0 */6 * * *"      # every 6 hours
+    aggressive: true
+    owned: true                  # you own or are authorised to test this host
+    fail_on: critical
+out_dir: ./reports
+# webhook_url: https://hooks.slack.com/services/...
+```
 
-- A new infrastructure component to operate (Redis itself).
-- A worker daemon process with its own crash / restart story.
-- A shared-state race condition surface (job claims, retries).
+Schedules are read in UTC. Aggressive checks run only with `owned: true` or an
+ownership entry (`wpsecscan owned add <host>` or `WPSECSCAN_OWNED_TARGETS`);
+without one the target gets a default scan.
 
-For ≤500 targets, multi-target + a beefy host is faster and simpler than
-distributing. For 500+ targets, the Actions matrix pattern is free,
-zero-infra, and outperforms a single Redis pool. The simpler patterns
-above cover both extremes with no new moving parts.
+### 5. Redis queue (`wpsecscan worker`)
+
+The worker needs the `ops` extra. It reads `REDIS_URL` (default
+`redis://localhost:6379/0`).
+
+```
+redis-cli lpush wpsecscan:urls https://your-wp-site.com
+wpsecscan worker --queue wpsecscan:urls --out reports/
+```
+
+The worker runs a default scan of each URL and writes a JSON report. It refuses
+entries that do not start with `http://` or `https://`, and it stops a scan
+that takes longer than 10 minutes without a report. It runs until you press
+Ctrl+C.

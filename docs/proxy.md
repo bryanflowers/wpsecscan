@@ -1,6 +1,9 @@
 # Proxy support
 
-WPSecScan supports outbound proxies for every scanner HTTP/HTTPS request:
+`--proxy` covers the scanner's main HTTP client only. It does not hide your IP
+address: some checks connect directly, to the target and to third parties.
+
+The proxy URL can be:
 
 - HTTP proxy: `http://proxy.example:8080`
 - HTTPS proxy: `https://proxy.example:8443`
@@ -23,8 +26,6 @@ For SOCKS5 you need the optional socksio dep:
 ```bash
 pip install 'httpx[socks]'      # adds socksio
 ```
-
-For the .exe builds this is bundled.
 
 ## Environment variables (auto-detected)
 
@@ -60,63 +61,58 @@ wpsecscan sites add https://b.example --weekly \
 wpsecscan sites add https://c.example --weekly
 ```
 
-Each site's proxy lives in `~/.wpsecscan/sites.json`. The proxy-auth
-password is **sealed at rest** (DPAPI on Windows, TPM2/gpg elsewhere
-when `hardware_keys` module dependencies are installed).
+Each site's proxy lives in `~/.wpsecscan/sites.json`. Treat the proxy-auth
+password as stored there in plain text. It is sealed only on Windows
+with `pywin32`, which `pip install wpsecscan` does not pull in. When sealing works, every stored secret goes to the same blob file, so
+only the last one saved can be read back.
 
 ## Verifying the proxy is in use
 
-```bash
-# If you're using Tor specifically:
-wpsecscan https://check.torproject.org --proxy socks5://127.0.0.1:9050
-
-# Look for the "Congratulations. This browser is configured to use Tor."
-# string in the report — confirms routing through an exit node.
-```
-
-Or use Python directly:
-
-```python
-from wpsecscan.integrations.tor_proxy import check_tor_exit
-import os
-os.environ["WPSECSCAN_PROXY_URL"] = "socks5://127.0.0.1:9050"
-print(check_tor_exit())   # {'ok': True, 'ip': '...', 'is_tor': True}
-```
+Read the proxy's own log. Requests that go direct do not appear in it.
 
 ## GUI
 
-GUI users: **Tools → Settings → Proxy** (round-61+).
-- URL field, optional user/password
-- "Test connection" button uses `tor_proxy.check_tor_exit()` — shows
-  your apparent public IP (works for any proxy, not just Tor)
+**Tools > Proxy settings...** asks for the proxy URL (leave it blank to
+disable), then for an optional `user:pass`.
+
+- The setting applies to the current session only. Saving a blank URL does not
+  drop a proxy already set in this session; restart the GUI.
+- The IP shown after saving is not proof that the proxy is used: that test does
+  not use the setting you entered.
+- Both values are saved in plain text in `~/.wpsecscan/config.json`.
 
 ## Common gotchas
 
-- **`ImportError: socksio`** — install `httpx[socks]` (or the bundled
-  .exe, which already includes it)
+- **`ImportError: socksio`**: install `httpx[socks]`.
 - **Tor browser's port (9150)** vs **Tor daemon's port (9050)** —
   the browser bundle runs SOCKS on `127.0.0.1:9150`; the standalone
   daemon defaults to `127.0.0.1:9050`. Easy to confuse.
 - **Corporate proxies stripping HTTPS** — many corporate MITM proxies
-  re-sign certificates. The scanner will fail TLS verification unless
-  you also pass `--insecure` (use with care — it disables cert
-  checking entirely).
+  re-sign certificates. The scanner will fail TLS verification.
+  Point the environment variable `SSL_CERT_FILE` at a CA bundle that holds
+  your company's root certificate (read in the code, not tried). `--insecure`
+  switches certificate checks off in the main HTTP client: use it last.
 - **Slow scans** — proxies add latency. Drop `--concurrency` from the
   default 10 to 3-4 over a slow proxy.
 
 ## Privacy note
 
 The scanner connects to several public-internet endpoints in addition
-to your target:
+to your target. This list is not complete:
 
 - Wordfence Intelligence (CVE DB)
 - Patchstack (CVE DB, if token set)
 - OSV.dev (CVE DB fallback)
-- GitHub Releases (binary update check, opt-out via `WPSECSCAN_NO_UPDATE_CHECK=1`)
-- VirusTotal / GreyNoise / HackerOne / Bugcrowd / Intigriti (only if
-  used)
+- GitHub (update check; `--no-update-check` turns it off for a command-line scan)
+- crt.sh (certificate transparency lookups)
+- api.wordpress.org (latest WordPress version, core checksums)
+- HackerOne, Bugcrowd and Intigriti (asked in a default scan)
+- Have I Been Pwned (only with a token)
+- AbuseIPDB (only with a token)
+- The Tor exit list, check.torproject.org (only with `--companion-token`, or when a
+  proxy is saved in the GUI)
 
-**All of these honor `--proxy` too.** With a proxy set, your tracked
-sites never see the scanner's real IP — neither do the third-party
-intel services. With `WPSECSCAN_NO_NETWORK=1`, the scanner stops
-talking to anything except the target (no CVE refresh, no telemetry).
+**A proxy does not hide your IP address:** some requests to the target and to
+third parties go direct. `WPSECSCAN_NO_NETWORK=1` stops some third-party
+lookups, not all. Full list of limits:
+<https://wpsecscan.com/docs/#known-limits>

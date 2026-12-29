@@ -20,13 +20,13 @@ pip install -e ./wpsecscan
 
 ```python
 import asyncio
-from wpsecscan import scan
+from wpsecscan.scanner import scan
 from wpsecscan.reporters import json_out, html as html_reporter
 
 async def main():
     report = await scan(
         "https://your-wp-site.com",
-        aggressive=False,           # passive only
+        aggressive=False,           # default scan (see below)
         timeout=15.0,
         concurrency=10,
     )
@@ -44,21 +44,31 @@ async def main():
 asyncio.run(main())
 ```
 
+A default scan is not passive: besides page requests it sends wrong logins,
+POST requests such as fake payment notices, and write methods such as PUT and
+DELETE, and it asks outside services about your site. Scan only sites you own
+or are authorised to test. The limits of this release are listed at
+<https://wpsecscan.com/docs/#known-limits>.
+
 ## Public API surface
 
 ### Top-level
 
 ```python
-from wpsecscan import scan
-# scan(target, *, timeout=15.0, user_agent=..., concurrency=10,
-#      verify_tls=True, wpscan_token=None, hibp_token=None,
-#      aggressive=False, prove=False, sequential=True,
-#      auth_user=None, auth_pass=None, deep_throttle=False,
-#      deep_throttle_attempts=120, deep_throttle_pacing_s=10.0,
-#      har=False, har_path=None, parallel_groups=False, checkpoint=False,
+from wpsecscan.scanner import scan
+# scan(target, *, timeout=15.0, user_agent=DEFAULT_USER_AGENT, concurrency=10,
+#      verify_tls=True, wpscan_token=None, aggressive=False, prove=False,
+#      sequential=True, auth_user=None, auth_pass=None,
+#      auth_app_password=None, auth_totp=None, companion_token=None,
+#      proxy=None, proxy_auth=None, hibp_token=None, deep_throttle=False,
+#      deep_throttle_attempts=None, deep_throttle_pacing_s=None, har=False,
+#      har_path=None, parallel_groups=False, checkpoint=False,
 #      abuseipdb_token=None, vt_token=None, github_search_token=None,
-#      on_progress=None, is_cancelled=None) -> ScanReport
+#      patchstack_token=None, since=None, on_progress=None,
+#      is_cancelled=None, is_paused=None, consent=None) -> ScanReport
 ```
+
+`aggressive=True` needs `consent=True` or a recorded ownership entry.
 
 ### Models
 
@@ -78,15 +88,16 @@ from wpsecscan.models import ScanReport, CheckResult, Finding, SEVERITIES
 from wpsecscan.reporters import (
     console as console_reporter,   # rich-formatted terminal output
     html as html_reporter,         # HTML with risk banner + exploit playbooks
-    json_out as json_reporter,     # JSON with KEV/EPSS/CWE/compliance enrichment
+    json_out as json_reporter,     # JSON with KEV/EPSS, OWASP/ATT&CK tags, PCI/NIST/ISO mappings
     markdown as md_reporter,       # GitHub-flavored markdown
     csv_out as csv_reporter,       # formula-injection-safe CSV
     sarif as sarif_reporter,       # SARIF 2.1.0 for GitHub Code Scanning
     xlsx_out as xlsx_reporter,     # XLSX with per-OWASP-category sheets
 )
-# Every reporter exposes:
-#   render(report: ScanReport) -> str | bytes
-#   write(report: ScanReport, path: Path) -> None
+# html, json_out, markdown, csv_out, sarif and xlsx_out have:
+#   render(report) -> str (xlsx_out: bytes)
+#   write(report, path) -> None
+# console has only render(report, console=None), which prints and returns None.
 ```
 
 ### Integrations
@@ -94,7 +105,7 @@ from wpsecscan.reporters import (
 ```python
 from wpsecscan.integrations import (
     cisa_kev,        # cisa_kev.is_kev("CVE-2024-1234") -> bool
-    epss,            # epss.lookup_scores(["CVE-2024-1234"]) -> {cve: {epss, percentile}}
+    epss,            # epss.lookup_scores(["CVE-2024-1234"]) -> {cve: {epss, percentile, date}}
     github_issues,   # github_issues.create_issues_for_report(report, repo, token)
 )
 ```
@@ -125,39 +136,47 @@ async def check(client, ctx):
     return []
 ```
 
-The check is auto-discovered on the next scan.
+The check is loaded the next time the program starts.
 
 ### Custom signatures / payloads
 
-Drop JSON files in `~/.wpsecscan/signatures/` (auto-merged into the signature DB)
-or `~/.wpsecscan/payloads/` (auto-merged into the payload library).
+Drop JSON files in `~/.wpsecscan/signatures/` or `~/.wpsecscan/payloads/`.
+Signatures are used in aggressive scans; payloads appear in the GUI payload
+tester only.
 
 Schema matches `wpsecscan/data/exploit_signatures.json` and `wpsecscan/data/payloads.json`.
-Custom payloads MUST have `"read_only": true` — the loader rejects write-side payloads.
+Every payload must declare `"read_only": true` or loading fails.
 
 ### Progress callbacks
 
 ```python
+import asyncio
+from wpsecscan.scanner import scan
+
 def on_progress(event, check_id, check_name, result):
     # event in {"start", "step", "done"}
     print(f"{event}: {check_id} - {check_name}")
 
-await scan("https://x.com", on_progress=on_progress)
+asyncio.run(scan("https://your-wp-site.com", on_progress=on_progress))
 ```
 
 ### Cancellation
 
 ```python
+import asyncio
 import threading
+from wpsecscan.scanner import scan
+
 cancel_flag = threading.Event()
-report = await scan("https://x.com", is_cancelled=lambda: cancel_flag.is_set())
-# Long-running checks (deep_throttle, sitemap probes) poll is_cancelled() and bail gracefully.
+report = asyncio.run(scan("https://your-wp-site.com", is_cancelled=cancel_flag.is_set))
+# The scanner checks is_cancelled() between checks; the deep throttle check also polls it.
 ```
 
-## Stability promise
+## Stability
 
-- **stable**: `scan()`, `Finding`, `CheckResult`, `ScanReport`, all reporters' `render()` + `write()`
-- **stable**: integration module function names (`cisa_kev.is_kev`, `epss.lookup_scores`, etc.)
-- **unstable**: anything starting with `_`, anything in `wpsecscan.gui*`, `wpsecscan.daemon`
+The library API may change in any release; see [CHANGELOG.md](CHANGELOG.md).
 
-Breaking changes to `scan()` will only happen at major version bumps and will be flagged in the CHANGELOG.
+## Daemon mode
+
+The `--daemon` config file is described in
+[DISTRIBUTED-SCAN.md](DISTRIBUTED-SCAN.md).

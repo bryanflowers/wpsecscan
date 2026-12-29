@@ -1,82 +1,85 @@
 # Dependencies
 
-WPSecScan keeps its required dependency tree intentionally small. Every
-non-trivial integration is an optional extra so users can install only
-what they need.
+The lists here follow [pyproject.toml](pyproject.toml). Some integrations are
+optional extras. A few optional imports are not covered by any extra.
 
-## Required (4 packages)
+## Required
 
-| Package | License | Why |
-|---------|---------|-----|
-| [httpx](https://www.python-httpx.org/) `>=0.27,<0.29` | BSD-3 | Async HTTP client (with `[http2]` for HTTP/2 multiplexing) |
-| [Jinja2](https://jinja.palletsprojects.com/) `>=3.1,<4` | BSD-3 | HTML report templating |
-| [Rich](https://rich.readthedocs.io/) `>=13.7,<14` | MIT | Console rendering + live multi-panel dashboard |
-| [openpyxl](https://openpyxl.readthedocs.io/) `>=3.1,<4` | MIT | Excel (`.xlsx`) export |
+| Package | Used for |
+|---------|----------|
+| `httpx[http2]>=0.27,<0.29` | HTTP client |
+| `jinja2>=3.1,<4` | HTML report templates |
+| `rich>=13.7,<14` | Console output |
+| `openpyxl>=3.1,<4` | Excel (`.xlsx`) export |
+| `keyring>=24,<26` | OS keyring for `wpsecscan creds` |
+| `tomli>=2,<3` (Python 3.10 only) | Reading TOML config files |
 
 ## Optional extras
 
-Install with `pip install wpsecscan[<extra>]` or `pip install wpsecscan[all]`.
+Install with `pip install "wpsecscan[<extra>]"` or `pip install "wpsecscan[all]"`.
 
-| Extra      | Packages | What it unlocks |
-|------------|----------|-----------------|
-| `pdf`      | reportlab | Real PDF executive + attestation reports (otherwise HTML fallback) |
-| `browser`  | playwright | Headless DOM-XSS check + per-finding screenshots in HTML report |
-| `yaml`     | pyyaml | Daemon mode YAML config parsing |
-| `ops`      | redis, bcrypt | Shared CVE-DB cache (Redis). bcrypt is installed with this extra but no module imports it |
-| `otel`     | opentelemetry-* | One OTLP span per check, shipped to your APM |
-| `test`     | pytest | Run the test suite |
-| `all`      | every optional package above | One-line "kitchen sink" install |
+| Extra | Packages | What uses them, and what does not |
+|-------|----------|-----------------------------------|
+| `pdf` | reportlab | PDF executive and attestation reports. Without it you get HTML. |
+| `browser` | playwright | Headless DOM-XSS check and headless YAML templates. |
+| `yaml` | pyyaml | Reading YAML files (daemon, config, policy, workflows, templates). |
+| `ops` | redis, bcrypt | redis is for `wpsecscan worker` (a URL queue). bcrypt is installed but not imported. |
+| `ui` | Pillow, pystray | System tray icon. Pillow also draws the risk history chart in the executive PDF. |
+| `security` | defusedxml | XML parsing in `wpsecscan import-pentest`. Without it a warning is printed and the standard library parser is used. |
+| `aws` | boto3 | A library function for AWS Security Hub. No command reaches it. |
+| `tts` | gTTS, pyttsx3 | `wpsecscan audio-summary` and speech in the GUI. |
+| `push` | pywebpush | A library function for web push. No command reaches it. |
+| `test` | pytest | The test suite. Running the tests needs the `test` and `yaml` extras. |
+| `all` | | Every extra except `test`. |
 
-## Standard library only
+## Imported but in no extra
 
-These features use only Python stdlib — no extra deps:
+Install these by hand if you want the part that uses them.
 
-- 60-flag argparse CLI
-- Async `asyncio` scanner with parallel-group execution
-- Tkinter GUI (`wpsecscan-gui.exe`)
-- Activity event bus (`activity.py`)
-- HTTP API server (`api_server.py`) — uses `http.server`, not FastAPI
-- Slack / Discord webhook bot (`chat_bot.py`)
-- Audit-log shipping to Splunk HEC / Datadog / Loki — `urllib.request`
-- CycloneDX 1.5 SBOM emission — `importlib.metadata`
-- HAR recorder + replay
-- Cron-style daemon parser (no `croniter` dep)
+| Package | Used by |
+|---------|---------|
+| dnspython | DNS checks (DNSSEC, MX records) |
+| cryptography | TLS certificate analysis |
+| websockets | WebSocket fuzz check |
+| qrcode and Pillow | QR code in the GUI |
+| python-docx | DOCX report |
+| httpx-socks or socksio | SOCKS proxies (`--proxy socks5://...`) |
+| sigstore | Do not install it for `wpsecscan verify-release`: the command cannot use current versions. Install `cosign` instead. |
+| plyer | Desktop notifications in the GUI |
+| tkinterdnd2 | Do not install it: dropping files does not work, and with it the window for several targets opens without its buttons. |
+| darkdetect | Reading the dark mode setting of the system; there is a fallback |
+| pywin32 | Sealing saved passwords on Windows (`wpsecscan sites`); only the last one saved can be read back |
+| fido2 | Functions in `hardware_keys.py` |
+| google-cloud-securitycenter | A library function for Google Security Command Center. No command reaches it. |
+| psutil | `observability.py`, a module that nothing imports |
+| numpy, packaging | Used where present; nothing needs them |
 
-## Generating an SBOM
+## Python versions
 
-For procurement / vendor-risk programs, generate a CycloneDX 1.5 SBOM:
+Python 3.10 or newer. CI tests Python 3.10 to 3.13 on Ubuntu and Windows.
+
+## Updates
+
+Version ranges have upper bounds (for example `httpx>=0.27,<0.29`). Dependabot
+opens weekly pull requests for pip and GitHub Actions; a person merges them.
+The settings are in [.github/dependabot.yml](.github/dependabot.yml).
+
+## Licences
+
+The packages we require directly are BSD or MIT licensed. WPSecScan itself is
+AGPL-3.0-or-later.
+
+## Printing an SBOM
 
 ```bash
 wpsecscan --sbom out.json
 ```
 
-This walks `importlib.metadata` and emits every wheel installed in the
-running Python environment, including pinned versions + purl identifiers
-+ license strings.
-
-## Licence compatibility
-
-All required deps are permissive (BSD-3 or MIT) — compatible with
-WPSecScan's AGPLv3+ licence (from v1.9.0 onward). Optional deps:
-
-| Package | Licence | Compatible with AGPLv3? |
-|---------|---------|-------------------------|
-| reportlab    | BSD-3 | yes |
-| playwright   | Apache-2.0 | yes |
-| pyyaml       | MIT | yes |
-| redis-py     | MIT | yes |
-| bcrypt       | Apache-2.0 | yes |
-| opentelemetry-* | Apache-2.0 | yes |
-
-## Upgrade policy
-
-- Pin loose major boundaries (e.g. `httpx>=0.27,<0.29`) so a breaking
-  release doesn't silently break the scanner.
-- Test matrix runs against Python 3.10–3.12.
-- Dependabot is enabled (see `.github/dependabot.yml`) and PRs are auto-merged
-  if `pytest` passes and the diff is patch-level only.
+This writes a CycloneDX 1.5 SBOM of the Python environment it runs in. It lists
+each installed distribution with version and purl, and a license string where
+the package metadata has a License field.
 
 ## Reporting a vulnerable dependency
 
-If a dep we use gets a CVE, please open an issue or email
-contact@wpsecscan.com — we'll bump the floor and cut a patch release.
+If a dependency we use has a known vulnerability, report it. See
+[SECURITY.md](SECURITY.md).

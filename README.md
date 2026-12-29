@@ -14,537 +14,405 @@
 > WPSecScan is a defensive security tool. Use it **only** on sites you own
 > or sites whose owner has given you **written permission** to test.
 > Unauthorised scanning is illegal in most jurisdictions (e.g. the US
-> Computer Fraud and Abuse Act, the UK Computer Misuse Act 1990, the EU
-> Network and Information Security Directive). The maintainers accept no
+> Computer Fraud and Abuse Act, the UK Computer Misuse Act 1990, and
+> national laws under EU Directive 2013/40/EU). The maintainers accept no
 > liability for misuse. By using this software you confirm you have the
 > required authorisation for every target you scan.
 
 **Open-source (AGPLv3) WordPress vulnerability scanner that runs on your own machine.**
 
 294 checks (31 of them aggressive) plus an `authenticated` check that runs
-when you supply credentials. CVE feed aggregated nightly from up to 8 public
-sources; per-source counts are in the feed header. Sigstore-signed releases
-with GitHub build-provenance attestations. Aggressive checks run passive
-unless the target is marked as owned (see [Safety](#safety)).
+when you supply credentials. The aggressive checks are left out unless you ask
+for them and say that you own the target or may test it (see [Safety](#safety)).
 
-Distribution: PyPI (`pip install wpsecscan`), the GitHub release assets
-(`wpsecscan.exe`, `wpsecscan-gui.exe`, wheel, sdist), or a source install.
-The `Dockerfile` in this repo is for building an image yourself; no
-pre-built image is published.
+This README describes the code of v2.9.1. Some checks and commands do less than
+their name says: read the [known limits](https://wpsecscan.com/docs/#known-limits)
+before you rely on a clean report.
 
-Ships as two standalone Windows binaries — no Python required on the machine you run them on.
+## What a default scan sends
 
-- **`wpsecscan.exe`** — command-line scanner. `--format` takes 9 values (json, html, csv, md, xlsx, sarif, burp, docx, exec-pdf); `wpsecscan emit` writes 14 more export formats from a saved report (CycloneDX / SPDX SBOM, CEF, LEEF, …); `wpsecscan badge URL` writes a shields.io-style status badge SVG.
-- **`wpsecscan-gui.exe`** — full GUI with live progress tree, finding details, risk score,
-  scan profiles, multi-target queue, scheduled scans, webhook alerts, exploit playbooks, and more.
-- **`wp-plugin/wpsecscan-companion/`** — WordPress plugin (source in this repo, not a release
-  asset) that exposes a read-only, token-gated REST endpoint so the scanner gets authoritative
-  plugin/theme diagnostics in one round-trip instead of HTTP-probe guessing.
+A default scan is not passive: besides page requests it sends up to 16 wrong
+logins to the login page (5 of them as `admin`), one XML-RPC request that holds
+50 more login attempts, POST requests such as fake payment notices, and write
+methods such as PUT and DELETE, and it asks outside services about your site.
 
-### What it does
+Against a small test shop we counted about 1,050 requests in one scan. A login
+limiter or firewall on your site may block your address for a while.
 
-- **Nightly CVE feed** — a GitHub Action merges up to 8 public sources
-  (NVD, GitHub Security Advisories, Mitre CVE List, OSV.dev, Wordfence,
-  WPVulnerability, CIRCL, Patchstack RSS) into one deduped feed. Not every
-  source returns data: on 2026-10-12 four did (NVD 500, Mitre 185, GHSA 23,
-  OSV 10; 710 entries after merge) and four returned nothing (Wordfence API
-  withdrawn, WPVulnerability fetch failing, Patchstack RSS discontinued,
-  CIRCL no WordPress-relevant entries). See [docs/data-sources.md](docs/data-sources.md).
-- **Daily DB refresh + per-CVE webhook alerts** — `wpsecscan schedule
-  install` registers a daily 02:00 CVE-refresh + weekly 03:00 site scan
-  on Windows Task Scheduler / macOS launchd / Linux systemd.
-  `wpsecscan db subscribe https://hooks.slack.com/...` fires the moment a
-  new CVE drops for a plugin you have installed.
-- **Compliance mappings for 12 frameworks**, per check: PCI-DSS 4.0, NIST
-  800-53, ISO 27001, HIPAA, SOC 2, FedRAMP, GDPR, HITRUST CSF v11.4,
-  CMMC 2.0, NIST CSF 2.0, CIS Critical Controls v8, ISO 27001:2022 Annex A.
-  Every check also carries OWASP Top 10 and MITRE ATT&CK tags; CWE and
-  D3FEND tags are present on most checks, not all. (Cyber Essentials Plus
-  and Essential 8 exist only as scorecard helpers in `compliance_v28.py`,
-  not as per-check mappings.)
-- **Report and export formats**: `--format` takes json, html, csv, md,
-  xlsx, sarif, burp, docx and exec-pdf; `wpsecscan emit` adds 14 export
-  formats from a saved JSON report.
-- **Ticketing and push destinations**: `wpsecscan push` has 16 providers;
-  `--push-jira`, `--push-linear`, `--push-servicenow`, `--push-github`,
-  `--push-redmine`, `--push-bugzilla` and `--push-trac` file findings
-  directly during a scan.
-- **Monitoring**: one continuous file-change monitor (`--continuous`,
-  needs the companion plugin and its token) plus watchers in `watchers.py`
-  for WordPress version drift, core-file hash diffs, DNS changes,
-  subdomain takeover and new-CVE alerts.
-- **Threat-intel helpers**: CISA KEV and EPSS enrichment, plus wrappers
-  for Exploit-DB links, Metasploit module mapping, ATT&CK Navigator and
-  STIX export, MISP, OpenCTI, OTX and GreyNoise (`threat_intel_v2.py`).
-- **Multi-site and team use**: a `sites` registry (`wpsecscan sites
-  add|list|scan|remove`), batch scans from a file of URLs (`--file`), a
-  cron-style `--daemon` scheduler, and an `--api-server` that needs a bearer
-  token and can restrict scan targets with `WPSECSCAN_API_ALLOWED_TARGETS`.
-  An HMAC-chained audit log records credential-vault and marketplace
-  actions. There is no SSO, role-based access control or hosted service.
-- **AI-assisted remediation** with PII masking + prompt-injection guard +
-  per-backend cost tracking (7 `wpsecscan ai` helpers). Bring your own
-  OpenAI / Anthropic / Ollama / llama.cpp key. **`WPSECSCAN_NO_AI=1` to
-  hard-disable.**
-- **Local-first**: scans run on your machine, supports SOCKS5/HTTP
-  proxies (Tor friendly), `WPSECSCAN_NO_NETWORK=1` for air-gapped mode.
-  Usage analytics are off by default and opt-in (`wpsecscan analytics`).
+Two default checks can do more than you expect. Switch them off first if one of
+these fits your site:
 
----
+- **Your address ends in two short parts, or is a free subdomain** (for example
+  `shop.example.co.uk` or `myblog.wordpress.com`). The `subdomains` check takes
+  the last two parts as your domain, so it looks up `co.uk` and requests up to
+  25 hosts that belong to other people:
+  `wpsecscan check disable subdomains`
+- **Your site publishes an OpenAPI file.** The `openapi_scanner` check calls up
+  to 50 of the listed routes with the listed method, DELETE included, and a route that is
+  written as a full address on another host is called there:
+  `wpsecscan check disable openapi_scanner`
 
-## Quick install
+Run the scanner from a folder you control. A file named `.wpsecscan.toml` in the
+current folder is loaded without asking, and it can switch on aggressive mode and
+the ownership consent.
 
-### Option A — `pip install wpsecscan` (any platform)
+## Install
 
-The simplest path on Linux, macOS, or Windows-with-Python:
+### Option A: pip (any platform with Python 3.10 or later)
 
 ```bash
 pip install wpsecscan
 wpsecscan --version
-wpsecscan https://example.com --json-only
 ```
 
-PyPI: <https://pypi.org/project/wpsecscan/>
+Optional extras, for example `pip install "wpsecscan[yaml]"`:
 
-For the optional GUI minimize-to-tray feature, install with the
-`[ui]` extra (pulls in Pillow + pystray):
+| Extra | For |
+|-------|-----|
+| `[pdf]` | PDF output (reportlab); without it the executive report is an HTML file |
+| `[browser]` | the headless DOM-XSS check (Playwright; also run `playwright install chromium`) |
+| `[yaml]` | YAML files: daemon config, policy, workflows and your own templates |
+| `[ui]` | the tray icon of the GUI |
+| `[ops]` | redis, for the `wpsecscan worker` URL queue |
+| `[all]` | all extras listed in `pyproject.toml` except `test` |
 
-```bash
-pip install "wpsecscan[ui]"
-```
+### Option B: Windows binaries
 
-Other optional extras: `[pdf]` (reportlab for true PDF exec reports),
-`[browser]` (playwright for headless DOM-XSS), `[yaml]` (pyyaml for
-daemon config), `[ops]` (redis for the shared CVE-DB cache), or
-`[all]` to install everything.
+Download `wpsecscan.exe` (command line) and `wpsecscan-gui.exe` (graphical
+interface), about 22 MB each, from the
+[latest GitHub release](https://github.com/bryanflowers/wpsecscan/releases/latest).
+They need no Python, no installer and no admin rights.
 
-### Option B — pre-built Windows binaries
+The binaries have no Windows code signature, so SmartScreen may warn that the
+publisher is unknown. Each release from v2.2.0 on carries `SHA256SUMS.txt`,
+Sigstore `.sig`/`.pem` files and a CycloneDX SBOM. The SBOM lists the packages of
+the computer that signed the release, not the contents of the `.exe`.
+[docs/verify-release.md](docs/verify-release.md) shows how to check a download.
 
-1. Download `wpsecscan.exe` and `wpsecscan-gui.exe` from the
-   [latest GitHub release](https://github.com/bryanflowers/wpsecscan/releases/latest).
-2. Copy them somewhere on your PATH
-   (e.g. `C:\Tools\` or `C:\Users\<you>\bin\`).
-3. Done. No Python, no installer, no admin rights needed.
+### Option C: build the binaries
 
-Each release from v2.2.0 on also carries `SHA256SUMS.txt`, Sigstore `.sig`/`.pem` files and
-a CycloneDX SBOM; see [docs/verify-release.md](docs/verify-release.md) to
-check them.
-
-The first time you run them, Windows SmartScreen may warn that the publisher is unknown
-(the binaries aren't code-signed). Click **More info → Run anyway**.
-
-### Option C — build from source
-
-Requires Python 3.10+ and PyInstaller. Open PowerShell in the project root:
+Needs Python 3.10 or later. In PowerShell, in the project folder:
 
 ```powershell
 .\build.ps1
 ```
 
-This creates a virtualenv in `.venv\`, installs the project and PyInstaller
-(`pip install -e .`), and runs PyInstaller. Output:
+The script makes a virtualenv in `.venv\`, installs the project and PyInstaller,
+and writes `dist\wpsecscan.exe` and `dist\wpsecscan-gui.exe`.
 
-```
-dist\wpsecscan.exe          # CLI (~31 MB)
-dist\wpsecscan-gui.exe      # GUI (~31 MB)
-```
-
-Both are single-file executables — copy them anywhere and they run on their own.
-
-### Option D — run from source directly (development)
+### Option D: run from source
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install .
-python run.py https://example.com         # CLI
-python run_gui.py                          # GUI
-pytest
+pip install -e ".[test,yaml]"
+python run.py https://your-wp-site.com    # command line
+python run_gui.py                         # graphical interface
+pytest -q
 ```
+
+The `Dockerfile` in this repository is for building an image yourself. No image
+is published.
 
 ---
 
 ## First scan
 
-### GUI
+Give the final address of your site. The scanner does not follow redirects: if
+`example.com` sends visitors to `www.example.com`, scan the `www` address. Otherwise most
+checks read only an empty redirect and find nothing, and some report critical or high
+findings that are not real.
 
-1. Double-click `wpsecscan-gui.exe`.
-2. Paste a URL into the URL field (e.g. `https://your-wp-site.com`).
-3. Click **Scan**. Watch the live tree on the left and click any finding to read
-   evidence, remediation, and the *Exploit Playbook* (concrete sqlmap/Metasploit/curl/nuclei commands).
-4. When the scan finishes, the **Risk Score** badge at the top shows `0-100` color-coded
-   (green/yellow/orange/red). HTML and JSON reports are saved to your user folder.
-
-### CLI
+### Command line
 
 ```powershell
-# Simple scan, HTML + JSON saved to current directory
-wpsecscan.exe https://your-wp-site.com
+# HTML and JSON report in the current folder
+wpsecscan https://your-wp-site.com
 
-# Custom output folder
-wpsecscan.exe https://your-wp-site.com --out C:\scans\
+# Another folder: it must be inside the current folder or your user folder
+wpsecscan https://your-wp-site.com --out reports\
 
-# JSON only, no HTML
-wpsecscan.exe https://your-wp-site.com --json-only --out C:\scans\
+# JSON only
+wpsecscan https://your-wp-site.com --json-only
 
-# Multiple targets from a file
-wpsecscan.exe --file my-sites.txt --concurrency 5 --out C:\scans\
+# Several sites from a file, five at a time
+wpsecscan --file my-sites.txt --site-concurrency 5 --out reports\
 
-# Aggressive mode (active payload checks — SQLi, XSS, SSRF, etc.)
-wpsecscan.exe https://your-wp-site.com --aggressive
+# With the aggressive checks (SQL injection, XSS, SSRF and others)
+wpsecscan https://your-wp-site.com --aggressive --owned
 
-# Authenticated scan
-wpsecscan.exe https://your-wp-site.com --auth-user admin --auth-pass <pwd>
+# With a login; "-" asks for the password
+wpsecscan https://your-wp-site.com --auth-user admin --auth-pass -
 
-# Use a saved WPScan API token for richer plugin CVE lookups
-wpsecscan.exe https://your-wp-site.com --wpscan-token <KEY>
+# With a WPScan API token for more plugin CVE data
+wpsecscan https://your-wp-site.com --wpscan-token <KEY>
+
+# See a sample report with made-up findings; no check runs
+wpsecscan --demo
 ```
 
-**Exit codes**: `0` = clean / info only · `1` = medium findings · `2` = critical or high findings · `130` = Ctrl+C.
+**Exit codes**: `0` = nothing above low · `1` = medium findings · `2` = critical or
+high findings · `130` = Ctrl+C. An error can also end with 1 or 2: make sure that a
+report was written. With `--fail-on critical|high|medium` a finished scan ends with 2
+when a finding is at least that severe, and with 0 when none is.
 
-### v2.8.x subcommand families
+### Graphical interface
+
+1. Start `wpsecscan-gui.exe` (or `wpsecscan-gui` after a pip install).
+2. Paste the address into the URL field and click **Scan**.
+3. Click a finding in the tree to read its evidence and remediation. Findings of
+   39 checks also show example attacker commands. <!-- claims-check: ignore -->
+4. The **Risk Score** badge shows 0 to 100. HTML and JSON reports are saved in
+   `~/.wpsecscan/reports`.
+
+---
+
+## What it checks
+
+[FEATURES.md](FEATURES.md) lists every check with its known limits, and
+[docs/checks/](docs/checks/README.md) has one page per check. In short:
+
+- **Versions and users**: WordPress core, plugins and themes with versions; user
+  names through `?author=` and the REST API.
+- **Exposed files**: `.env`, `wp-config.php.bak`, `.git/config`, `debug.log`,
+  backup files, phpinfo, Adminer and others; WebDAV and OPTIONS methods;
+  debug, test, staging and preview parameters.
+- **Login**: `wp-login.php`, XML-RPC methods and `system.multicall`, rate limit,
+  OAuth2/OIDC discovery, SAML endpoints, weak HS256 secrets of JWT tokens.
+- **Transport and headers**: TLS version, certificate expiry, HSTS, CSP,
+  X-Frame-Options, Referrer-Policy, Permissions-Policy, cookie flags.
+- **APIs**: REST namespaces and write methods, WPGraphQL introspection, CORS
+  including the `null` origin.
+- **Surroundings**: WAF and CDN detection, SPF, DMARC and DKIM, security.txt,
+  certificate-transparency subdomains, public S3 buckets, source maps,
+  JavaScript library versions, missing SRI hashes.
+- **Known CVEs**: installed versions against a local list. The program ships a
+  small list; `wpsecscan --update-db` replaces it with the aggregated feed. See
+  [what the feed holds today](https://wpsecscan.com/docs/#cve-feed). JSON reports
+  add CISA KEV and EPSS data.
+- **Aggressive** (`--aggressive`, with consent): SQL injection, reflected XSS,
+  SSRF, path traversal, open redirect, template injection, NoSQL operators, path
+  bypass, parallel requests, 10 well-known default logins, 307 exploit
+  signatures, DOM-XSS in a headless browser (needs Playwright) and others.
+- **Deep throttle** (`--deep-throttle`): 10 to 500 wrong logins with 5 to 60
+  seconds between them, to find when your site locks an address. It uses one
+  made-up user and one fixed wrong password.
+- **Authenticated** (`--auth-user`, `--auth-pass`): logs in and opens
+  wp-admin pages. It reports the names of the administrators and a risky default
+  role, but on WordPress 6.8 no plugins, updates or Site Health items. An
+  application password reads the list of users instead ([details](docs/auth.md)).
+
+All checks but one have an OWASP Top 10 and a MITRE ATT&CK tag, and 189 have CWE
+and D3FEND tags. Compliance references exist for 12 frameworks: PCI-DSS 4.0 for
+278 of the 295 checks, NIST 800-53 and ISO 27001 for 292; HITRUST CSF, CMMC 2.0,
+NIST CSF 2.0, CIS v8 and ISO 27001:2022 Annex A for 160; HIPAA, SOC 2, FedRAMP
+and GDPR for 45. ISO 27001 is counted twice, because the data holds two mappings
+for it.
+
+---
+
+## Report files
+
+| Flag | File | Content |
+|------|------|---------|
+| (default) | `wpsecscan-<host>-<ts>.html` | Report for the browser, with copy and print buttons |
+| (default) | `wpsecscan-<host>-<ts>.json` | All findings with confidence and tags |
+| `--csv` | `wpsecscan-<host>-<ts>.csv` | Spreadsheet; cells are escaped against formula injection |
+| `--sarif` | `wpsecscan-<host>-<ts>.sarif` | SARIF 2.1.0, for example for GitHub code scanning |
+| `--md` | `wpsecscan-<host>-<ts>.md` | Markdown |
+| `--xlsx` | `wpsecscan-<host>-<ts>.xlsx` | Excel workbook with a sheet per OWASP category |
+| `--burp-export` | `wpsecscan-<host>-<ts>-burp-scope.xml` | Burp Suite scope |
+| `--exec-pdf` | `wpsecscan-<host>-<ts>-exec.pdf` | One-page summary; an HTML file without `reportlab` |
+| `--har FILE` | `FILE` | Requests of the main HTTP client, without cookies and authorization headers. `--replay-har` sends the requests of such a file again, writes included, but without some of the query strings and with different bodies |
+
+`--format` takes json, html, csv, md, xlsx, sarif, burp, docx and exec-pdf.
+
+## Work with a saved report
 
 ```powershell
-# Emit any of 14 formats from a saved JSON report (SBOM, CEF, LEEF,
-# HIPAA/FedRAMP/CMMC mappings, risk-CSV, attestation letter, …)
-wpsecscan emit cef report.json --out splunk-events.cef
+# Convert it to one of 14 emit formats (`wpsecscan emit --help` lists them)
+wpsecscan emit cef report.json --out events.cef
 wpsecscan emit spdx-sbom report.json --out sbom.json
 
-# Push a saved report to one of 16 destinations
-wpsecscan push gitlab-ci report.json     # GitLab Code Quality JSON
-wpsecscan push sentry report.json        # Sentry release-health correlation (v2.8.3)
-wpsecscan push defectdojo report.json    # DefectDojo SARIF import (v2.8.3)
-wpsecscan push chat report.json          # Mattermost / RocketChat / Telegram
+# Send it, or write a file for another tool. Most need environment variables first:
+# `wpsecscan push --help` lists them, except for sentry, datadog and defectdojo
+wpsecscan push defectdojo report.json
+wpsecscan push chat report.json          # Mattermost, Rocket.Chat or Telegram
+wpsecscan push gitlab-ci report.json     # a JSON file with the high and critical findings
 
-# AI helpers (LLM-backed; respects existing AI provider config)
+# Compare two reports
+wpsecscan --diff old.json new.json
+
+# Rule-based helpers; none of them calls a language model
 wpsecscan ai injection-check response.txt
-wpsecscan ai control-map report.json --framework hipaa
-wpsecscan ai waf-rule finding.json --target-waf cloudflare    # v2.8.3
-
-# v2.8.3 utilities
-wpsecscan init                           # interactive first-run wizard
-wpsecscan check disable wpgraphql        # skip a check on future scans
-wpsecscan benchmark https://example.com  # time each check individually
-wpsecscan export-config                  # show effective merged config
-wpsecscan compare-pypi-version           # is the installed version current?
-
-# v2.8.4 — mobile API + GUI Phase 4
-wpsecscan-mobile-api                     # PWA backend + GUI launcher with QR enrol
-# In the GUI: File menu → Push to… / Export As… / AI (16 push, 14 export, 7 AI helpers)
-# Right-click a finding for "Push to…" / "AI explain" / "Export As…" context items.
-# CodeQL Python SAST workflow added.
-
-# v2.8.5 — bug-fix + CI repair release
-# 3 Critical (gui _save_pref lock TOCTOU race, scanner parallel-groups WAF streak,
-# history .json/.sig atomic ordering), 10 High (mobile_api dead /findings/ branch,
-# do_OPTIONS scope, POST /api/scan rate-limit, QR-URL token leak, PhotoImage base64,
-# cdn_edge_audit precedence, payment_commerce or-await, a11y walrus, sites atomic,
-# creds_vault RMW), 7 Medium, 1 syntax-fix (3.10/3.11 CI green).
+wpsecscan ai control-map report.json --framework pci     # or iso27001
 ```
 
----
+`--push-jira`, `--push-linear`, `--push-servicenow`, `--push-github`,
+`--push-redmine`, `--push-bugzilla` and `--push-trac` file findings during a scan.
 
-## What it checks (294 checks)
+Language models are optional. `--ai-explain-for`, `ai-triage` and `ai-agent` use your
+own OpenAI or Anthropic key or your own Ollama server, and send it findings of your
+site. Unset the keys and the Ollama address to switch this off; see [docs/ai.md](docs/ai.md).
 
-Passive checks always run; aggressive checks need `--aggressive` and a target marked as owned (see [Safety](#safety)).
-
-- **Recon**: WP core version · plugin enum (slug + version) · theme enum · user enum (`?author=`, REST `wp/v2/users`)
-- **Surface**: 40+ exposed-path probes (`.env`, `wp-config.php.bak`, `.git/config`, debug.log, backup-plugin dumps, phpinfo, adminer, …) · WebDAV / OPTIONS enum · beta/test/debug query-parameter discovery
-- **Auth surface**: `wp-login.php` + XML-RPC method enum + `system.multicall` amplifier check + rate-limit probe · OAuth2/OIDC discovery audit · SAML / XSW endpoint discovery · JWT audit (`alg=none` + weak HS256 brute-force)
-- **Transport**: TLS version, cert expiry, HSTS, CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy, cookie flags
-- **APIs**: REST namespace map, REST OPTIONS write-method enum, WPGraphQL introspection, CORS misconfig (full preflight matrix incl. `null` origin reflection)
-- **Defensive posture**: WAF / CDN detection · WAF rule-set identification (CRS / AWS / Cloudflare Managed / Wordfence Premium) · DNS SPF / DMARC / DKIM · security.txt · AbuseIPDB reputation (opt-in)
-- **Supply-chain**: external JS hosts + SRI hash check · source-map exposure · JS library version audit · S3 bucket discovery + public-ACL probe · GitHub leaked-token search (opt-in, scans your domain against AKIA/sk_live_/ghp_/etc.)
-- **Subdomain attack surface**: certificate-transparency discovery · dangling-CDN takeover candidates · **cookie-tossing chain** detection (apex-cookie + takeover-able subdomain)
-- **Server fingerprint**: Server-Timing, X-Request-ID, X-Debug-Token leaks
-- **CVE matching**: the nightly aggregated feed (plus a small embedded fallback) + 311 exploit signatures + 224 payloads · CISA KEV catalog enrichment · EPSS percentile scoring · VirusTotal URL/IP enrichment (opt-in)
-- **Aggressive** (`--aggressive`): SQLi (error-based + time-blind escalator) · reflected XSS · SSRF · path traversal · open redirect · file upload · default credentials (max 10) · SSTI (7 template engines) · NoSQL operator injection · path-normalisation bypass (`..%2f`, `..;/`, …) · race-condition probe (parallel POSTs) · active HTTP smuggling (CL.TE / TE.CL) · headless DOM-XSS (Playwright, optional)
-- **Deep** (`--deep-throttle`): 10-500 wrong-password attempts at 5-60s pacing to map your login throttle threshold (synthetic non-existent user, fixed wrong password — never brute-force)
-- **Authenticated** (`--auth-user`/`--auth-pass`): logs in, audits user roles, plugins, Site Health, options
-
-### Round-54 additions (A1-G4 catalogue)
-
-Round fifty-four added the checks and non-check tooling below (the current registry total is given in the heading of the previous section):
-
-| Area | New |
-|------|-----|
-| **Active probes** | `ssti`, `nosql_injection`, `path_bypass`, `race_condition`, `dom_xss_headless` (Playwright optional) |
-| **Passive / intel checks** | `webdav`, `dev_params`, `abuseipdb_lookup` (`--abuseipdb-token`), `waf_ruleset`, `oauth_oidc`, `saml_xsw`, `s3_bucket_discovery`, `github_leak_search` (`--github-search-token`), `jwt_audit` |
-| **Modified checks** | `subdomains` (B7 cookie-tossing chain), `cors` (B8 preflight matrix incl. `Origin: null`), `sqli` (A3 time-blind escalator), `smuggling_probe` (A6 active CL.TE/TE.CL) |
-| **Threat-intel integrations** | CISA KEV, EPSS, VirusTotal, NVD/Wordfence CVE explainer |
-| **Per-check tags** | new `cwe` (e.g. `CWE-79`) + `d3fend` (e.g. `D3-IVA`) fields in `data/check_tags.json` |
-| **Reporters** | one-page executive PDF (`--exec-pdf`, uses reportlab or HTML fallback) · two-report drag-and-drop HTML diff viewer · Burp Suite scope XML (`--burp-export`) · severity × OWASP-category SVG heatmap embedded in HTML report |
-| **CLI flags** | `--fail-on`, `--diff-against`, `--shell`, `--replay-har`, `--daemon`, `--abuseipdb-token`, `--vt-token`, `--github-search-token`, `--burp-export`, `--exec-pdf` |
-| **GUI windows** | step-by-step exploit-playbook walker (right-click any finding) · drill historical findings by OWASP/ATT&CK/CWE/D3FEND tag · multi-URL risk-score trend overlay · drop-in marketplace browser · 5-step first-run tutorial |
-| **Collab** | assign-owner + comment threads per finding (right-click) |
-| **Infra / docs** | `.github/workflows/wpsecscan.yml` (nightly + PR scans) · GitLab CI / Jenkins / Azure DevOps templates in `ci/` · `Dockerfile` + `docker-compose.yml` · `SDK.md` · `DISTRIBUTED-SCAN.md` · audit-log JSONL of every scan invocation · custom signature / payload drop-in (`~/.wpsecscan/{signatures,payloads}/`) · i18n stub (en + es) |
-
----
-
-## Output formats
-
-Every scan produces:
-
-| Flag                | File                     | Use case                                |
-|---------------------|--------------------------|-----------------------------------------|
-| (default)           | `<host>-<ts>.html`       | Open in a browser. Has copy-to-clipboard buttons for every command, color-coded exploit playbooks, and a "🖨 Print / Save as PDF" button in the top-right corner. |
-| (default)           | `<host>-<ts>.json`       | Includes per-finding `confidence` (low/medium/high) and per-check `tags` (OWASP Top 10 + MITRE ATT&CK). For downstream tooling. |
-| `--csv`             | `<host>-<ts>.csv`        | Spreadsheet import. Cells are escaped against Excel formula-injection. |
-| `--sarif`           | `<host>-<ts>.sarif`      | GitHub Code Scanning, Azure DevOps, anything that ingests SARIF 2.1.0. |
-| `--json-only`       | suppresses HTML          | CI / scripted use. |
-| `--md`              | `<host>-<ts>.md`         | Markdown report for Confluence / GitHub / Slack threads. |
-| `--xlsx`            | `<host>-<ts>.xlsx`       | Excel workbook with per-OWASP-category sheets. |
-| `--har FILE.har`    | `FILE.har`               | HAR 1.2 recording of every HTTP request (Cookie/Authorization redacted). Replay with `--replay-har`. |
-| `--burp-export`     | `<host>-<ts>-burp-scope.xml` | Burp Suite scope XML for hand-off to manual testing. |
-| `--exec-pdf`        | `<host>-<ts>-exec.pdf`   | One-page non-technical executive summary. Uses `reportlab` if installed, else writes a print-friendly HTML file. |
-
-### Round-54 CLI additions
-
-| Flag                                  | Purpose                                                                                  |
-|---------------------------------------|------------------------------------------------------------------------------------------|
-| `--fail-on critical\|high\|medium`    | Override exit-code logic — non-zero only when a finding meets or exceeds the threshold.  |
-| `--diff-against BASELINE.json`        | Compute the NEW / RESOLVED delta vs a saved JSON report, print to stdout.                |
-| `--shell`                             | After scan, drop into a Python REPL with `report` pre-bound (for power users / IR).      |
-| `--replay-har HAR_FILE`               | Re-run every request in a HAR file; optionally override the origin with `<target>`.      |
-| `--daemon CONFIG.yml`                 | Cron-style scheduled scans driven by a YAML config (no Task Scheduler required).         |
-| `--abuseipdb-token TOKEN`             | Enables the AbuseIPDB reputation check for the target's IP.                              |
-| `--vt-token TOKEN`                    | Enables VirusTotal URL/IP enrichment.                                                    |
-| `--github-search-token PAT`           | Enables GitHub code-search for the target's domain + common secret prefixes.             |
-
-### Round-56 visibility flags
-
-| Flag                                  | Purpose                                                                                  |
-|---------------------------------------|------------------------------------------------------------------------------------------|
-| `--demo`                              | Synthetic scan against a fake target — every check fires fake findings, every integration fires a fake activity event. Writes one of every artifact to `~/.wpsecscan/demo/`. Great for screenshots, smoke-testing an install, or training new users. |
-| `--no-live`                           | Disable the live multi-panel rich dashboard during scans. The static console reporter still renders at the end. Useful for CI logs / piped output. |
-
----
-
-## Power-user features (GUI)
-
-- **Risk score**: 0–100, color-coded. Calculated from severity weights with per-tier caps.
-- **Profiles** (File → Profiles): save the current toggle/pacing/threshold set as `"Quick"`, `"Deep"`, `"Audit"` etc. Loads with one click. Stored in `~/.wpsecscan/profiles.json`.
-- **Recent URLs**: the URL field is a dropdown of the last 20 scanned sites.
-- **Diff with last scan**: button appears after a scan if a previous JSON for the same URL exists in `~/.wpsecscan/reports/`. Shows `[NEW]` / `[RESOLVED]` per finding.
-- **Multi-target scan** (Tools → Multi-target): paste/load a list of URLs, scan each in turn, one-row-per-site dashboard with risk score and Δ-vs-last-scan.
-- **Scheduled recurring scan** (Tools → Schedule): registers a Windows Task Scheduler job (`WPSecScan_<host>`) that runs daily/weekly/monthly at a chosen time. Outputs to a folder you pick. Remove with `schtasks /Delete /TN WPSecScan_<host> /F`.
-- **Risk-score trend** (Tools → Show risk trend): ASCII sparkline of historical scores for the current URL.
-- **Webhook notify** (File → Settings → "Webhook notify"): one POST to Slack/Discord/Teams/PagerDuty when a scan finds ≥ chosen severity. Hosts validated against an allow-list — won't post to arbitrary URLs or raw IPs.
-- **Finding annotations**: right-click any finding → "Accepted risk" / "False positive" with an optional note. Persisted per-URL in `~/.wpsecscan/annotations.json`.
-- **Filter pills**: Only NEW (vs last scan), Only CONFIRMED (signature engine actively verified), Hide annotated, per-severity show/hide.
-- **Exploit playbook**: every finding's detail pane includes concrete attacker-side commands (curl PoCs · sqlmap · Metasploit · nuclei · wpscan · ffuf) with `{target}` already substituted, plus a plain-English *"How an attacker uses this"* paragraph.
-- **OWASP + MITRE chips**: every check is tagged with its OWASP Top 10 category (e.g. `A03:2021`) and MITRE ATT&CK technique (e.g. `T1190`). Shown inline in the GUI and console.
-- **Exploit confidence**: each finding carries a confidence badge (HIGH / MED / LOW) separate from severity — `[CONFIRMED]` findings are HIGH; presence of a WAF downgrades unconfirmed findings by one tier.
-- **Cancel-mid-scan**: clicking Cancel during the 20-min deep throttle test returns a partial result with what was learned so far.
-
----
-
-## CLI flag reference (most-used)
-
-```
-USAGE: wpsecscan.exe [URL] [options]
-
-Targets:
-  URL                          A single site (https://example.com)
-  --file FILE                  Newline-separated list of URLs
-
-Output:
-  --out PATH                   Output directory or filename stem (default: cwd)
-  --json-only                  Suppress HTML
-  --html-only                  Suppress JSON
-  --csv                        Also write CSV
-  --sarif                      Also write SARIF 2.1.0
-  --quiet, -q                  Suppress the colored console table (alias: --no-console)
-  -v / -vv                     Increase console verbosity (per-check / HTTP-level)
-
-Modes:
-  --aggressive                 Enable active payload checks (SQLi, XSS, SSRF, etc.)
-  --prove                      For each confirmed aggressive finding, run a read-only
-                               proof extractor. Requires --aggressive. Read-only.
-  --deep-throttle              Run the deep login-throttle mapper
-  --deep-throttle-attempts N   (10-500, default 120)
-  --deep-throttle-pacing S     (5-60 seconds, default 10)
-  --auth-user USER             Admin username for authenticated scan (env: WPSECSCAN_AUTH_USER)
-  --auth-pass PASS             Admin password (env: WPSECSCAN_AUTH_PASS; use `-` to read from stdin)
-  --ssh-audit user@host        Connect via SSH and run a read-only wp-cli audit
-  --password-audit FILE        Offline: convert wp_users dump to a hashcat-ready file (NO network)
-
-Tuning:
-  --timeout SECONDS            Per-request timeout (default 15)
-  --concurrency N              Concurrent requests per host (default 10)
-  --user-agent STRING          Custom User-Agent
-  --insecure                   Don't verify TLS certs
-  --wpscan-token TOKEN         WPScan API token (richer plugin CVE data)
-  --hibp-token TOKEN           HaveIBeenPwned API key
-
-Maintenance:
-  --update-db                  Refresh the local vulnerability database (aggregated feed)
-                               (exits 75 on remote-fetch failure for CI detection)
-  --diff OLD.json NEW.json     Diff two saved JSON reports
-  --baseline BASELINE.json     Diff scan-in-progress against a saved baseline (alias: --diff-against)
-  --debug                      Verbose internal logging to ~/.wpsecscan/logs/
-  --completion {bash,zsh,powershell}   Print shell-completion script and exit
-  --version
-
-Subcommands (66 in total; `wpsecscan --help` lists them, `wpsecscan <subcommand> --help` gives details; a few of them):
-  sites          Manage a list of sites (add/list/scan/remove)
-  schedule       Install/uninstall a Windows-Scheduler / launchd / systemd cron
-  digest         Configure SMTP / webhook digests of new findings
-  ai-cost        Print AI-triage cost summary
-  ai-options     Read/set Advanced AI-triage toggles
-  analytics      Manage opt-in analytics
-  db             vuln DB management (status / update / signatures / source-stats / subscribe / alert-check)
-  compare URL    Diff the two most-recent saved snapshots of a URL
-  badge URL      Emit a shields.io-style SVG of the latest scan grade
-```
-
----
-
-## Configuration files
-
-Everything is stored in `~/.wpsecscan/` (i.e. `C:\Users\<you>\.wpsecscan\`):
-
-| Path                                         | Purpose                                                  |
-|----------------------------------------------|----------------------------------------------------------|
-| `history.json`                               | Last 20 scanned URLs (GUI dropdown)                      |
-| `profiles.json`                              | Named scan profiles (toggles + deep-throttle settings)   |
-| `settings.json`                              | Tokens saved via the GUI onboarding wizard               |
-| `sites.json`                                 | Managed-sites list for `wpsecscan sites` + scheduling    |
-| `schedule_state.json`                        | Cron-style state for `wpsecscan schedule`                |
-| `digest.json`                                | Configured SMTP / webhook digest destinations            |
-| `annotations.json`                           | Per-finding annotations (accepted-risk / FP)             |
-| `comments.json`                              | Per-finding free-text comments                           |
-| `stars.json`                                 | Starred findings (GUI sidebar)                           |
-| `disabled_checks.json`                       | Persistently disabled check IDs                          |
-| `reports/{host}.json`                        | Latest-scan snapshot per URL (canonical)                 |
-| `reports/{host}-{YYYYmmdd-HHMMSS}.json`      | Timestamped snapshot history (for `compare`, trend)      |
-| `cache/wporg/{slug}.json`                    | 24h-cached wp.org plugin metadata (plugin_cemetery)      |
-| `checkpoints/`                               | `--checkpoint` resumable scan state                      |
-| `logs/`                                      | `--debug` log files                                      |
-| `demo/`                                      | `--demo` synthetic-scan artifacts                        |
-| `analytics/events.jsonl`                     | Opt-in analytics (off by default; `wpsecscan analytics`) |
-| `wordfence.json`                             | Local cache of the aggregated CVE database               |
-
-Override the base dir with the `WPSECSCAN_HOME` environment variable.
-
-### Shell completions
+## Scan again and again
 
 ```powershell
-# bash
-wpsecscan --completion bash > /etc/bash_completion.d/wpsecscan
-
-# zsh
-wpsecscan --completion zsh > "${fpath[1]}/_wpsecscan"
-
-# PowerShell
-wpsecscan --completion powershell | Out-File -Append $PROFILE
+wpsecscan sites add https://your-wp-site.com --weekly
+wpsecscan schedule install               # Mondays 03:00: scan; daily 02:00: refresh the CVE list
+wpsecscan compare https://your-wp-site.com   # difference between the last two scans
+wpsecscan kev https://your-wp-site.com       # scan, then show only CVEs known to be exploited
+wpsecscan --daemon config.json           # own schedule, times in UTC; YAML needs the [yaml] extra
 ```
 
-Restart the shell to activate.
+`schedule install` uses Task Scheduler, launchd or systemd. In v2.9.1 it works with a
+pip install, not with the `.exe`, and on Windows the weekly scan leaves no report: see
+[docs/weekly-scans.md](docs/weekly-scans.md#schedule).
 
-### Secrets via env vars
+`--api-server HOST:PORT` offers scans over HTTP. It needs a token of 16
+characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and can be limited to the hosts in `WPSECSCAN_API_ALLOWED_TARGETS`;
+see [docs/api-reference.md](docs/api-reference.md).
 
-Every sensitive flag — `--auth-pass`, `--auth-app-password`,
-`--companion-token`, `--proxy-auth`, `--wpscan-token`,
-`--patchstack-token`, `--hibp-token`, `--vt-token`, `--abuseipdb-token`,
-`--github-search-token` — reads from a matching `WPSECSCAN_<UPPER>`
-environment variable when not passed on the CLI. Use `--auth-pass -`
-to read the password from stdin via `getpass` (stops it leaking into
-`ps aux` / shell history).
+`wp-plugin/wpsecscan-companion/` holds the source of a WordPress plugin that lets the
+scanner read data from inside your site with a short-lived token. It is not a release
+asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
+
+---
+
+## Graphical interface
+
+- **Profiles**: File → *Save current settings as profile...*; load them from File → Profiles.
+- **Recent sites**: the URL field remembers the last 20.
+- **Several sites**: Tools → Multi-target scans a list and shows one row per site with
+  the score and the change since the last scan.
+- **Schedule** (packaged `.exe` only): Tools → Schedule registers a daily, weekly or
+  monthly task. Pick an output folder inside your user folder.
+- **Compare**: Tools → Snapshot diff compares two saved JSON reports.
+- **Risk trend**: a small text chart of past scores.
+- **Annotations**: right-click a finding to mark it as accepted risk or false positive.
+- **Filters**: only new, only confirmed, hide annotated, by severity.
+- **Export and push**: File → Export As and File → Push to.
+- **Cancel**: a cancelled scan keeps the results it has.
+
+---
+
+## Options you will use most
+
+`wpsecscan --help` lists all options and the 66 subcommands.
+
+```
+wpsecscan [URL] [options]
+
+  --file FILE                  List of addresses, one per line
+  --out PATH                   Output folder, or a file name with an extension
+                               (default: current folder)
+  --json-only / --html-only    Only one of the two default reports
+  --quiet, -q                  No findings table in the console
+  --no-live                    No live dashboard (for logs and pipes)
+
+  --aggressive                 Add the aggressive checks; needs ownership consent
+  --owned                      I own this target or may test it
+  --prove                      Extra requests for SQL injection and SSRF findings (a hint, not proof)
+                               Needs --aggressive.
+  --deep-throttle              Map the login lock-out
+  --auth-user / --auth-pass    Login for the authenticated check
+  --companion-token TOKEN      Token of the companion plugin
+
+  --timeout SECONDS            Per request (default 15)
+  --concurrency N              Requests at the same time per host (default 10)
+  --site-concurrency N         Sites at the same time with --file (default 1)
+  --insecure                   Do not verify TLS certificates
+  --update-db                  Refresh the CVE list (exit code 75: all sources failed)
+  --diff-against BASELINE.json Show what is new or resolved since a saved report
+  --debug                      Log to ~/.wpsecscan/logs/
+  --completion SHELL           Completion script for bash, zsh, powershell or fish
+```
+
+`wpsecscan check disable <id>` skips a check in all later scans, and
+`wpsecscan check enable <id>` brings it back.
+
+## Files
+
+Settings and history are kept in `~/.wpsecscan/`. Command-line reports go to the current
+folder or `--out`.
+
+| Path | Content |
+|------|---------|
+| `sites.json` | Your site list |
+| `reports/` | A copy of each scan, for `compare` and the trend |
+| `vuln-db.json` | The CVE list after `--update-db` |
+| `disabled_checks.json` | Checks you switched off |
+| `annotations.json`, `comments.json` | Your notes on findings |
+| `profiles.json`, `settings.json` | GUI profiles and saved tokens |
+| `logs/` | `--debug` logs and crash reports |
+
+`WPSECSCAN_HOME` moves most of them; logs and a few GUI screens stay in `~/.wpsecscan/`.
+
+Tokens and passwords can come from the environment instead of the command line:
+`WPSECSCAN_AUTH_PASS`, `WPSECSCAN_AUTH_APP_PASSWORD`, `WPSECSCAN_COMPANION_TOKEN`,
+`WPSECSCAN_PROXY_AUTH`, `WPSECSCAN_WPSCAN_TOKEN`, `WPSECSCAN_HIBP_TOKEN`,
+`WPSECSCAN_ABUSEIPDB_TOKEN`, `WPSECSCAN_GITHUB_SEARCH_TOKEN`.
 
 ---
 
 ## Safety
 
-- **Use only on sites you own** or have written permission to test. Online password
-  brute-force is permanently out of scope. The "deep throttle" probe uses a synthetic
-  non-existent username and a fixed wrong password — it maps your defense, it does
-  not guess passwords.
-- Aggressive mode runs passive unless the target is marked as owned: pass `--owned`, set `WPSECSCAN_OWNED_TARGETS`, or run `wpsecscan owned add <host>`.
-- All active payloads are read-only. The payload library is enforced at load-time
-  with a pytest invariant that scans for any write-side operations.
-- The webhook URL allow-list rejects raw IPs, internal addresses (incl. AWS metadata
-  at `169.254.169.254`), and unknown hosts.
-- Authenticated scans run with the credentials you provide but never log them.
-- The scheduled-task URL validator enforces a strict regex to prevent shell-meta
-  injection in the registered `schtasks` command.
-
----
+- **Use it only on sites you own** or have written permission to test.
+- `--aggressive` runs only the default scan unless you confirm ownership: `--owned`,
+  `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, `owned` in a config file, or
+  YES at the prompt. It is also left out when the response headers show
+  Cloudflare, Sucuri, Wordfence or Akamai, unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is
+  set. Behind another firewall or CDN that the scan detects (a plain LiteSpeed or
+  OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped
+  after three in a row that find nothing.
+- There is no password brute force. `--aggressive` tries up to 10 well-known default
+  logins.
+- Do not type a password on the command line: a crash report in `~/.wpsecscan/logs/`
+  holds the full command. Use the environment variable or `--auth-pass -`.
+- A scan opens no listening port. `mobile-api`, `slack-app` and `--api-server` do, when
+  you start them; the first two listen on all network interfaces.
+- `--proxy` covers the main HTTP client only. Some checks connect directly, so it does
+  not hide your address.
+- A default scan asks outside services about your site: the
+  [docs page](https://wpsecscan.com/docs/#default-scan) and the
+  [privacy page](https://wpsecscan.com/privacy/) name many of them. Usage analytics are off, and v2.9.1 records no events when you switch them on.
 
 ## Troubleshooting
 
-**"Windows protected your PC" SmartScreen warning** — click *More info → Run anyway*.
-The binaries aren't code-signed.
+**Windows Defender flags `wpsecscan.exe`.** The program contains file names of known web
+shells (such as `c99.php`) that it looks for on your site. Check the download first
+([docs/verify-release.md](docs/verify-release.md)). Then use the GUI (Tools → *Add
+Windows Defender exclusion...*), run `.\scripts\add-defender-exclusion.ps1`, or type in an
+administrator PowerShell:
 
-**Defender quarantines `wpsecscan.exe` with `Backdoor:JS/Chopper.GG!dha`** — known false positive.
-This is a defensive scanner: to **detect** webshells (China Chopper, c99, r57) on your sites
-it ships references to those attack patterns. Defender's pattern-matching heuristic flags
-the .exe even though it never executes any of those patterns locally. The same kind of
-detection trips sqlmap, Metasploit, nuclei, and Gophish — all legitimate security tools.
+```powershell
+Add-MpPreference -ExclusionPath 'C:\path\to\the\folder'
+```
 
-**Three ways to fix it:**
+**"DB: not loaded"** in the GUI: click *Refresh vuln DB*, or run `wpsecscan --update-db`.
 
-1. **In the GUI**: a dialog pops up on first launch with an "Add exclusion now (UAC)"
-   button. You can also open it any time via *Tools → Add Windows Defender exclusion...*
+**A scan hangs on a slow site**: lower the time per request with `--timeout 5`.
 
-2. **From admin PowerShell** (manual, one line):
-   ```powershell
-   Add-MpPreference -ExclusionPath 'C:\path\to\dist'
-   ```
-   Replace `C:\path\to\dist` with the actual folder containing the `.exe` binaries.
+**Remove a scheduled task**: `wpsecscan schedule uninstall`. Tasks made in the GUI are
+listed by `schtasks /Query | findstr WPSecScan` and removed with
+`schtasks /Delete /TN <name> /F`.
 
-3. **Via the bundled helper script** (auto-detects the binary location, prompts UAC):
-   ```powershell
-   .\scripts\add-defender-exclusion.ps1
-   ```
+**The GUI does not start**: check that `~/.wpsecscan` is writable. To see the error, run
+`python run_gui.py` from a source checkout.
 
-**To restore a quarantined file**: *Windows Security → Virus & threat protection →
-Protection history → Allow*.
-
-**This program does NOT**:
-- Install a backdoor on your computer.
-- Open any listening port on your machine.
-- Send data anywhere except to the WordPress URLs you type in.
-- Run any of the webshells in its signature list — those are strings used to RECOGNISE
-  webshells on *your sites*, not to execute them.
-
-**"DB: not loaded — click Refresh"** in the GUI — click *Refresh vuln DB*. Or from the CLI: `wpsecscan.exe --update-db`.
-
-**Scan stalls on a hung target** — `--timeout 5` cuts the per-request wait.
-
-**Multi-target scan freezes for one bad URL** — each URL has its own per-request
-timeout. If one consistently hangs, drop it from the list.
-
-**Cron / scheduled-task entries pile up** — list them with `schtasks /Query /TN WPSecScan_*` and remove individually with `schtasks /Delete /TN <name> /F`.
-
-**GUI crashes immediately on launch** — check `C:\Users\<you>\.wpsecscan\` is writable.
-Run from a terminal to see the traceback: `wpsecscan-gui.exe` (the windowed
-build suppresses console output by design — run via `python run_gui.py` from a checkout
-to see errors).
-
----
-
-## Inventory
-
-| Category                  | Count |
-|---------------------------|-------|
-| Checks                    | **294** (+ `authenticated`; 31 aggressive) |
-| Payloads                  | **224** |
-| Exploit signatures        | **311** |
-| Plugin CVE database       | nightly aggregated feed from up to 8 public sources (see [docs/data-sources.md](docs/data-sources.md)) |
-| Exploit-playbook entries  | **39** |
+More in [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ---
 
 ## License & disclaimer
 
-Licensed under **AGPLv3+** (from v1.9.0 onward — v1.0.0..v1.8.0 were MIT).
+Licensed under **AGPLv3+** (from v1.9.0 onward; v1.0.0 to v1.8.0 were MIT).
 See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 **AGPL network clause**: if you run a modified WPSecScan as a hosted service
-(SaaS, web UI, paid scanning tier), you must publish your modified source
-under the same AGPLv3+ terms. Private internal use and modifications stay
-private. For commercial-distribution licensing terms outside AGPLv3,
+(SaaS, web UI, paid scanning tier), you must offer your modified source
+to the users of that service under the same AGPLv3+ terms. Private internal use and
+modifications stay private. For commercial-distribution licensing terms outside AGPLv3,
 email contact@wpsecscan.com.
 
 This tool is for **defensive use** on sites you own. Use against third-party

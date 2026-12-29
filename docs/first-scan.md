@@ -1,5 +1,30 @@
 # Your first scan
 
+## Before you scan
+
+Scan only sites you own or have written permission to test.
+
+A default scan is not passive: besides page requests it sends wrong logins, POST
+requests such as fake payment notices, and write methods such as PUT and DELETE,
+and it asks outside services about your site. See the
+[known limits](https://wpsecscan.com/docs/#known-limits).
+
+Give the final address of your site. The scanner does not follow redirects: if
+`example.com` sends visitors to `www.example.com`, scan the `www` address. Otherwise
+most checks read only an empty redirect and find nothing, and some report critical
+or high findings that are not real.
+
+Two default checks need care:
+
+- `subdomains` takes the last two parts of the host name as the domain. For an
+  address such as `shop.example.co.uk` it looks up `co.uk` and requests other
+  people's hosts. Switch it off first: `wpsecscan check disable subdomains`.
+- `openapi_scanner`: if the site publishes an OpenAPI file, a scan calls up to
+  50 of the listed routes with the listed method, DELETE included. A route that is
+  written as a full address on another host is called there. Placeholders
+  such as `{id}` are filled in with `1`.
+  `wpsecscan check disable openapi_scanner` avoids it.
+
 ## CLI
 
 ```
@@ -12,11 +37,11 @@ Output appears in the terminal. JSON + HTML reports are written to the current d
 
 | Flag | Effect |
 |------|--------|
-| `--aggressive` | Run aggressive (active payload) checks. **Only on sites you own** — these send actual SQLi / XSS / SSRF probes. They run passive unless the target is marked as owned (`--owned`, `WPSECSCAN_OWNED_TARGETS`, or `wpsecscan owned add <host>`). |
+| `--aggressive` | Run aggressive (active payload) checks. **Only on sites you own**: these send actual SQLi / XSS / SSRF probes. Without recorded ownership the scan runs without them (`--owned`, `WPSECSCAN_OWNED_TARGETS`, `wpsecscan owned add <host>`, or YES at the prompt). They are also dropped when the response headers show Cloudflare, Sucuri, Wordfence or Akamai (unless `WPSECSCAN_OVERRIDE_WAF_DERATE=1` is set). Behind another firewall or CDN that the scan detects (a plain LiteSpeed or OpenResty web server counts as one), up to 11 of the 31 aggressive checks are skipped after three in a row that find nothing. |
 | `wpsecscan only <check_id> <url>` | Run a single check. See [checks/](checks/) for IDs. |
 | `wpsecscan check disable <id>` | Skip a check on future scans (`check enable <id>` undoes it). |
-| `--demo` | Run with the bundled demo target so you can see every check fire. |
-| `--out DIR` | Write the reports to a directory or filename stem. |
+| `--demo` | Show a sample report made of made-up findings; nothing is scanned. |
+| `--out DIR` | Write the reports to a directory, or give a file name with an extension. |
 | `--json-only` | Write only the JSON report (`--html-only` for only HTML). |
 | `--file urls.txt` | Scan a batch of URLs (one per line). |
 | `--auth-user X --auth-pass Y` | Authenticated scan (see [auth](auth.md)). |
@@ -28,13 +53,12 @@ Double-click `wpsecscan-gui.exe`.
 - Paste the URL into the top bar → click **Scan**.
 - Watch the live activity log in the right pane.
 - Findings populate the table — click any row for full evidence + remediation.
-- **Tools → Settings → AI** to add your OpenAI / Anthropic / Ollama key for
-  AI-augmented remediation.
-- **Tools → Settings → Compliance** to pick a framework.
+- The GUI calls no language model: the AI items in its right-click menu answer
+  "skipped" (see [ai.md](ai.md)).
 
 ## What to do with results
 
-- HTML report has clickable severity filters + per-finding "fix it" snippets
+- HTML report has severity filters, fix advice on findings and copyable snippets for some checks
 - JSON report is `report.schema.json`-compliant for tooling integration
-- Use `--diff old.json new.json` (or the GUI Diff view) to see what changed
-- Star findings in the GUI to track which ones you've reviewed
+- Use `--diff old.json new.json` (or Tools → Snapshot diff in the GUI) to see what changed
+- The Star button keeps a copy of the current scan. To record a reviewed finding, annotate it as accepted risk or false positive

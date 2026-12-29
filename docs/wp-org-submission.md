@@ -1,15 +1,15 @@
 # Submitting WPSecScan companion to the wp.org plugin directory
 
 This is the **manual** part of getting `wpsecscan-companion` listed in
-the official WordPress.org plugin directory. The code is ready
-(audited + compliant); the submission itself requires a real human at a
-real wp.org account.
+the official WordPress.org plugin directory. The code is prepared for
+submission; run Plugin Check first. The submission itself requires a real
+human at a real wp.org account.
 
 Expected timeline: 1-2 weeks from submission to listing.
 
-## 1. Pre-flight check (already done in v1.10.0)
+## 1. Pre-flight check (plugin 1.4.3)
 
-These are all already in place:
+Ticked items are in place:
 
 - [x] `Plugin Name`, `Plugin URI`, `Version`, `Requires at least`,
       `Requires PHP`, `Author`, `License`, `License URI`, `Text Domain`,
@@ -18,23 +18,26 @@ These are all already in place:
 - [x] `languages/` directory exists
 - [x] `readme.txt` with required sections: Description, Installation,
       FAQ, Screenshots, Changelog, Upgrade Notice
-- [x] `Stable tag: 1.0.0` matches `Version: 1.0.0`
+- [x] `Stable tag: 1.4.3` matches `Version: 1.4.3`
 - [x] Tags ≤ 5
 - [x] GPL-2.0-or-later licence, compatible with wp.org requirement
 - [x] No obfuscated / minified code
-- [x] No "calling home" or external HTTP requests from the plugin
-- [x] ABSPATH guard on every PHP file
+- [ ] Tell the reviewer: the plugin calls `api.github.com` (its update button
+      reads the scanner's latest release tag) and, if you set one, your access webhook
+- [x] Direct-access guard on every PHP file (`ABSPATH`; `WP_UNINSTALL_PLUGIN` in
+      `uninstall.php`)
 - [x] Capability checks, nonces, output escaping, input sanitisation
 - [x] Activity log + token hashing (security best practices)
 - [x] Placeholder banners + icons + 3 screenshots in `assets/`
-- [x] Uninstall.php wipes options on plugin delete
+- [ ] `uninstall.php` removes the token and log on plugin delete; three
+      settings remain
 
 Verify with WordPress's official tooling before submitting:
 
 ```bash
 # 1. Plugin Check (wp.org's official linter)
 wp plugin install plugin-check --activate
-wp plugin verify-checksums wpsecscan-companion
+wp plugin check wpsecscan-companion
 
 # 2. PHP CodeSniffer with WordPress standards
 composer global require wp-coding-standards/wpcs
@@ -58,24 +61,22 @@ phpcs --standard=WordPress wp-plugin/wpsecscan-companion/
 4. Submit.
 
 You will receive an email confirmation. A wp.org plugin reviewer will
-manually check the code within ~5-14 days.
+check the code.
 
 ## 4. Respond to review feedback
 
 Common things reviewers ask:
 
 - **"Why does your plugin name include 'WP'?"** — answer: WPSecScan is
-  a project name, the companion is the helper. Many existing plugins
-  use "WP" prefix (WP Mail SMTP, WP Rocket, etc.) and reviewers usually
-  accept this when the project clearly markets itself separately.
+  a project name, the companion is the helper.
 
 - **"This is a companion plugin — does WPSecScan itself need to be hosted?"**
   Answer: No. WPSecScan runs entirely on the user's local machine; the
-  companion just exposes a read-only REST endpoint that the local
+  companion exposes a set of read-only REST endpoints that the local
   scanner can query. Link to the GitHub repo + AGPLv3 source.
 
 - **"Sanitise this input / escape this output"** — fix in the code,
-  bump the version (`1.0.0` → `1.0.1`), update `Stable tag` + `Changelog`,
+  bump the version (`1.4.3` → `1.4.4`), update `Stable tag` + `Changelog`,
   reply to the email with the fix.
 
 ## 5. After approval — SVN dance
@@ -101,7 +102,7 @@ wpsecscan-companion/
 │   ├── readme.txt
 │   └── uninstall.php
 ├── tags/                   # per-version snapshots
-│   └── 1.0.0/              # MUST match Stable Tag in readme.txt
+│   └── 1.4.3/              # MUST match Stable Tag in readme.txt
 └── assets/                 # NOT inside the plugin folder — sibling
     ├── banner-1544x500.png
     ├── banner-772x250.png
@@ -131,9 +132,9 @@ cp wp-plugin/wpsecscan-companion/assets/*.png  wp-svn/assets/
 
 ```bash
 cd wp-svn
-svn cp trunk tags/1.0.0
+svn cp trunk tags/1.4.3
 svn add --force trunk/* assets/* tags/*
-svn ci -m "Release 1.0.0 — initial wp.org publication"
+svn ci -m "Release 1.4.3 — initial wp.org publication"
 ```
 
 You'll be prompted for your wp.org credentials. After commit, the
@@ -156,12 +157,11 @@ to bump the version — just commit the asset changes.
 
 ## 7. Common gotchas
 
-- **`Stable tag` mismatch**: if `readme.txt` says `Stable tag: 1.0.0`
-  but you only committed `trunk/`, wp.org will show v1.0.0 from trunk —
-  but updates won't fire to users until you also commit to `tags/1.0.0/`.
-- **Asset format**: PNG only for icons + banners. JPG is rejected.
-- **Banner naming**: must be exactly `banner-1544x500.png` and
-  `banner-772x250.png`. No `_` separator.
+- **`Stable tag` mismatch**: if `readme.txt` says `Stable tag: 1.4.3`
+  but you only committed `trunk/`, wp.org will show v1.4.3 from trunk —
+  but updates won't fire to users until you also commit to `tags/1.4.3/`.
+- **Asset format**: the bundled icons and banners are PNG. Keep the names
+  `banner-1544x500` and `banner-772x250`, without a `_` separator.
 - **Screenshot order**: numbered consecutively starting at 1
   (`screenshot-1.png`, `screenshot-2.png`...). Numbers in `readme.txt`'s
   `== Screenshots ==` section must match.
@@ -173,13 +173,9 @@ The bundled assets are placeholder text-on-bg images generated by
 before getting too many installs:
 
 - **icon-256x256.png** — your logo, 256×256, transparent or solid bg
-- **banner-1544x500.png** — hero image for the desktop plugin page
-- **banner-772x250.png** — mobile banner (don't just resize the desktop one
-  — text doesn't fit at half scale)
+- **banner-772x250.png** — the standard banner
+- **banner-1544x500.png** — the same banner for high-density screens
 - **screenshot-*.png** — real WP admin screenshots, ideally 1280×800
-
-Tools we recommend: Figma (free), Canva (free tier), or a designer on
-Fiverr (~$30 total for icon + 2 banners).
 
 ## 9. Stats + reviews
 
@@ -187,8 +183,7 @@ After listing, monitor at:
 
 - **Stats**: `https://wordpress.org/plugins/wpsecscan-companion/advanced/`
 - **Reviews**: subscribe to the plugin's review feed
-- **Support forum**: `https://wordpress.org/support/plugin/wpsecscan-companion/` —
-  respond within 48h to keep your "active support" badge
+- **Support forum**: `https://wordpress.org/support/plugin/wpsecscan-companion/`: answer questions there
 
 ## Cannot automate
 

@@ -1,6 +1,6 @@
 theme: jekyll-theme-minimal
 title: WPSecScan
-description: Defensive WordPress security scanner — 150+ checks, runs locally
+description: Defensive WordPress security scanner with 294 checks, runs locally
 show_downloads: true
 github:
   repository_url: https://github.com/bryanflowers/wpsecscan

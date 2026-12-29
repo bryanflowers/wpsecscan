@@ -1,47 +1,22 @@
-# WPSecScan public roadmap
+# Roadmap
 
-Round-64 #126 — last updated 2026-05-24 for v2.2.0 release.
+There is no dated roadmap.
 
-## Shipped
+- Releases are on the
+  [releases page](https://github.com/bryanflowers/wpsecscan/releases);
+  [CHANGELOG.md](CHANGELOG.md) describes most of them.
+- What v2.9.1 does not do is listed at
+  <https://wpsecscan.com/docs/#known-limits>.
+- Ideas and bug reports go to
+  [GitHub issues](https://github.com/bryanflowers/wpsecscan/issues).
+  You can also write to contact@wpsecscan.com.
 
-- **v2.2.0** (2026-05-24) — Round-64: 165 features across active
-  exploit verification, continuous monitors, threat intelligence,
-  trust signals, Web3/NFT/payment checks, enterprise scaffolds, etc.
-- **v2.1.0** (2026-05-23) — 8-source nightly CVE aggregator
-- **v2.0.0** (2026-05-20) — AGPLv3 + WP companion plugin + 15
-  compliance frameworks
+## What we do not do
 
-## In progress (next 30 days — v2.3.0)
+- Telemetry that is not opt-in. Usage analytics is off unless you turn it on.
+- A JavaScript runtime requirement for the `.exe`.
 
-- AI-assisted triage (Group C, deferred from round-64)
-- Real third-party security audit kickoff (RFI to PFI firms)
-- OpenSSF Scorecard score targeting > 7.0
-- pip release on PyPI with Sigstore signatures (PEP 740)
+There is no native mobile app and no Kubernetes operator. `wpsecscan mobile-api`
+serves a small web app for phones.
 
-## Q3 2026 (v2.4.0)
-
-- React Native mobile clients (Round-64 #98 scaffold → real apps)
-- Kubernetes operator implementation (Round-64 #106 scaffold → real)
-- Distributed coordinator across N workers (Round-64 #160)
-- Spanish + German GUI localisation completion
-
-## Q4 2026 (v3.0.0)
-
-- EV code-signing certificate (Round-64 #31)
-- E&O insurance program (Round-64 #40)
-- Third-party audit report published
-- Annual State of WP Security report v1
-
-## How to influence the roadmap
-
-- GitHub issues: <https://github.com/bryanflowers/wpsecscan/issues>
-- "Request a check" voting page (Round-64 #130)
-- Discord: TBD
-- Direct email: contact@wpsecscan.com
-
-## Things we will NOT do
-
-- Add telemetry that's not opt-in (PROMISE)
-- Move to a paid-only model (the open-source scanner stays open)
-- Accept code from PRs without unit tests (lowers quality bar)
-- Add JS-runtime requirements to the .exe distribution (keeps Defender FP rate low)
+The scanner is licensed AGPL-3.0-or-later.

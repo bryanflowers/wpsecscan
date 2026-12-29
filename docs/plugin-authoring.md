@@ -1,8 +1,9 @@
 # Writing your own checks
 
 WPSecScan loads user-supplied Python checks from `~/.wpsecscan/plugins/`
-at startup. Each `.py` file there gets sandboxed-imported; one broken
-plugin can't take down the others.
+at startup. Each `.py` file there is imported and run with your full
+permissions; an ordinary import error skips that file. Only install code you
+trust.
 
 ## Minimum viable check
 
@@ -35,8 +36,9 @@ That's it. Re-run any scan; your check appears in the list.
 Required module attrs:
 - `CHECK_ID: str` — unique per plugin
 - `CHECK_NAME: str` — display name
-- `IS_AGGRESSIVE: bool` — default `False`
 - `async def check(client, ctx) -> list[Finding]`
+
+`IS_AGGRESSIVE: bool` is optional and defaults to `False`.
 
 The `client` is a `wpsecscan.http.Client` — has `.get(path)`, `.head(path)`,
 `.post(path, ...)`, `.request(method, path, ...)`. Returns a response
@@ -59,28 +61,12 @@ dashboard updates: `ctx["step"]("probing X...")`).
 
 ## Tags + compliance for your check
 
-Drop a JSON overlay into `~/.wpsecscan/check_tags.json` (overrides the
-built-in for matching `CHECK_ID`):
-
-```json
-{
-  "wp_debug_log": {
-    "owasp": "A05:2021",
-    "owasp_label": "Security Misconfiguration",
-    "attack": "T1592.002",
-    "attack_label": "Software",
-    "cwe": "CWE-200",
-    "d3fend": "D3-RAC"
-  }
-}
-```
-
-Same overlay pattern works for `compliance_map.json`, `compliance_extra.json`,
-`compliance_v2.json`.
+Tags are read only from the files shipped in the package; there is no user
+override.
 
 ## Guard rails to follow
 
-The bundled checks all enforce these — yours should too:
+Bundled checks generally follow these. Yours should too:
 
 - Add `step = ctx.get("step") or (lambda _s: None)` and call it before
   each network round-trip so the live dashboard updates

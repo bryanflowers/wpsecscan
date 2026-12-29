@@ -1,61 +1,80 @@
 # Authenticated scans (login as admin)
 
 Without auth, WPSecScan sees only the public surface. With auth, the
-`authenticated` check also runs (admin endpoints, REST `?context=edit`,
-admin AJAX, site-health internals).
+`authenticated` check reads a little more: the REST user list with an
+Application Password, or some wp-admin pages with the real password. It finds
+little there today: see [what auth unlocks](#what-auth-unlocks).
 
-## Quickest: WP Application Password (recommended)
+## Quickest: WP Application Password
 
-WordPress 5.6+ ships Application Passwords. They are scoped per-tool
-and revokable from the admin UI.
+WordPress 5.6+ ships Application Passwords. Each tool can have its own
+application password, which you can revoke on its own. It has the same rights
+as the user, but WordPress accepts it only for the REST API and XML-RPC. So
+this way reads the user list and nothing from wp-admin, even where the report
+says that it inspected plugins, themes and updates.
 
 1. **In WP admin**: Users → Your profile → Application Passwords → "New
    application password" named `WPSecScan` → click Add.
-2. **Copy the 4×6-char password shown once** (e.g. `aBcD EfGh IjKl MnOp`).
+2. **Copy the 24-character password shown once** (six groups of four).
 3. **Run with the App Password**:
 
 ```
 wpsecscan https://yoursite.com \
           --auth-user admin \
-          --auth-app-password 'aBcD EfGh IjKl MnOp'
+          --auth-app-password 'aBcD EfGh IjKl MnOp QrSt UvWx'
 ```
 
 When done, revoke the App Password in WP admin (the scanner doesn't
 need it again until the next scan).
 
-## Cookie-based login (legacy WP < 5.6)
+## Login with the real password
 
 ```
-wpsecscan https://yoursite.com --auth-user admin --auth-pass 'real-pw'
+wpsecscan https://yoursite.com --auth-user admin --auth-pass -
 ```
 
-Posts to `/wp-login.php`, captures the `wordpress_logged_in_*` cookie,
-reuses it across checks. Cookie is held in memory only.
+`-` makes the scanner ask for the password. Do not type it on the command line: if
+the scanner crashes, its crash report holds the full command.
+
+Logs in through the login page (including common renamed paths), uses the
+cookie inside the `authenticated` check only, and keeps it in memory.
 
 ## With 2FA
 
-If the account requires TOTP (Two-Factor / Wordfence 2FA), pass the
-code at runtime:
+Use an Application Password: it needs no code. `--auth-totp 123456` sends a code
+after the password, but without the other fields of a 2FA plugin's form, so do not
+count on it. We have not seen it work with Two-Factor or Wordfence.
 
-```
-wpsecscan https://yoursite.com \
-          --auth-user admin --auth-pass 'real-pw' \
-          --auth-totp 123456
-```
-
-The scanner prompts interactively if `--auth-totp` is omitted and 2FA
-is required.
+If the login fails, the report says so.
 
 ## What auth unlocks
 
-- **Full user roster** (`/wp-json/wp/v2/users?context=edit`) — emails, capabilities
-- **Site Health** internals (`/wp-admin/site-health.php?action=site_health_get_directory_sizes`)
-- **Plugin/theme update info** (`/wp-admin/admin-ajax.php?action=core-update-check`)
-- **`wp-config.php` constants** indirectly via Site Health
-- **Admin AJAX action surface** — every `add_action('wp_ajax_X')` callback
+Only with an Application Password:
 
-## Even better: install the [WP companion plugin](wp-plugin.md)
+- **Users** (`/wp-json/wp/v2/users?context=edit`): up to 100 users from the REST
+  API. If more than one is an administrator, the report lists up to 10 of them
+  with their e-mail addresses.
+  It also reports how many users have no `last_login` field. WordPress itself never
+  sets one, so on most sites that is all of them.
 
-The companion plugin exposes a private REST endpoint that hands the
-scanner the exact data it needs in one round-trip — no per-check probes,
-no false positives from version-guessing.
+Only with the real password (WordPress gives this login no REST user list):
+
+- **Administrators** (`/wp-admin/users.php`): if there is more than one, lists
+  their names.
+- **Options** (`/wp-admin/options.php`): reports when new users become
+  administrators by default.
+- **Themes** (`/wp-admin/themes.php`): the count of inactive themes is too high,
+  because it also counts the page's own templates.
+- **Plugins, updates and Site Health**: the scanner opens these pages, but its
+  search patterns do not match WordPress 6.8, so it reports nothing from them.
+  Read those pages yourself, or use the companion plugin below.
+
+## For plugin and Site Health data: the [WP companion plugin](wp-plugin.md)
+
+The companion plugin lets the scanner read plugin, user and Site Health data
+directly over HTTPS with a short-lived token (60 minutes; its
+default limit of 10 uses answers 5 requests). Pass the token with `--companion-token`. The other checks still run.
+
+One scan asks for about 30 requests, so with the default limit most companion
+data is not read. Set the limit to 60 or more (up to 100) under Settings →
+WPSecScan.

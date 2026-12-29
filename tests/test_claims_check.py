@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -110,3 +112,162 @@ def test_repo_extension_manifests_and_ci_have_no_dead_hosts():
 def test_repo_docs_agree_with_code():
     problems = _load().check(ROOT)
     assert not problems, "\n".join(problems)
+
+
+# ---------------------------------------------------------------------------
+# Claims audit of 2026-12-29: retired sentences, docs/known-limits.json and the
+# generated FEATURES.md.
+# ---------------------------------------------------------------------------
+def test_retired_list_is_well_formed():
+    mod = _load()
+    seen = set()
+    for line in mod.RETIRED_FILE.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, tab, phrase = line.partition("\t")
+        assert tab and name and phrase == phrase.strip(), line
+        assert len(phrase) >= 10, line
+        key = " ".join(phrase.split()).casefold()
+        assert key not in seen, f"double: {line}"
+        seen.add(key)
+    assert len(seen) > 300
+
+
+def test_retired_phrase_is_found_in_any_case_and_across_a_line_break(tmp_path):
+    mod = _load()
+    phrase = next(p for p in mod.load_retired() if len(p.split()) >= 4 and p.isascii())
+    first, rest = phrase.split(" ", 1)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text(f"fine\nSo: {first.upper()}\n  {rest} indeed.\n", encoding="utf-8")
+    (tmp_path / "docs" / "ai.md").write_text(phrase + "\n", encoding="utf-8")
+    # Release notes describe past releases and stay as they are.
+    (tmp_path / "docs" / "whats-new.md").write_text(phrase + "\n", encoding="utf-8")
+    problems = mod.check(tmp_path, facts=_FACTS, verified=[0])
+    assert [p.split(": ")[0] for p in problems if "retired phrase" in p] == ["README.md:2", "docs/ai.md:1"]
+
+
+@pytest.mark.parametrize("put_back", [
+    "{a} **{b}** {c}", "{a} <strong>{b}</strong> {c}", "{a}&nbsp;{b} {c}", "{a}{{' '}}{b} {c}",
+    "> {a}\n> {b} {c}", "{a}\n    {b}\n    {c}",
+    "{a} *{b}* {c}", "{a} [{b}](docs/x.md) {c}", '{a} {{" "}}{b} {c}', "{a}<br />{b} {c}",
+])
+def test_retired_phrase_is_found_with_markup_between_its_words(put_back):
+    mod = _load()
+    text = "one\n" + put_back.format(a="It runs", b="every check", c="on its own") + "\n"
+    assert mod._retired_in(text, "x.md", ["it runs every check on its own"]) == [
+        "x.md:2: retired phrase: it runs every check on its own"]
+    assert mod._retired_in("It runs each check on its own.", "x.md", ["it runs every check on its own"]) == []
+
+
+def test_retired_phrase_in_the_docs_config_is_found(tmp_path):
+    mod = _load()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "_config.yml").write_text(f"description: {mod.load_retired()[0]}\n", encoding="utf-8")
+    problems = mod.check(tmp_path, facts=_FACTS, verified=[0])
+    assert problems and all(p.startswith("docs/_config.yml:1: ") for p in problems)
+
+
+def test_limits_file_names_only_things_that_exist():
+    assert _load().check_limits(ROOT) == []
+
+
+def _repo_with_limits(tmp_path, change):
+    """A folder with the files check_limits reads, and a changed limits file."""
+    mod = _load()
+    data = mod.load_limits(ROOT)
+    change(data)
+    for name, e in mod.limit_entries(data):
+        for pr in e.get("proof") or []:
+            rel = pr.partition(":")[0]
+            if (ROOT / rel).is_file() and not (tmp_path / rel).exists():
+                (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(ROOT / rel, tmp_path / rel)
+    (tmp_path / "wpsecscan").mkdir(exist_ok=True)
+    shutil.copy(ROOT / "wpsecscan" / "__main__.py", tmp_path / "wpsecscan" / "__main__.py")
+    (tmp_path / "docs").mkdir(exist_ok=True)
+    (tmp_path / "docs" / "known-limits.json").write_text(json.dumps(data), encoding="utf-8")
+    return mod
+
+
+def _drop_proof(data):
+    data["limits"][0]["proof"] = []
+
+
+def _proof_past_the_end(data):
+    data["limits"][0]["proof"] = ["wpsecscan/__main__.py:999999"]
+
+
+def _proof_range_past_the_end(data):
+    data["limits"][0]["proof"] = ["wpsecscan/__main__.py:10-999999"]
+
+
+def _proof_range_turned_round(data):
+    data["limits"][0]["proof"] = ["wpsecscan/__main__.py:50-10"]
+
+
+def _retired_quote(data):
+    phrase = next(p for p in _load().load_retired() if '"' in p and "`" not in p)
+    data["limits"][0]["text"] = f"So: {phrase}"
+
+
+def _proof_without_file(data):
+    data["limits"][0]["proof"] = ["wpsecscan/no_such_file.py:1"]
+
+
+@pytest.mark.parametrize("change, message", [
+    (lambda d: d.update(release="0.0.1"), "release is '0.0.1'"),
+    (lambda d: d.update(read_on="last week"), "read_on is not a date"),
+    (lambda d: d["checks"].update(no_such_check={"text": "x", "proof": ["LICENSE"]}), "no_such_check does not exist"),
+    (lambda d: d["commands"].update(nonsense={"text": "x", "proof": ["LICENSE"]}), "nonsense does not exist"),
+    (lambda d: d["flags"].update({"--nonsense": {"text": "x", "proof": ["LICENSE"]}}), "--nonsense does not exist"),
+    (_drop_proof, "no proof"),
+    (_proof_past_the_end, "past the end"),
+    (_proof_range_past_the_end, "past the end"),
+    (_proof_range_turned_round, "is not a line range"),
+    (_retired_quote, "retired phrase"),
+    (_proof_without_file, "is not a file"),
+])
+def test_limits_file_faults_are_reported(tmp_path, change, message):
+    mod = _repo_with_limits(tmp_path, change)
+    problems = mod.check_limits(tmp_path)
+    assert len(problems) == 1, problems
+    assert message in problems[0]
+
+
+def test_features_md_is_what_the_code_gives():
+    mod = _load()
+    facts = mod.compute_facts(ROOT)
+    assert mod.check_features(ROOT, facts) == []
+    text = mod.render_features(ROOT, facts)
+    from wpsecscan.checks import ALL_CHECKS
+    rows = [ln for ln in text.splitlines() if ln.startswith("| [`")]
+    assert len(rows) == len(ALL_CHECKS)
+    data = mod.load_limits(ROOT)
+    assert sum(1 for ln in rows if not ln.endswith("|  |")) == len(data["checks"])
+
+
+@pytest.mark.parametrize("name", [
+    "README.md", "public/schema/share-v1.json", "src/lib/limits.js", "src/pages/sub/page.astro", "public/ai.txt",
+])
+def test_site_check_reads_every_file_with_claims(tmp_path, name):
+    mod = _load()
+    f = tmp_path / name
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(mod.load_retired()[0], encoding="utf-8")
+    assert f"site {name}:1: retired phrase: {mod.load_retired()[0][:100]}" in mod.check_site(ROOT, tmp_path)
+
+
+def test_site_check_reports_retired_phrases_and_an_old_limits_copy(tmp_path):
+    mod = _load()
+    pages = tmp_path / "src" / "pages"
+    pages.mkdir(parents=True)
+    (tmp_path / "src" / "data").mkdir()
+    copy = tmp_path / "src" / "data" / "known-limits.json"
+    shutil.copy(ROOT / "docs" / "known-limits.json", copy)
+    (pages / "index.astro").write_text("<p>fine</p>\n", encoding="utf-8")
+    assert mod.check_site(ROOT, tmp_path) == []
+    (pages / "index.astro").write_text(f"<p>\n{mod.load_retired()[0]}\n</p>\n", encoding="utf-8")
+    copy.write_text("{}", encoding="utf-8")
+    problems = mod.check_site(ROOT, tmp_path)
+    assert len(problems) == 2, problems
+    assert "retired phrase" in problems[0] and "known-limits.json" in problems[1]
