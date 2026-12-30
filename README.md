@@ -297,7 +297,7 @@ Unset the keys and the Ollama address to switch everything off; see [docs/ai.md]
 ## Scan again and again
 
 ```powershell
-wpsecscan sites add https://your-wp-site.com --weekly   # read the note on .wpsecscan.toml below
+wpsecscan sites add https://your-wp-site.com --weekly   # add a site to the weekly list
 wpsecscan schedule install               # Mondays 03:00: scan; daily 02:00: refresh the CVE list
 wpsecscan compare https://your-wp-site.com   # difference between the last two scans
 wpsecscan kev https://your-wp-site.com       # scan, then show only CVEs known to be exploited

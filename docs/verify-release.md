@@ -54,9 +54,9 @@ The pattern is pinned to the release-attestation workflow path and accepts
 any git ref, because that workflow can run on a release (`refs/tags/...`)
 or be started by hand from `main` (`refs/heads/main`). It would also
 accept a run of that workflow from another branch of this repository.
-The v2.9.1 assets were signed from `refs/heads/main`.
+The v2.9.1 and v2.9.2 assets were signed from `refs/heads/main`.
 
-Tested on 28 December 2026 with cosign 3.1.7 on the v2.9.1
+Tested on 30 December 2026 with cosign 3.1.7 on the v2.9.2
 `wpsecscan.exe`: the command prints `Verified OK`, after two notices that
 `--signature` and `--certificate` are deprecated.
 
