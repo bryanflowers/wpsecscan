@@ -21,6 +21,40 @@ Carried over from v2.8.5, not addressed in v2.9.0:
 
 Plus the v2.8.3 / v2.8.2 carry-overs.
 
+## [v2.9.2] — 2026-12-30
+
+Repair release for three faults. No new checks and no new options. Update if you
+scan from the command line or run `--api-server`.
+
+### Security
+
+- **REST API (`--api-server`)**: a person with the API token could get around the
+  target list (`WPSECSCAN_API_ALLOWED_TARGETS`) and the ownership consent for the
+  aggressive checks. That is closed. A `target` that cannot be used, for example
+  one that starts with `ftp://`, is refused with HTTP 400.
+
+### Fixed
+
+- **The scan of a normal WordPress site ended without a report**, in v2.9.1 and
+  in the older releases we looked at (back to v1.5.0). WordPress sets
+  its login cookie without a SameSite flag, and the terminal output read the text
+  of that finding as formatting: `FATAL: closing tag '[/wp-login.php]' ...`. Text
+  that comes from a site or a check is now shown as it is. When a scan ends, the
+  reports are also written before the findings are listed, so a fault in the
+  terminal output no longer costs the report. `--quiet` is not needed any more.
+- **`--proxy-auth` with a `--proxy` address without a scheme**, such as
+  `127.0.0.1:8080`, dropped the proxy without a message. Unless a proxy was set
+  in the environment, the scan then connected directly. Now the scan does not
+  start: the mistake is named and the exit code is 64.
+
+### Changed
+
+- `wpsecscan URL` and `--file` name an address that cannot be scanned, for
+  example one that starts with `ftp://`, on the error output and end with exit
+  code 64. With `--file` the other addresses are still scanned.
+- The known limits no longer name these three faults, and the examples in the
+  documents no longer carry `--quiet`.
+
 ## [v2.9.1] — 2026-10-12
 
 Quality / cleanup release. No new checks; the registry stays at 294 (295

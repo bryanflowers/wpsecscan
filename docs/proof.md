@@ -2,7 +2,7 @@
 
 `--prove` (`-P`) adds the result of a follow-up request to the finding in the
 report. Read it as a hint, not as proof. There are five helpers, defined in the `PROVERS` table in
-`wpsecscan/prove.py`. In v2.9.1 only two of them, `sqli` and `ssrf`, send a new
+`wpsecscan/prove.py`. In v2.9.2 only two of them, `sqli` and `ssrf`, send a new
 request. The ones for `path_traversal` and `xss_reflected` are answered from the
 scan's own cache, so they prove nothing new, although the report says
 "deterministic". The fifth, for open redirects, does nothing.
@@ -10,9 +10,9 @@ scan's own cache, so they prove nothing new, although the report says
 | Check id | What it does | Evidence kept |
 |---|---|---|
 | `sqli` | Asks for the database version, nothing else. For a time-based finding it compares with no normal request, so a page that is merely slow is reported as `mysql_version_family=8.x`. | The database version, or only its major number (8 or 5) for time-based and boolean cases. No tables, schema or user data. |
-| `path_traversal` | Nothing new in v2.9.1: the answer comes from the scan's own cache. It does not move on to other files. | A short, partly masked preview (200 characters at most) of the answer already seen. |
+| `path_traversal` | Nothing new in v2.9.2: the answer comes from the scan's own cache. It does not move on to other files. | A short, partly masked preview (200 characters at most) of the answer already seen. |
 | `ssrf` | Sends a loopback address to the parameter and records the status and first 100 characters; it does not prove the fetch happened: any HTML page, an error page too, is reported as "Internal localhost reachable". Loopback only: no cloud-metadata or private-range targets. | HTTP status and a 100-character body preview. |
-| `xss_reflected` | Nothing new in v2.9.1: the answer comes from the scan's own cache. Nothing is submitted. | A yes/no flag and the marker. |
+| `xss_reflected` | Nothing new in v2.9.2: the answer comes from the scan's own cache. Nothing is submitted. | A yes/no flag and the marker. |
 
 ## Read-only
 

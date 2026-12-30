@@ -2,20 +2,16 @@
 
 For network errors a scan normally prints no error name. The failed requests
 get no answer, and checks find little or nothing. What does not work in
-v2.9.1 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
+v2.9.2 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 
 ## FATAL: closing tag '[/wp-login.php]' ...
 
-**Symptom**: a scan from the command line stops with this line, exit code 1, and
+**Symptom**: a scan from the command line with v2.9.1 or older stops with this line, exit code 1, and
 writes no report.
 
-**Fixes**:
-- Add `--quiet`. This is needed on a normal WordPress site in v2.9.1: WordPress
-  sets its login cookie without a SameSite flag, and the terminal output cannot
-  show the text of that finding.
-- For commands that start scans themselves, such as `sites scan` and `portfolio`
-  (pip install only; with the Windows `.exe` they scan nothing), put a file named `.wpsecscan.toml` with the line `no_console = true` in the
-  folder you start them from.
+**Fix**: update to v2.9.2 or later: `python -m pip install --upgrade wpsecscan`,
+`pipx upgrade wpsecscan`, or the new `.exe` from the
+[releases page](https://github.com/bryanflowers/wpsecscan/releases).
 
 ## TLS verification failed
 
@@ -25,7 +21,7 @@ writes no report.
 - The target's certificate is invalid or expired. Verify with
   `openssl s_client -connect host:443`, or open the site in a browser (Windows has no
   `openssl` of its own).
-- For known self-signed test sites only: `wpsecscan <url> --quiet --insecure`.
+- For known self-signed test sites only: `wpsecscan <url> --insecure`.
   The login of an authenticated scan still verifies the certificate.
   Do not use `--insecure` against production targets.
 
@@ -72,7 +68,7 @@ writes no report.
 - Target may be temporarily down. Verify with `curl -I <url>`
   (in PowerShell `curl.exe -I <url>`).
 - Aggressive checks can trip an IDS/IPS into dropping traffic. Run the
-  default scan first: `wpsecscan <url> --quiet` (no `--aggressive`).
+  default scan first: `wpsecscan <url>` (no `--aggressive`).
   A default scan is not passive: besides page requests it sends wrong logins,
   attack test strings such as a script tag, false host names to your home page,
   POST requests such as fake payment notices, and write methods such as PUT and
@@ -98,7 +94,7 @@ writes no report.
 
 **Fixes**:
 - Pass `--proxy-auth user:pass` alongside `--proxy <url>`. The address must start with
-  `http://`, `https://` or `socks5://`; without it v2.9.1 drops the proxy without a message.
+  `http://`, `https://` or `socks5://`; without it the scan does not start.
 - NTLM proxies are not supported.
 
 ## v2.8.1 CI progress dots not appearing

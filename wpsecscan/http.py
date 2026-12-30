@@ -116,17 +116,19 @@ class Client:
         """Combine proxy URL + optional user:pass into one URL.
 
         Returns None when no proxy is configured (so httpx falls back to
-        env vars: HTTP_PROXY / HTTPS_PROXY / ALL_PROXY).
+        env vars: HTTP_PROXY / HTTPS_PROXY / ALL_PROXY). Raises ValueError for
+        an address without a scheme: a proxy that was asked for is never
+        dropped in favour of a direct connection.
         """
         if not proxy:
             return None
         proxy = proxy.strip()
-        if not proxy:
-            return None
+        if "://" not in proxy:
+            # The address is not repeated: it can hold a password.
+            raise ValueError("the proxy address must start with http://, https:// or socks5://, "
+                             "for example http://127.0.0.1:8080")
         if not proxy_auth or "@" in proxy:
             return proxy
-        if "://" not in proxy:
-            return None
         scheme, rest = proxy.split("://", 1)
         # Strip a possibly-existing empty userinfo (e.g. socks5://@host)
         if "@" in rest:

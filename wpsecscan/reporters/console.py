@@ -64,12 +64,18 @@ def _render_plain(report: ScanReport) -> None:
 
 
 def render(report: ScanReport, console=None) -> None:
+    """Show the report in the terminal.
+
+    Text from a site or a check goes in as a `Text` object, never inside a
+    markup string: rich reads square brackets in a string as style tags, so
+    `[vc_row]` would vanish and `[/wp-login.php]` would stop the program.
+    """
     if not _HAS_RICH:
         _render_plain(report)
         return
     console = console or Console()
-    console.rule(f"[bold]WPSecScan[/bold]  {report.target}")
-    console.print(f"[dim]Scanned at {report.scanned_at} • duration {report.duration_ms} ms[/dim]")
+    console.rule(Text.assemble(("WPSecScan", "bold"), "  ", str(report.target)))
+    console.print(Text(f"Scanned at {report.scanned_at} • duration {report.duration_ms} ms", style="dim"))
 
     # Executive summary at the TOP — a CI log tail or a quick glance shouldn't
     # have to scroll past every finding to learn the verdict.
@@ -94,20 +100,20 @@ def render(report: ScanReport, console=None) -> None:
         if r.error:
             console.print(
                 Panel(
-                    f"[red]{r.error}[/red]",
-                    title=f"{r.check_name} [dim]({r.duration_ms} ms)[/dim]",
+                    Text(str(r.error), style="red"),
+                    title=Text.assemble(str(r.check_name), " ", (f"({r.duration_ms} ms)", "dim")),
                     border_style="red",
                 )
             )
             continue
         if not r.findings:
-            console.print(f"[dim]✓ {r.check_name} — no findings ({r.duration_ms} ms)[/dim]")
+            console.print(Text(f"✓ {r.check_name} — no findings ({r.duration_ms} ms)", style="dim"))
             continue
 
         chip = _tags.short_chip(r.check_id)
-        chip_str = f" [magenta]{chip}[/magenta]" if chip else ""
         table = Table(
-            title=f"{r.check_name}{chip_str} [dim]({r.duration_ms} ms)[/dim]",
+            title=Text.assemble(str(r.check_name), (f" {chip}" if chip else "", "magenta"), " ",
+                                (f"({r.duration_ms} ms)", "dim"), style="table.title"),
             show_lines=True,
             title_justify="left",
             header_style="bold",
@@ -125,14 +131,15 @@ def render(report: ScanReport, console=None) -> None:
             sev = Text(f.severity.upper(), style=SEVERITY_STYLE.get(f.severity, ""))
             conf = _confidence.compute_confidence(f, r.check_id, waf_detected=waf_detected)
             conf_style = {"high": "bold green", "medium": "yellow", "low": "dim"}[conf]
-            title_text = f"{f.title}\n[{conf_style}]{_confidence.chip(conf)}[/{conf_style}]"
-            # B11 (v2.8.0) — `f.evidence` may be None; the `+=` on the
-            # next line raised TypeError when a finding had remediation
-            # but no evidence. Coerce to empty string first.
+            title_text = Text.assemble(str(f.title), "\n", (_confidence.chip(conf), conf_style))
+            # B11 (v2.8.0) — `f.evidence` may be None: coerce to an empty string.
             details = f.evidence or ""
+            details_text = Text(str(details))
             if f.remediation:
-                details += f"\n\n[bold]Fix:[/bold] {f.remediation}"
-            table.add_row(sev, title_text, details)
+                details_text.append("\n\n")
+                details_text.append("Fix:", style="bold")
+                details_text.append(f" {f.remediation}")
+            table.add_row(sev, title_text, details_text)
         console.print(table)
 
         # Append condensed exploit playbook beneath the table — one block per check,
@@ -142,18 +149,18 @@ def render(report: ScanReport, console=None) -> None:
             pb = _playbook.substitute(pb_raw, report.target)
             buckets = _playbook.ordered_buckets(pb)
             if buckets:
-                pb_lines: list[str] = []
+                pb_lines: list[Text] = []
                 for field, label, content in buckets:
                     if field == "how_an_attacker_uses_this":
-                        pb_lines.append(f"[bold]{label}:[/bold] {content}")
+                        pb_lines.append(Text.assemble((f"{label}:", "bold"), f" {content}"))
                     elif field == "references":
                         for line in content[:3]:
-                            pb_lines.append(f"  [dim]ref:[/dim] {line}")
+                            pb_lines.append(Text.assemble("  ", ("ref:", "dim"), f" {line}"))
                     else:
-                        pb_lines.append(f"[bold]{label}[/bold]")
+                        pb_lines.append(Text(label, style="bold"))
                         for line in content[:2]:  # first 2 per bucket in console; full set in HTML/GUI
-                            pb_lines.append(f"  {line}")
-                console.print(Panel("\n".join(pb_lines), title="[bold cyan]Exploit playbook[/bold cyan]", border_style="cyan", title_align="left"))
+                            pb_lines.append(Text(f"  {line}"))
+                console.print(Panel(Text("\n").join(pb_lines), title="[bold cyan]Exploit playbook[/bold cyan]", border_style="cyan", title_align="left"))
 
     from ..risk import risk_grade, risk_label, risk_tier
     s = report.summary
@@ -202,22 +209,22 @@ def _render_what_ran(report: ScanReport, console) -> None:
         1 for r in report.results if r.error and "waf" in (r.error or "").lower()
     )
 
-    lines: list[str] = []
+    lines: list[Text] = []
     inv = (f"{total_checks} checks selected · {ran} ran"
            f"{' · ' + str(incremental_skipped) + ' skipped (incremental)' if incremental_skipped else ''}"
            f"{' · ' + str(waf_skipped) + ' WAF-blocked' if waf_skipped else ''}"
            f"{' · ' + str(auto_disabled) + ' auto-disabled' if auto_disabled else ''}")
-    lines.append(inv)
-    lines.append(f"duration {report.duration_ms / 1000:.1f}s")
-    lines.append("")
+    lines.append(Text(inv))
+    lines.append(Text(f"duration {report.duration_ms / 1000:.1f}s"))
+    lines.append(Text(""))
 
-    def _summarise_cat(cat: str, label: str, color: str) -> str | None:
+    def _summarise_cat(cat: str, label: str, color: str) -> Text | None:
         events = _act.events_by_category(cat)
         if not events:
             return None
         # Show the last 4 messages or so, truncated
         last = [e.get("message", "")[:60] for e in events[-4:]]
-        return f"  [{color}]{label:12}[/{color}] {len(events)} event(s) · " + " · ".join(last)
+        return Text.assemble("  ", (f"{label:12}", color), f" {len(events)} event(s) · " + " · ".join(last))
 
     for cat, label, color in (
         ("threat_intel", "threat-intel", "yellow"),
@@ -236,15 +243,15 @@ def _render_what_ran(report: ScanReport, console) -> None:
         from .. import check_health as _ch
         warnings = _ch.budget_warnings(report.results)
         if warnings:
-            lines.append("")
-            lines.append("  [red]slow checks[/red] (rolling 20-scan median × 5 threshold):")
+            lines.append(Text(""))
+            lines.append(Text.assemble("  ", ("slow checks", "red"), " (rolling 20-scan median × 5 threshold):"))
             for w in warnings[:3]:
-                lines.append(f"    - {w}")
+                lines.append(Text(f"    - {w}"))
     except ImportError:
         pass
 
     console.print()
-    console.print(Panel("\n".join(lines), title="What ran", border_style="dim",
+    console.print(Panel(Text("\n").join(lines), title="What ran", border_style="dim",
                         title_align="left"))
 
 

@@ -25,7 +25,7 @@ data is missing.
 ## Scan with the companion
 
 ```
-wpsecscan https://yoursite.com --quiet --companion-token "pasted-token-here"
+wpsecscan https://yoursite.com --companion-token "pasted-token-here"
 ```
 
 The plugin's admin page shows the command with `--target`. The scanner has no

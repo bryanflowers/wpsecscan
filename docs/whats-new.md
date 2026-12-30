@@ -1,6 +1,6 @@
 # What's new
 
-This page is history: it says what the releases v2.7.x to v2.8.2 announced; for later ones read [CHANGELOG.md](../CHANGELOG.md). What does not work in v2.9.1 is listed at https://wpsecscan.com/docs/#known-limits.
+This page is history: it says what the releases v2.7.x to v2.8.2 announced; for later ones read [CHANGELOG.md](../CHANGELOG.md). What does not work in v2.9.2 is listed at https://wpsecscan.com/docs/#known-limits.
 
 Quick-scan version highlights for upgrading users. Full detail lives
 in [CHANGELOG.md](../CHANGELOG.md).

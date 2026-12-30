@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Mapping
 from urllib.parse import urlsplit
@@ -51,15 +52,61 @@ def owned_path() -> Path:
     return _home() / OWNED_FILE_NAME
 
 
-def host_of(target: str) -> str:
-    """Lowercased hostname from a URL or bare host (port, userinfo, path stripped)."""
+def normalise_target(target: str) -> str:
+    """The one address that the target list, the consent and the scan all use.
+
+    A bare host gets ``https://`` in front and the scheme is written in small
+    letters. A name such as ``faß.de``, which the two standards for international
+    names turn into two different domains, is written as the one that httpx uses.
+    Everything else stays as it was given. Raises ValueError for anything that is
+    not a plain http or https address, so that no two readers of the address can
+    see two different hosts in it.
+    """
     t = (target or "").strip()
     if not t:
-        return ""
-    if "://" not in t:
-        t = "//" + t
+        raise ValueError("no address given")
+    if "\\" in t or any(ord(c) < 32 or ord(c) == 127 for c in t):
+        raise ValueError("the address holds a backslash or a control character")
+    scheme, sep, rest = t.partition("://")
+    if sep and not re.search(r"[/?#]", scheme):
+        if scheme.lower() not in ("http", "https"):
+            raise ValueError("the address must start with http:// or https://")
+        t = f"{scheme.lower()}://{rest}"
+    else:
+        t = "https://" + t
+
+    import httpx  # what connects in the end: its reading of the host has to be the same
     try:
-        host = urlsplit(t).hostname or ""
+        parts = urlsplit(t)
+        host = (parts.hostname or "").lower()
+        parts.port  # noqa: B018 - raises ValueError for a port that is not one
+        sent_to = httpx.URL(t).raw_host.decode("ascii").lower()
+        if ":" not in host and re.search(r"[^a-z0-9._\-\u0080-\U0010ffff]", host):
+            raise ValueError
+        judged = host if host.isascii() else httpx.URL(f"https://{host}").raw_host.decode("ascii").lower()
+    except (ValueError, httpx.InvalidURL):
+        raise ValueError("the address is not a valid web address") from None
+    if not host or judged != sent_to:
+        raise ValueError("the address has no clear host name")
+    if not host.isascii():
+        try:
+            by_socket = host.encode("idna").decode("ascii").lower()  # what Python's sockets look up
+        except UnicodeError:
+            by_socket = ""
+        if by_socket != sent_to:
+            user, at, hostport = parts.netloc.rpartition("@")
+            _, colon, port = hostport.partition(":")
+            t = t.replace(parts.netloc, f"{user}{at}{sent_to}{colon}{port}", 1)
+    return t
+
+
+def host_of(target: str) -> str:
+    """Lowercased hostname from a URL or bare host (port, userinfo, path stripped).
+
+    Empty for an address that `normalise_target` refuses.
+    """
+    try:
+        host = urlsplit(normalise_target(target)).hostname or ""
     except ValueError:
         return ""
     return host.lower().rstrip(".")
@@ -100,6 +147,7 @@ def _norm_entry(entry: str) -> str:
         return ""
     if e in _ALL_TOKENS:
         return e
+    e = re.sub(r"^https?://(?=\*\.)", "", e)
     if e.startswith("*."):
         rest = host_of(e[2:])
         return "*." + rest if rest and not _too_broad(rest) else ""
@@ -107,11 +155,29 @@ def _norm_entry(entry: str) -> str:
     return "" if _too_broad(h) else h
 
 
+def _as_sent(host: str) -> str:
+    """An international name in the ASCII form that is looked up; others unchanged."""
+    if host.isascii():
+        return host
+    import httpx
+    try:
+        return httpx.URL(f"https://{host}").raw_host.decode("ascii").lower()
+    except (ValueError, httpx.InvalidURL):
+        return host
+
+
+def _entry_as_sent(entry: str) -> str:
+    return "*." + _as_sent(entry[2:]) if entry.startswith("*.") else _as_sent(entry)
+
+
 def _entry_matches(entry: str, host: str) -> bool:
     if not entry or not host:
         return False
+    host = _as_sent(host)
+    entry = _entry_as_sent(entry)
     if entry.startswith("*."):
-        return host.endswith(entry[1:])  # "*.example.com" -> ".example.com"
+        # "*.example.com" -> ".example.com"; an IPv6 address is under no domain.
+        return ":" not in host and host.endswith(entry[1:])
     return entry == host
 
 
@@ -162,10 +228,11 @@ def remove_owned(host: str) -> set[str]:
     """Remove `host` from the owned list. Returns the new set (unchanged if absent)."""
     entry = _norm_entry(host)
     hosts = load_owned()
-    if entry in hosts:
-        hosts.discard(entry)
-        _save_owned(hosts)
-    return hosts
+    # An international name goes in every spelling, as _entry_matches reads it.
+    left = {h for h in hosts if _entry_as_sent(h) != _entry_as_sent(entry)}
+    if left != hosts:
+        _save_owned(left)
+    return left
 
 
 def _env_matches(value: str, host: str) -> bool:

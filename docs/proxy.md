@@ -13,16 +13,14 @@ The proxy URL can be:
 
 ```bash
 # Single scan via SOCKS5 (e.g. local Tor):
-wpsecscan https://example.com --quiet --proxy socks5://127.0.0.1:9050
+wpsecscan https://example.com --proxy socks5://127.0.0.1:9050
 
 # HTTP proxy with auth (password URL-encoded automatically):
-wpsecscan https://example.com --quiet --proxy http://proxy.example:8080 --proxy-auth alice:s3cret
+wpsecscan https://example.com --proxy http://proxy.example:8080 --proxy-auth alice:s3cret
 ```
 
-Always write `http://`, `https://` or `socks5://` in front of the proxy address. With `--proxy-auth`
-and an address without it, v2.9.1 drops the proxy without a message. Unless
-`HTTPS_PROXY` (for `https://` sites), `HTTP_PROXY` (for `http://` sites) or `ALL_PROXY` is
-set, it then connects directly from your address.
+Always write `http://`, `https://` or `socks5://` in front of the proxy address. With only
+`host:port` the scan does not start: the scanner names the mistake and ends with exit code 64.
 
 For SOCKS5 you need the optional socksio dep:
 
@@ -112,7 +110,7 @@ to your target. This list is not complete:
 
 - Wordfence Intelligence (CVE DB)
 - Patchstack (CVE DB, if token set)
-- OSV.dev (CVE DB fallback, finds nothing in v2.9.1)
+- OSV.dev (CVE DB fallback, finds nothing in v2.9.2)
 - GitHub (update check; `--no-update-check` turns it off for a command-line scan)
 - crt.sh (certificate transparency lookups)
 - api.wordpress.org (latest WordPress version, core checksums)

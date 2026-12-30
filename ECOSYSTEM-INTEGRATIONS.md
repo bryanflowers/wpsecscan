@@ -6,22 +6,20 @@ distribution channels are PyPI (`pip install wpsecscan`), the GitHub
 release assets, and a source install.
 
 The folders `ansible`, `datadog`, `grafana`, `installer`, `openapi`, `postman`,
-`prometheus`, `sdks` and `sentinel` hold code that does not work with v2.9.1.
+`prometheus`, `sdks` and `sentinel` hold code that does not work with v2.9.2.
 
 ## VS Code extension
 
 **Status:** source in the repository, not published to the VS Code
 marketplace. Two directories: `vscode-extension/` (sidebar findings tree,
 diagnostics; see its README) and `editor/vscode/` (an unfinished
-sketch without a build set-up; it does not run as it is). The scan command of the
-first starts the scanner without `--quiet`, so with v2.9.1 it writes no report for a
-normal WordPress site. Run the scan yourself with `--quiet` in the project folder.
+sketch without a build set-up; it does not run as it is).
 
 ## Browser extension and mobile app
 
 **Status:** two browser-extension sources: `browser-extension/` (overlay on
 wp-admin) and `editor/browser-extension/` (right-click scan launcher).
-Neither works with v2.9.1; see the
+Neither works with v2.9.2; see the
 [known limits](https://wpsecscan.com/docs/#known-limits).
 `editor/mobile-app/README.md` is a design note. None of these is published.
 
@@ -36,8 +34,7 @@ frozen binary, `build.ps1` builds the Windows executables with PyInstaller.
 
 **Status:** templates for GitLab CI, Jenkins and Azure DevOps are in
 `ci/` (`gitlab-ci.yml`, `Jenkinsfile`, `azure-pipelines.yml`). They are
-templates with no default target. In all three, add `--quiet` to the scan command: without it
-v2.9.1 writes no report on a normal WordPress site. In the GitLab one, delete the lines `reports:` and
+templates with no default target. In the GitLab one, delete the lines `reports:` and
 `junit: reports/*.json`: GitLab expects XML there. Set the target: set `WPSEC_TARGET` (or the
 Jenkins `TARGET_URL` parameter) to a site you own or are authorised to
 test. Native plugins (Jenkins HPI, GitLab catalogue entries) are not

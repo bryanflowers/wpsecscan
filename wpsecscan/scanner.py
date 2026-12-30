@@ -130,8 +130,8 @@ async def scan(
     sequential=False is a perf optimization for passive-only scans, but
     silently breaks CVE matching and proof extraction.
     """
-    if not target.startswith(("http://", "https://")):
-        target = "https://" + target
+    # Raises ValueError for anything that is not a plain http or https address.
+    target = consent_mod.normalise_target(target)
 
     # v2.9.0 W0b: consent gate — before any client or check exists.
     downgraded = False

@@ -22,6 +22,7 @@ Target allowlist (v2.9.0 W0b): env WPSECSCAN_API_ALLOWED_TARGETS, a
 comma-separated host list (`example.com` exact, `*.example.com` subdomains,
 `*` everything). When set and non-empty, POST /scan for any other host is
 refused with HTTP 403 before a scan starts. When unset any target is accepted.
+A target that is not a plain http or https address is refused with HTTP 400.
 
 Aggressive consent (v2.9.0 W0b): `"aggressive": true` only runs aggressive
 checks when ownership consent resolves (body `"owned": true`, or the
@@ -299,6 +300,13 @@ def _make_handler(token: str):
                 if not target or not isinstance(target, str):
                     self._send_json(400, {"error": "missing target"})
                     return
+                # The list, the consent and the scan all get this one address.
+                from . import consent as _consent
+                try:
+                    target = _consent.normalise_target(target)
+                except ValueError as e:
+                    self._send_json(400, {"error": f"invalid target: {e}"})
+                    return
                 # v2.9.0 W0b — server-side target allowlist, checked before a
                 # scan slot is taken or any scan starts.
                 if not _target_allowed(target):
@@ -313,7 +321,6 @@ def _make_handler(token: str):
                 # when the operator configured an allowlist; with none set it
                 # is ignored and only server-side consent (WPSECSCAN_OWNED_TARGETS
                 # / owned-targets file) can unlock aggressive mode.
-                from . import consent as _consent
                 consent = (True if body.get("owned") is True
                            and _allowed_targets() is not None else None)
                 if not aggressive:

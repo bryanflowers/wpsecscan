@@ -4,7 +4,7 @@ WPSecScan can keep a list of sites and scan them on a schedule.
 
 The schedule needs a pip install. It does not work with the Windows `.exe`. It
 sends no email, no digest and no CVE alert: `wpsecscan digest send` and
-`wpsecscan digest test` end with an error. What does not work in v2.9.1 is
+`wpsecscan digest test` end with an error. What does not work in v2.9.2 is
 listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 
 ## Add sites
@@ -64,17 +64,7 @@ and the task does not set that folder:
 On Windows and macOS, make your own scheduled job instead: go to a folder of
 yours, then run `wpsecscan sites scan` (pip install; the `.exe` cannot run it).
 
-On every system, put a file named `.wpsecscan.toml` with this line in the folder
-the job starts in (on Linux your home folder):
-
-```
-no_console = true
-```
-
-`sites scan` starts the scans without `--quiet`. In v2.9.1 the scan of a normal
-WordPress site then stops before it writes a report ([first scan](first-scan.md#cli)).
-
-To run the same scans now, from a folder with that file:
+To run the same scans now:
 
 ```
 wpsecscan sites scan

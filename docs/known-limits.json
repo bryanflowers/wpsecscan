@@ -1,6 +1,6 @@
 {
-  "release": "2.9.1",
-  "read_on": "2026-12-29",
+  "release": "2.9.2",
+  "read_on": "2026-12-30",
   "default_scan": {
     "short": "A default scan is not passive: besides page requests it sends up to 16 wrong logins to the login page (5 of them as `admin`), one XML-RPC request that holds 50 more login attempts, attack test strings such as a script tag, false host names to your home page, POST requests such as fake payment notices, and write methods such as PUT and DELETE. It also asks for about 100 files that should be secret, such as `.env` and database backups, tries to connect to 24 service ports of the server, such as SSH, databases and Redis, and asks outside services about your site.",
     "items": [
@@ -143,9 +143,9 @@
         "id": "default-folder",
         "text": "Run the scanner from a folder you control. On the command line, a file named `.wpsecscan.toml` in the current folder is loaded without asking; the GUI does not read it. It can set any option: a proxy, no certificate check, where findings are sent, aggressive mode and the ownership consent.",
         "proof": [
-          "wpsecscan/__main__.py:1147-1151",
-          "wpsecscan/__main__.py:1197-1203",
-          "wpsecscan/__main__.py:121-122"
+          "wpsecscan/__main__.py:1209-1213",
+          "wpsecscan/__main__.py:1259-1265",
+          "wpsecscan/__main__.py:147-148"
         ]
       }
     ]
@@ -194,7 +194,7 @@
         "text": "A scan uses the feed only after `wpsecscan db update` (or `--update-db`, or the refresh button in the GUI); until then it uses a built-in list with 26 entries.",
         "proof": [
           "wpsecscan/db.py:195-215",
-          "wpsecscan/__main__.py:1775"
+          "wpsecscan/__main__.py:1837"
         ]
       },
       {
@@ -218,26 +218,11 @@
   },
   "limits": [
     {
-      "id": "console-crash",
-      "text": "On a normal WordPress site a scan from the command line needs `--quiet`. Without it the scan stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets its login cookie without a SameSite flag, and the terminal output cannot show the text of that finding. With `--quiet` the reports are written and the terminal shows no findings. `sites scan`, `portfolio`, `cron-schedule`, the GitHub Action, the VS Code extension and the templates in `ci/` start scans without it. For them put a file named `.wpsecscan.toml` with the line `no_console = true` in the folder they start in. The GUI, `--daemon` and the REST API are not affected.",
-      "proof": [
-        "wpsecscan/checks/cookies.py:99",
-        "wpsecscan/reporters/console.py:135",
-        "wpsecscan/__main__.py:329-330",
-        "wpsecscan/__main__.py:1391",
-        "wpsecscan/__main__.py:2985",
-        "wpsecscan/__main__.py:5460",
-        "wpsecscan/scheduler.py:196",
-        ".github/actions/wpsecscan/action.yml:76",
-        "vscode-extension/src/extension.ts:101"
-      ]
-    },
-    {
       "id": "bare-address",
       "text": "Write every address with `https://`, also in a list for `--file` and in the GUI's Multi-target window. Without it the scanner names every site `site`: reports can overwrite each other, and a scan can be compared with the scan of another site. The saved history knows only the host name: two WordPress installs under one host name share one history.",
       "proof": [
-        "wpsecscan/__main__.py:41-43",
-        "wpsecscan/__main__.py:91-97",
+        "wpsecscan/__main__.py:67-69",
+        "wpsecscan/__main__.py:117-123",
         "wpsecscan/history.py:143"
       ]
     },
@@ -246,9 +231,9 @@
       "text": "`--daemon` and `--api-server` take no scan options from the command line: `--proxy`, `--insecure`, `--timeout`, a login and the others have no effect, and no message says so. For a proxy set the environment variable `WPSECSCAN_PROXY_URL`. The daemon reads `timeout` and `concurrency` for each site from its file.",
       "proof": [
         "wpsecscan/daemon/_legacy.py:277-283",
-        "wpsecscan/api_server.py:158",
-        "wpsecscan/__main__.py:1855",
-        "wpsecscan/__main__.py:2000",
+        "wpsecscan/api_server.py:159",
+        "wpsecscan/__main__.py:1920",
+        "wpsecscan/__main__.py:2065",
         "wpsecscan/scanner.py:151"
       ]
     },
@@ -272,25 +257,25 @@
       "id": "site-down",
       "text": "When the site cannot be reached, the scan still writes a report with a score, and with `--fail-on` it can end with 0. Read the report before you trust a green result.",
       "proof": [
-        "wpsecscan/__main__.py:777",
-        "wpsecscan/http.py:326-349"
+        "wpsecscan/__main__.py:365",
+        "wpsecscan/http.py:328-351"
       ]
     },
     {
       "id": "out-folder",
       "text": "`--out` must point inside the current folder or your user folder. With another folder the scan runs to the end and then writes no report. `WPSECSCAN_ALLOW_ANY_OUT=1` lifts this.",
       "proof": [
-        "wpsecscan/__main__.py:69-83",
-        "wpsecscan/__main__.py:348"
+        "wpsecscan/__main__.py:95-109",
+        "wpsecscan/__main__.py:389"
       ]
     },
     {
       "id": "own-options",
       "text": "`wpsecscan only`, `refix` and `sites add` have few options of their own and ignore the others without a message. `only` knows `--aggressive`, `--owned`, `--auth-user` and `--auth-pass`; `refix` knows `--owned`. None of the three reads the `WPSECSCAN_` variables for logins, tokens and the proxy. So checks that need a token cannot work in `only` and `refix`, and a proxy set with `--proxy` or `WPSECSCAN_PROXY_URL` is not used there. For a proxy there, set `HTTPS_PROXY` for an `https://` site and `HTTP_PROXY` for an `http://` site.",
       "proof": [
-        "wpsecscan/__main__.py:3046",
-        "wpsecscan/__main__.py:3107-3115",
-        "wpsecscan/__main__.py:5410-5443",
+        "wpsecscan/__main__.py:3111",
+        "wpsecscan/__main__.py:3172-3180",
+        "wpsecscan/__main__.py:5477-5510",
         "wpsecscan/scanner.py:151"
       ]
     },
@@ -298,9 +283,9 @@
       "id": "only-refix-aggressive",
       "text": "Without ownership consent `wpsecscan only` and `refix` refuse to run an aggressive check. With it, `only` also needs `--aggressive` for most of them, and it runs them even behind Cloudflare or Sucuri, where a scan drops them. `refix` cannot switch aggressive mode on: most aggressive checks then send nothing, and it still prints `PASS`.",
       "proof": [
-        "wpsecscan/__main__.py:150-167",
-        "wpsecscan/__main__.py:3048-3049",
-        "wpsecscan/__main__.py:3107",
+        "wpsecscan/__main__.py:176-193",
+        "wpsecscan/__main__.py:3113-3114",
+        "wpsecscan/__main__.py:3172",
         "wpsecscan/checks/wp_query_sqli.py:33"
       ]
     },
@@ -349,16 +334,16 @@
       "id": "no-digest",
       "text": "The findings digest cannot be sent: `digest test` and `digest send` end with an error.",
       "proof": [
-        "wpsecscan/__main__.py:5555",
+        "wpsecscan/__main__.py:5622",
         "wpsecscan/notify.py:135"
       ]
     },
     {
       "id": "schedule",
-      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, use a pip install (`sites scan` scans nothing with the `.exe`), add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On every system the folder where the job starts (on Linux your home folder) needs the file `.wpsecscan.toml` with `no_console = true`; without it the scan of a normal WordPress site leaves no report. On Linux the job runs only while you are logged in, unless you run `loginctl enable-linger` once. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
+      "text": "`schedule install` needs a pip install, not the Windows `.exe`, and on Linux and macOS `wpsecscan` must be on your PATH. On Windows its weekly scan leaves no report: the task starts in `C:\\Windows\\System32`, where a normal user may not write, and the scan ends with an error. The macOS job sets no folder either (not tried). Until that is fixed, use a pip install (`sites scan` scans nothing with the `.exe`), add each site with `wpsecscan sites add URL --weekly`, and make your own scheduled job that goes to a folder of yours and runs `wpsecscan sites scan`. On Linux the job runs only while you are logged in, unless you run `loginctl enable-linger` once. `schedule pause` and `resume` only save a flag; the installed task runs anyway. Remove it with `schedule uninstall`.",
       "proof": [
-        "wpsecscan/__main__.py:5460",
-        "wpsecscan/__main__.py:348",
+        "wpsecscan/__main__.py:5527",
+        "wpsecscan/__main__.py:389",
         "wpsecscan/sites.py:307-316",
         "wpsecscan/sites.py:409-420",
         "wpsecscan/sites.py:214-236"
@@ -368,9 +353,9 @@
       "id": "exe-restart",
       "text": "`kev`, `portfolio`, `sites scan`, `cron-schedule`, `tournament`, `worker` and `slack-app` start the scanner a second time in a way that the Windows `.exe` refuses. Use them with a pip install (`slack-app` posts only the address of the site even then). With the `.exe` no scan runs; `kev` and `tournament` can only show results from an older saved scan, if there is one.",
       "proof": [
-        "wpsecscan/__main__.py:2314-2324",
-        "wpsecscan/__main__.py:2985",
-        "wpsecscan/__main__.py:5460",
+        "wpsecscan/__main__.py:2379-2389",
+        "wpsecscan/__main__.py:3050",
+        "wpsecscan/__main__.py:5527",
         "wpsecscan/scheduler.py:196",
         "wpsecscan/workflow_cmds.py:423",
         "wpsecscan/perf_v27.py:76",
@@ -399,8 +384,8 @@
       "text": "The Excel report, and the Word report with `python-docx`, fail when a finding quotes a binary file, such as an exposed `backup.zip`. The scan then ends with an error after the HTML and JSON reports are written: later outputs are not made, and with `--file` the sites that follow are not scanned.",
       "proof": [
         "wpsecscan/checks/exposed_files.py:111",
-        "wpsecscan/__main__.py:421",
-        "wpsecscan/__main__.py:444"
+        "wpsecscan/__main__.py:462",
+        "wpsecscan/__main__.py:485"
       ]
     },
     {
@@ -495,7 +480,7 @@
       "id": "aggressive-other-hosts",
       "text": "Your consent for aggressive checks is for the site you scan, but some of them can also send attack strings to hosts of other companies. `websocket_fuzz` does so when the Python package `websockets` is installed and the home page holds `new WebSocket(\"wss://...\")` with an address on another host, such as a chat service. `ssti` can do so when the home page holds a link whose path starts with `/http://` or `/https://` and another host, and that has a `?` part; whoever can post a link there can cause it. `wpsecscan check disable websocket_fuzz` and `wpsecscan check disable ssti` stop them. In a default scan `sitemap_cve_probe` does the same if your sitemap lists an address of your site with such a path, and the link crawler opens such links on every page it reads. With `--aggressive` and Playwright installed, `dom_xss_headless` opens your pages in a browser, which also loads the scripts of other companies on them.",
       "proof": [
-        "wpsecscan/http.py:180-183",
+        "wpsecscan/http.py:182-185",
         "wpsecscan/checks/ssti.py:62-72",
         "wpsecscan/checks/sitemap_cve_probe.py:105-110",
         "wpsecscan/checks/websocket_fuzz.py:27",
@@ -546,18 +531,18 @@
     },
     {
       "id": "api-owned",
-      "text": "The API server accepts `\"owned\": true` only when `WPSECSCAN_API_ALLOWED_TARGETS` is set. Without that list it is ignored, and the default scan runs unless the server's own consent list covers the target. Do not rely on the list as a barrier: in v2.9.1 whoever has the token can get around it, and around the consent.",
+      "text": "The API server accepts `\"owned\": true` only when `WPSECSCAN_API_ALLOWED_TARGETS` is set. Without that list it is ignored, and the default scan runs unless the server's own consent list covers the target.",
       "proof": [
-        "wpsecscan/api_server.py:309-324"
+        "wpsecscan/api_server.py:317-331"
       ]
     },
     {
       "id": "listening",
       "text": "`mobile-api`, the mobile companion of the GUI and `slack-app` listen on all network interfaces by default. `--host 127.0.0.1` keeps `mobile-api` and `slack-app` local.",
       "proof": [
-        "wpsecscan/__main__.py:3306",
+        "wpsecscan/__main__.py:3371",
         "wpsecscan/gui.py:2386",
-        "wpsecscan/__main__.py:4026"
+        "wpsecscan/__main__.py:4093"
       ]
     },
     {
@@ -637,7 +622,7 @@
       "id": "side-folders",
       "text": "These folders of the repository hold code that does not work with this release: `ansible`, `browser-extension`, `datadog`, `editor`, `grafana`, `installer`, `openapi`, `postman`, `prometheus`, `sdks` and `sentinel`. Most of them were written for an API that the scanner does not serve.",
       "proof": [
-        "wpsecscan/api_server.py:197-352"
+        "wpsecscan/api_server.py:198-359"
       ]
     }
   ],
@@ -664,7 +649,7 @@
       "proof": [
         "wpsecscan/checks/nonce_freshness.py:41",
         "wpsecscan/checks/nonce_freshness.py:89-100",
-        "wpsecscan/http.py:300"
+        "wpsecscan/http.py:302"
       ]
     },
     "admin_ajax_brute_surface": {
@@ -672,7 +657,7 @@
       "text": "Wrong result: in a full scan only one of its five repeat requests is really sent, so it can report no throttling without testing it.",
       "proof": [
         "wpsecscan/checks/admin_ajax_brute_surface.py:49",
-        "wpsecscan/http.py:300",
+        "wpsecscan/http.py:302",
         "wpsecscan/checks/admin_ajax_brute_surface.py:56"
       ]
     },
@@ -705,7 +690,7 @@
       "state": "less",
       "text": "Needs a companion token. With the plugin's default setting at most 5 of its 17 reads work, and the rest fail silently. The list of failed logins reads only Wordfence and Solid Security, and does not work with current versions of either.",
       "proof": [
-        "wpsecscan/__main__.py:1378",
+        "wpsecscan/__main__.py:1440",
         "wp-plugin/wpsecscan-companion/includes/rest.php:270-274",
         "wp-plugin/wpsecscan-companion/includes/rest.php:581-620"
       ]
@@ -719,7 +704,7 @@
         "wpsecscan/checks/waf_lockout_guard.py:50",
         "wpsecscan/checks/waf_lockout_guard.py:57",
         "wpsecscan/checks/waf_lockout_guard.py:84",
-        "wpsecscan/http.py:299-302"
+        "wpsecscan/http.py:301-304"
       ]
     },
     "jwt_audit": {
@@ -735,7 +720,7 @@
       "state": "less",
       "text": "Without `--hibp-token` or `WPSECSCAN_HIBP_TOKEN` it looks nothing up and only prints links for you to check by hand. With a token it asks for the WordPress user names, but the service searches e-mail addresses, so \"no breaches\" says nothing.",
       "proof": [
-        "wpsecscan/__main__.py:1349",
+        "wpsecscan/__main__.py:1411",
         "wpsecscan/checks/hibp.py:16"
       ]
     },
@@ -761,7 +746,7 @@
       "proof": [
         "wpsecscan/checks/wp_cron_cpu.py:23",
         "wpsecscan/checks/wp_cron_disabled.py:19",
-        "wpsecscan/http.py:300"
+        "wpsecscan/http.py:302"
       ]
     },
     "email_obfuscation_audit": {
@@ -837,7 +822,7 @@
       "text": "Wrong result: in a full scan it re-reads cached pages and counts the same nonces again, which can give a false HIGH repetition finding.",
       "proof": [
         "wpsecscan/checks/csrf_entropy.py:45",
-        "wpsecscan/http.py:300",
+        "wpsecscan/http.py:302",
         "wpsecscan/checks/csrf_entropy.py:76"
       ]
     },
@@ -954,7 +939,7 @@
       "text": "Wrong result: it requests the routes without `/wp-json`, so the real routes are never tested. Confirm any HIGH finding by hand.",
       "proof": [
         "wpsecscan/checks/rest_permission_audit.py:60",
-        "wpsecscan/http.py:183",
+        "wpsecscan/http.py:185",
         "wpsecscan/checks/rest_permission_audit.py:75"
       ]
     },
@@ -963,7 +948,7 @@
       "text": "Wrong result: in a full scan it reads one cached login page five times, so a nonce always looks unchanged. No salt age is measured.",
       "proof": [
         "wpsecscan/checks/wp_salts_age.py:27",
-        "wpsecscan/http.py:300",
+        "wpsecscan/http.py:302",
         "wpsecscan/checks/wp_salts_age.py:46"
       ]
     },
@@ -1096,7 +1081,7 @@
       "text": "In a full scan it times a cached copy of the home page, so a slow first byte is not reported. Size and resource counts still work.",
       "proof": [
         "wpsecscan/checks/perf_budget.py:37",
-        "wpsecscan/http.py:300",
+        "wpsecscan/http.py:302",
         "wpsecscan/checks/perf_budget.py:45"
       ]
     },
@@ -1369,7 +1354,7 @@
       "proof": [
         "wpsecscan/checks/perf_of_target.py:42",
         "wpsecscan/checks/perf_of_target.py:61-64",
-        "wpsecscan/http.py:300",
+        "wpsecscan/http.py:302",
         "wpsecscan/checks/perf_of_target.py:59-66"
       ]
     },
@@ -1396,7 +1381,7 @@
       "text": "Not tested, even with `--aggressive`: in a full scan the visitor request is answered from the scan's own cache, so poisoning cannot be seen.",
       "proof": [
         "wpsecscan/checks/cache_poisoning_v2.py:30",
-        "wpsecscan/http.py:300",
+        "wpsecscan/http.py:302",
         "wpsecscan/checks/waf.py:64"
       ]
     },
@@ -1590,7 +1575,7 @@
       "proof": [
         "wpsecscan/checks/wp_cron_dos.py:24",
         "wpsecscan/checks/wp_cron_disabled.py:19",
-        "wpsecscan/http.py:300"
+        "wpsecscan/http.py:302"
       ]
     },
     "csp_report_endpoint": {
@@ -2941,7 +2926,7 @@
     "sla": {
       "text": "Prints counts and the findings that are open for too long, with the number of days but without dates. After `import-pentest` it sees only the imported report as the latest scan, until a scan on a later day (UTC).",
       "proof": [
-        "wpsecscan/__main__.py:3575-3590",
+        "wpsecscan/__main__.py:3640-3655",
         "wpsecscan/sla.py:75"
       ]
     },
@@ -2964,7 +2949,7 @@
       ]
     },
     "cron-schedule": {
-      "text": "Needs a pip install. On a normal WordPress site its scans write no report unless you end the entry with `-- --quiet`, or the folder it starts in has a file `.wpsecscan.toml` with `no_console = true`. When both the day of the month and the weekday are set, both must match; in standard cron one of them is enough.",
+      "text": "Needs a pip install. When both the day of the month and the weekday are set, both must match; in standard cron one of them is enough.",
       "proof": [
         "wpsecscan/scheduler.py:111-114",
         "wpsecscan/scheduler.py:196"
@@ -2979,33 +2964,33 @@
     "refix": {
       "text": "Do not rely on `PASS`. It also comes when the site cannot be reached, for most aggressive checks, for checks that need a login or a token, and for checks that need the plugins, themes or version found by other checks, such as `plugin_cves`, because it runs the one check alone.",
       "proof": [
-        "wpsecscan/__main__.py:3040-3066"
+        "wpsecscan/__main__.py:3105-3131"
       ]
     },
     "only": {
       "text": "Runs the one check without the checks that find plugins, themes and the WordPress version. So `theme_cves`, `core_cves` and `plugin_cemetery` find nothing here, `plugin_cves` finds nothing by version (with `--aggressive` it still runs its general probes), and \"no findings\" can also mean that the site did not answer.",
       "proof": [
-        "wpsecscan/__main__.py:3143-3180"
+        "wpsecscan/__main__.py:3208-3245"
       ]
     },
     "verify-release": {
       "text": "Needs `cosign` on your PATH and the `.sig` and `.pem` of the release beside the file. The Windows `.exe` checks itself; a pip install needs `--exe` with the file you downloaded. Without `cosign` it does not work: it cannot use current versions of sigstore-python. In a pip install without `--exe` it always fails.",
       "proof": [
-        "wpsecscan/__main__.py:2695-2737",
-        "wpsecscan/__main__.py:2771-2776"
+        "wpsecscan/__main__.py:2760-2802",
+        "wpsecscan/__main__.py:2836-2841"
       ]
     },
     "hwkey": {
       "text": "No hardware key is used. After `hwkey enable` an aggressive scan on the command line asks you to type YES or to set a token. `only`, `refix`, the GUI, the daemon and the REST API do not ask.",
       "proof": [
-        "wpsecscan/__main__.py:3668-3735",
-        "wpsecscan/__main__.py:173"
+        "wpsecscan/__main__.py:3733-3800",
+        "wpsecscan/__main__.py:199"
       ]
     },
     "owned": {
       "text": "Without consent the default scan still runs, and that is not passive. `owned add localhost` is refused: use `--owned` there.",
       "proof": [
-        "wpsecscan/__main__.py:3738-3765"
+        "wpsecscan/__main__.py:3803-3832"
       ]
     },
     "dashboard-templates": {
@@ -3020,13 +3005,13 @@
     "report": {
       "text": "Opens the newest HTML report whose file name contains the host name, so it can open the report of a subdomain. It looks only in `~/.wpsecscan/reports` and the current folder.",
       "proof": [
-        "wpsecscan/__main__.py:2366-2378"
+        "wpsecscan/__main__.py:2431-2443"
       ]
     },
     "paths": {
       "text": "Names the CVE cache `wordfence.json`. The real file is `vuln-db.json`, which the list leaves out.",
       "proof": [
-        "wpsecscan/__main__.py:5203"
+        "wpsecscan/__main__.py:5270"
       ]
     },
     "ai-options": {
@@ -3039,21 +3024,21 @@
     "pr-status": {
       "text": "Needs the token of a GitHub App, such as `GITHUB_TOKEN` in GitHub Actions with `checks: write`. GitHub refuses a personal access token for this.",
       "proof": [
-        "wpsecscan/__main__.py:4037"
+        "wpsecscan/__main__.py:4104"
       ]
     },
     "playbook": {
       "text": "Your entry for a check replaces the built-in one. Tags given with `--nuclei-tag` are shown only by `playbook show`.",
       "proof": [
         "wpsecscan/playbook.py:101",
-        "wpsecscan/__main__.py:4150",
-        "wpsecscan/__main__.py:4192"
+        "wpsecscan/__main__.py:4217",
+        "wpsecscan/__main__.py:4259"
       ]
     },
     "digest": {
       "text": "Saves settings, but no digest is ever sent.",
       "proof": [
-        "wpsecscan/__main__.py:5555"
+        "wpsecscan/__main__.py:5622"
       ]
     },
     "ai-cost": {
@@ -3065,19 +3050,19 @@
     "config": {
       "text": "Only `config validate FILE` exists. It checks a daemon config in YAML, but it passes files that make the daemon stop or never scan: targets given as plain text, a target without `schedule`, or an hour of 25.",
       "proof": [
-        "wpsecscan/__main__.py:5119-5134"
+        "wpsecscan/__main__.py:5186-5201"
       ]
     },
     "watch": {
       "text": "Ends with an error before the first scan.",
       "proof": [
-        "wpsecscan/__main__.py:2871"
+        "wpsecscan/__main__.py:2936"
       ]
     },
     "snooze": {
       "text": "Lists, imports or clears saved marks on findings; clearing by check id alone does nothing. Command-line scans still report those findings.",
       "proof": [
-        "wpsecscan/__main__.py:4490-4602"
+        "wpsecscan/__main__.py:4557-4669"
       ]
     },
     "pr-comment": {
@@ -3089,13 +3074,13 @@
     "publish": {
       "text": "Writes a signed scan receipt to your disk. Nothing is uploaded, and the `publish --verify` that the receipt page names does not exist.",
       "proof": [
-        "wpsecscan/__main__.py:4256-4385"
+        "wpsecscan/__main__.py:4323-4452"
       ]
     },
     "sso": {
       "text": "Writes a file that nothing reads. There is no single sign-on.",
       "proof": [
-        "wpsecscan/__main__.py:3590-3665"
+        "wpsecscan/__main__.py:3655-3730"
       ]
     },
     "compare-portfolios": {
@@ -3125,13 +3110,13 @@
     "init": {
       "text": "Writes a config file that no scan reads.",
       "proof": [
-        "wpsecscan/__main__.py:4880-4915"
+        "wpsecscan/__main__.py:4947-4982"
       ]
     },
     "benchmark": {
       "text": "Ends with an error before any check runs.",
       "proof": [
-        "wpsecscan/__main__.py:4945"
+        "wpsecscan/__main__.py:5012"
       ]
     },
     "analytics": {
@@ -3151,21 +3136,21 @@
     "annotate": {
       "text": "Marks a finding. The GUI and `snooze list` show the mark; the text of your note is not shown anywhere.",
       "proof": [
-        "wpsecscan/__main__.py:2387-2500",
+        "wpsecscan/__main__.py:2452-2565",
         "wpsecscan/gui.py:4295"
       ]
     },
     "portfolio": {
       "text": "Needs a pip install; with the Windows `.exe` it scans nothing. Scans every saved site, but the dashboard left at the end shows only the last one.",
       "proof": [
-        "wpsecscan/__main__.py:2979-3005",
-        "wpsecscan/__main__.py:996-1005"
+        "wpsecscan/__main__.py:3044-3070",
+        "wpsecscan/__main__.py:1058-1067"
       ]
     },
     "doctor": {
       "text": "Reports `dnspython` as missing even when it is installed.",
       "proof": [
-        "wpsecscan/__main__.py:3217"
+        "wpsecscan/__main__.py:3282"
       ]
     },
     "diff-agency": {
@@ -3184,20 +3169,20 @@
     "mobile-api": {
       "text": "Listens on all network interfaces unless you pass `--host ADDRESS`, with a space (`--host=ADDRESS` is ignored). Needs `WPSECSCAN_MOBILE_TOKEN`. It lists nearly every saved scan as a site of its own.",
       "proof": [
-        "wpsecscan/__main__.py:3306"
+        "wpsecscan/__main__.py:3371"
       ]
     },
     "slack-app": {
       "text": "Its result message in Slack holds only the address of the site, because the scan that it starts prints nothing. Listens on all network interfaces unless you pass `--host ADDRESS`, with a space.",
       "proof": [
-        "wpsecscan/__main__.py:4026",
+        "wpsecscan/__main__.py:4093",
         "wpsecscan/slack_app.py:51-57"
       ]
     },
     "kev": {
       "text": "Runs a full default scan first, then filters the findings. Needs a pip install; with the Windows `.exe` it does not scan.",
       "proof": [
-        "wpsecscan/__main__.py:2298-2345"
+        "wpsecscan/__main__.py:2363-2410"
       ]
     },
     "freeze": {
@@ -3235,14 +3220,14 @@
       "text": "`sites list` always shows the last scan as `never`: no scan is recorded there. `sites scan` takes the first word after it as an address, so `sites scan --weekly`, which its own help names, scans nothing: use `sites scan` alone for all sites that are due.",
       "proof": [
         "wpsecscan/sites.py:184",
-        "wpsecscan/__main__.py:5445-5449"
+        "wpsecscan/__main__.py:5512-5516"
       ]
     },
     "schedule": {
-      "text": "Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried); on Linux only with a file `.wpsecscan.toml` that holds `no_console = true` in your home folder, and only while you are logged in, unless you run `loginctl enable-linger` once. `pause` and `resume` do not touch the installed task.",
+      "text": "Not with the Windows `.exe`. On Windows the weekly scan leaves no report, on macOS probably none either (not tried); on Linux it runs only while you are logged in, unless you run `loginctl enable-linger` once. `pause` and `resume` do not touch the installed task.",
       "proof": [
-        "wpsecscan/__main__.py:5460",
-        "wpsecscan/__main__.py:348",
+        "wpsecscan/__main__.py:5527",
+        "wpsecscan/__main__.py:389",
         "wpsecscan/sites.py:307-316",
         "wpsecscan/sites.py:214-236"
       ]
@@ -3266,7 +3251,7 @@
     "export-config": {
       "text": "Prints `config.json`, the saved profiles, the disabled checks and the environment variables that start with `WPSECSCAN_` or `WPSCAN_` side by side. It does not show `.wpsecscan.toml`, nor which value wins, and it prints secrets: proxy passwords, saved or from the environment, and webhook addresses.",
       "proof": [
-        "wpsecscan/__main__.py:4970-5017"
+        "wpsecscan/__main__.py:5037-5084"
       ]
     }
   },
@@ -3274,13 +3259,13 @@
     "--verbose": {
       "text": "Does nothing. Use `--debug` for a log file.",
       "proof": [
-        "wpsecscan/__main__.py:1394"
+        "wpsecscan/__main__.py:1456"
       ]
     },
     "--resume": {
       "text": "Does not go on with a scan. `--checkpoint` does, but a scan that is continued forgets the plugins and themes it had found, so CVEs can be missing. For a report that counts, scan from the start.",
       "proof": [
-        "wpsecscan/__main__.py:829",
+        "wpsecscan/__main__.py:870",
         "wpsecscan/scanner.py:305"
       ]
     },
@@ -3293,15 +3278,15 @@
     "--region": {
       "text": "Does not route the traffic. Use `--proxy`.",
       "proof": [
-        "wpsecscan/__main__.py:848",
+        "wpsecscan/__main__.py:897",
         "wpsecscan/region_egress.py"
       ]
     },
     "--patchstack-token": {
       "text": "Adds nothing: the address it is used with returns a web page, not data.",
       "proof": [
-        "wpsecscan/__main__.py:1775",
-        "wpsecscan/__main__.py:5673"
+        "wpsecscan/__main__.py:1837",
+        "wpsecscan/__main__.py:5740"
       ]
     },
     "--ai-flag-anomalies-for-human": {
@@ -3319,13 +3304,13 @@
     "--ai-auto-snooze-info-findings": {
       "text": "Works only with a `policy.json` that is not empty, or a `policy.yml` and the `[yaml]` extra.",
       "proof": [
-        "wpsecscan/__main__.py:293-302"
+        "wpsecscan/__main__.py:319-328"
       ]
     },
     "--ai-fix-pr-diff": {
       "text": "Writes `<stem>-<check>-fix.patch` and `.md`. Needs an AI key or Ollama.",
       "proof": [
-        "wpsecscan/__main__.py:481"
+        "wpsecscan/__main__.py:522"
       ]
     },
     "--deterministic": {
@@ -3337,8 +3322,8 @@
     "--profile": {
       "text": "Loads a profile saved in the GUI, without its saved password, timeout and deep-throttle pacing.",
       "proof": [
-        "wpsecscan/__main__.py:1129-1141",
-        "wpsecscan/__main__.py:1197-1203",
+        "wpsecscan/__main__.py:1191-1203",
+        "wpsecscan/__main__.py:1259-1265",
         "wpsecscan/gui.py:3375-3398"
       ]
     },
@@ -3387,13 +3372,13 @@
       "text": "The SSH login must start in the WordPress folder, or the server must have a `path:` line in `~/.wp-cli/config.yml`: the scanner has no option for the folder. Otherwise wp-cli finds no site, and the report looks clean. `--fail-on`, `--csv`, `--md` and `--sarif` have no effect here.",
       "proof": [
         "wpsecscan/ssh_audit.py:110",
-        "wpsecscan/__main__.py:1820-1835"
+        "wpsecscan/__main__.py:1882-1900"
       ]
     },
     "--file": {
       "text": "Give each comment its own line: a comment after an address becomes part of the address. Save the list as UTF-8 without BOM, otherwise the first address fails (`-Encoding utf8` in Windows PowerShell 5.1 adds one).",
       "proof": [
-        "wpsecscan/__main__.py:869-873"
+        "wpsecscan/__main__.py:918-922"
       ]
     },
     "--wpscan-token": {
@@ -3417,8 +3402,8 @@
     "--agency-dashboard": {
       "text": "Together with `--json-only` no dashboard is written.",
       "proof": [
-        "wpsecscan/__main__.py:353-356",
-        "wpsecscan/__main__.py:996"
+        "wpsecscan/__main__.py:394-397",
+        "wpsecscan/__main__.py:1058"
       ]
     },
     "--insecure": {
@@ -3430,32 +3415,32 @@
     "--har": {
       "text": "Records the main HTTP client only.",
       "proof": [
-        "wpsecscan/http.py:214"
+        "wpsecscan/http.py:216"
       ]
     },
     "--dry-run": {
       "text": "Shows the settings and the first 20 default checks (with `--aggressive` also the aggressive ones), disabled ones included.",
       "proof": [
-        "wpsecscan/__main__.py:1878-1935"
+        "wpsecscan/__main__.py:1943-2000"
       ]
     },
     "--format": {
       "text": "Adds formats. JSON and HTML are still written unless you name only one of them.",
       "proof": [
-        "wpsecscan/__main__.py:1682-1721"
+        "wpsecscan/__main__.py:1744-1783"
       ]
     },
     "--shell": {
       "text": "Only `report` and `wpsecscan` are loaded in the shell.",
       "proof": [
-        "wpsecscan/__main__.py:1088-1094"
+        "wpsecscan/__main__.py:1150-1156"
       ]
     },
     "--replay-har": {
       "text": "Sends every recorded request again, writes included. A HAR file from a browser goes out with the same address, headers (cookies too, if the file has them; Chrome leaves them out by default) and body. In a file from the scanner's own `--har` the query strings that a check passed separately are missing, many test payloads among them, and form, JSON and upload bodies differ. Prints status and size for the first 50. To change the target, give an address that starts with `http://` or `https://`; a path in it is ignored.",
       "proof": [
-        "wpsecscan/__main__.py:1975",
-        "wpsecscan/http.py:214",
+        "wpsecscan/__main__.py:2040",
+        "wpsecscan/http.py:216",
         "wpsecscan/har_replay.py"
       ]
     },
@@ -3468,14 +3453,14 @@
     "--auto-pr": {
       "text": "Works only together with `--auto-pr-repo`.",
       "proof": [
-        "wpsecscan/__main__.py:647"
+        "wpsecscan/__main__.py:688"
       ]
     },
     "--tldr": {
-      "text": "With `--file` only the first site is scanned, unless `--site-concurrency` is above 1. The exit code is 1 when a finding is at least as severe as `--fail-on` (one level only; without it, high), otherwise 0. With several sites at the same time there is no summary line, and the normal exit codes apply.",
+      "text": "With `--file` only the first site is scanned, unless `--site-concurrency` is above 1. The exit code is 1 when a finding is at least as severe as `--fail-on` (one level only; without it, high), 64 when an address in the file cannot be used, otherwise 0. With several sites at the same time there is no summary line, and the normal exit codes apply.",
       "proof": [
-        "wpsecscan/__main__.py:898-917",
-        "wpsecscan/__main__.py:976-994"
+        "wpsecscan/__main__.py:960-979",
+        "wpsecscan/__main__.py:1038-1056"
       ]
     },
     "--xlsx-pivot": {
@@ -3499,14 +3484,14 @@
     "--config": {
       "text": "The command line wins over the file, except when you type a value that equals the default, such as `--timeout 15`: then the value of the file is used.",
       "proof": [
-        "wpsecscan/__main__.py:1117-1127",
-        "wpsecscan/__main__.py:1194-1203"
+        "wpsecscan/__main__.py:1179-1189",
+        "wpsecscan/__main__.py:1256-1265"
       ]
     },
     "--update-db": {
       "text": "Downloads the feed of this project, which has no entries from Wordfence today, whatever the help text says. It replaces the built-in list.",
       "proof": [
-        "wpsecscan/__main__.py:1646",
+        "wpsecscan/__main__.py:1708",
         "wpsecscan/db.py:777"
       ]
     },
@@ -3514,12 +3499,6 @@
       "text": "Write the level in lower case. Any other spelling counts as `medium`.",
       "proof": [
         "wpsecscan/reporters/issue_export.py:21"
-      ]
-    },
-    "--proxy-auth": {
-      "text": "Write the address in `--proxy` with `http://`, `https://` or `socks5://`. Without it the proxy is dropped without a message. Unless `HTTPS_PROXY` (for `https://` sites), `HTTP_PROXY` (for `http://` sites) or `ALL_PROXY` is set, the scan then connects directly from your address.",
-      "proof": [
-        "wpsecscan/http.py:126-129"
       ]
     },
     "--password-audit": {
@@ -3555,7 +3534,7 @@
     "--live-sync": {
       "text": "Notion gets the score and the number of findings. The page is emptied first, its sub-pages included, so after several sites it shows only the last one. Confluence most likely gets nothing (not tried): the scanner sends a whole HTML page (with `--json-only` or `--tldr` one line with the score) where Confluence wants its own XML format, and Atlassian no longer lists the interface that it uses for Confluence Cloud. The dashboard goes to neither.",
       "proof": [
-        "wpsecscan/__main__.py:584-606"
+        "wpsecscan/__main__.py:625-647"
       ]
     },
     "--vex-export": {

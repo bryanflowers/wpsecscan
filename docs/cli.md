@@ -6,7 +6,7 @@
 
 | Flag | Purpose |
 |------|---------|
-| `URL` (positional) | Single site URL, e.g. `wpsecscan https://yoursite.com --quiet` |
+| `URL` (positional) | Single site URL, e.g. `wpsecscan https://yoursite.com` |
 | `--file FILE` | One URL per line, each with `https://` (`#` comments on lines of their own; UTF-8 without BOM) |
 | `--demo` | Write sample reports with made-up findings; no check runs |
 | `--dry-run` | Print default checks (only the first 20 by name) and a count, then exit without HTTP requests |
@@ -57,7 +57,7 @@ takes `-` as the password itself and reads no login from the environment.
 | `--csv`, `--sarif`, `--md`, `--xlsx` | Also write that format |
 | `--burp-export`, `--exec-pdf`, `--docx` | A list in XML of the scanned host and the hosts that findings link to (Burp cannot load it, and it can hold sites of other companies), one-page executive summary (PDF with reportlab, otherwise HTML), Word report (`.docx` with python-docx, otherwise RTF). Excel and `.docx` fail when a finding quotes a binary file |
 | `--sbom OUT.json` | Write a CycloneDX list of the Python packages installed beside the scanner and exit (no scan) |
-| `--quiet` | Show no findings in the terminal (still writes report files). In v2.9.1 a normal WordPress site needs it: without it the scan stops before it writes a report ([first-scan](first-scan.md#cli)) |
+| `--quiet` | Show no findings in the terminal (still writes report files) |
 | `--tldr` | One-line score and finding count. With `--file` only the first site is scanned. With `--site-concurrency` above 1 all sites are scanned, but no score line is printed |
 | `--ai-explain-for AUDIENCE` | AI text for high and critical findings in the Markdown, CSV and auditor PDF reports |
 
@@ -106,7 +106,7 @@ All AI is opt-in via env vars (see [ai.md](ai.md)). Override:
 | Subcommand | Purpose |
 |------------|---------|
 | `wpsecscan sites add/list/scan/remove` | Manage the persistent site list. `sites scan` needs a pip install |
-| `wpsecscan schedule install/uninstall` | Weekly scan of `--weekly` sites and daily database update (pip install). In v2.9.1 the weekly scan leaves no report on Windows, probably none on macOS (not tried), and on Linux needs a small file first and runs only while you are logged in (or after `loginctl enable-linger` once): see [weekly scans](weekly-scans.md#schedule) |
+| `wpsecscan schedule install/uninstall` | Weekly scan of `--weekly` sites and daily database update (pip install). In v2.9.2 the weekly scan leaves no report on Windows, probably none on macOS (not tried), and on Linux runs only while you are logged in (or after `loginctl enable-linger` once): see [weekly scans](weekly-scans.md#schedule) |
 | `wpsecscan digest ...` | Saves digest settings; sending does not work in this version |
 | `wpsecscan owned add/remove/list` | Manage the owned-targets list |
 | `wpsecscan push PROVIDER REPORT.json` | Hand a saved report to one of 16 integrations. Only `defectdojo` gets all of it, as SARIF. `shortcut`, `plane` and `wiz` get the high and critical findings (`wiz` posts them without a login to an address you give); `circleci`, `azure-devops`, `buildkite`, `chat`, `hosting` and `automation` a short summary; Datadog refuses what `datadog` sends, because a required field is missing; `gitlab-ci` and `nuclei` write local files (Nuclei refuses the files of `nuclei`, because they name no author), `osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases |

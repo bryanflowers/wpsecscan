@@ -104,8 +104,6 @@ from wpsecscan.reporters import (
 #   render(report) -> str (xlsx_out: bytes)
 #   write(report, path) -> None
 # console has only render(report, console=None), which prints and returns None.
-# In v2.9.1 it stops with a MarkupError on the report of a normal WordPress site;
-# use one of the others.
 ```
 
 ### Integrations

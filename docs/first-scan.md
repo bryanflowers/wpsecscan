@@ -31,18 +31,13 @@ Two default checks need care:
 ## CLI
 
 ```
-wpsecscan https://example.com --quiet
+wpsecscan https://example.com
 ```
 
-JSON + HTML reports are written to the current directory. `--out` changes that. It takes
+When the scan ends, JSON + HTML reports are written to the current directory, and then the
+findings are listed in the terminal. With `--quiet` the terminal shows no findings. `--out` changes the directory. It takes
 a folder, or a file name with an extension, inside the current folder or your user
 folder, unless `WPSECSCAN_ALLOW_ANY_OUT=1` is set.
-
-Do not leave out `--quiet` in v2.9.1. Without it the scan of a normal WordPress
-site stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report:
-WordPress sets its login cookie without a SameSite flag, and the terminal output
-cannot show the text of that finding. With `--quiet` the terminal shows no
-findings; read the reports. The GUI is not affected.
 
 ### Common flags
 
@@ -70,7 +65,7 @@ Double-click `wpsecscan-gui.exe`.
 ## What to do with results
 
 - HTML report has severity filters, fix advice on findings and copyable snippets for some checks.
-  In v2.9.1 the `medium` filter button does nothing, and `info` hides medium findings too. Click "Expand all" before you search
+  In v2.9.2 the `medium` filter button does nothing, and `info` hides medium findings too. Click "Expand all" before you search
 - JSON report is `report.schema.json`-compliant for tooling integration
 - Use `--diff old.json new.json` (or Tools → Snapshot diff in the GUI) to see what changed
 - The Star button keeps a copy of the current scan. To record a reviewed finding, annotate it as accepted risk or false positive

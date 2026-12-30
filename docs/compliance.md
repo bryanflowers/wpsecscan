@@ -23,14 +23,14 @@ failures: do not use these exports as evidence.
 ## Pick a framework lens
 
 ```
-WPSECSCAN_COMPLIANCE_FRAMEWORK=hitrust wpsecscan https://yoursite.com --quiet
+WPSECSCAN_COMPLIANCE_FRAMEWORK=hitrust wpsecscan https://yoursite.com
 ```
 
 In PowerShell:
 
 ```powershell
 $env:WPSECSCAN_COMPLIANCE_FRAMEWORK="hitrust"
-wpsecscan https://yoursite.com --quiet
+wpsecscan https://yoursite.com
 ```
 
 Valid values: `hitrust`, `cmmc`, `nist_csf`, `cis_v8`, `iso_27001_2022`.
@@ -58,7 +58,7 @@ is written during a normal scan. A plugin file that answers with an empty page
 does not count.
 
 ```
-wpsecscan https://yoursite.com --quiet
+wpsecscan https://yoursite.com
 ```
 
 The file is `~/.wpsecscan/pci_evidence/<host>.json`.

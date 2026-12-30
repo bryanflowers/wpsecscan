@@ -42,9 +42,11 @@ All endpoints except `/healthz` and `/readyz` need the header
   consent, so the aggressive checks are not run) or `n/a` (not aggressive).
 - Target allowlist: when `WPSECSCAN_API_ALLOWED_TARGETS` is set (comma-separated
   hosts; `example.com` exact, `*.example.com` for subdomains, `*` for all),
-  `POST /scan` for another host normally returns `403`. Do not rely on it: in v2.9.1
-  whoever has the token can get around the list, and around the consent. Give the token
-  only to people who may scan any site. When the list is unset, any target is accepted.
+  `POST /scan` for any other host returns `403` before a scan starts. The list looks at
+  the address you send; some checks also contact other hosts
+  (see [first scan](first-scan.md)). When the list is unset, any host is accepted.
+- `400` when `target` cannot be used, for example another scheme such as `ftp://`, or no clear
+  host name. A `target` without `://` gets `https://` in front.
 - `429` when the concurrent-scan cap is reached.
 
 The server implements only the endpoints in the table. There is no role-based

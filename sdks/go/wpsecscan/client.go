@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-const Version = "2.9.1"
+const Version = "2.9.2"
 
 // Summary represents the per-severity counts in a scan report.
 type Summary struct {

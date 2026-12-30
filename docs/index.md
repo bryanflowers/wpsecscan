@@ -12,7 +12,7 @@ ISO 27001:2022.
 ## 60-second start
 
 1. [Install](install.md) — download the .exe or pip install
-2. [First scan](first-scan.md) — `wpsecscan https://yoursite.com --quiet`
+2. [First scan](first-scan.md) — `wpsecscan https://yoursite.com`
 3. [GUI](gui.md) — double-click `wpsecscan-gui.exe`
 
 ## Guides

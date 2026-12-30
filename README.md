@@ -25,7 +25,7 @@
 when you supply credentials. The aggressive checks are left out unless you ask
 for them and say that you own the target or may test it (see [Safety](#safety)).
 
-This README describes the code of v2.9.1. Some checks and commands do less than
+This README describes the code of v2.9.2. Some checks and commands do less than
 their name says: read the [known limits](https://wpsecscan.com/docs/#known-limits)
 before you rely on a clean report.
 
@@ -118,7 +118,7 @@ and writes `dist\wpsecscan.exe` and `dist\wpsecscan-gui.exe`.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[test,yaml]"
-python run.py https://your-wp-site.com --quiet    # command line
+python run.py https://your-wp-site.com            # command line
 python run_gui.py                                 # graphical interface
 pytest -q
 ```
@@ -137,40 +137,38 @@ findings that are not real.
 
 ### Command line
 
-**Add `--quiet` to every scan.** In v2.9.1 the scan of a normal WordPress site otherwise
-stops with `FATAL: closing tag '[/wp-login.php]' ...` and writes no report: WordPress sets
-its login cookie without a SameSite flag, and the terminal output cannot show that finding.
-With `--quiet` the reports are written and the terminal shows no findings. The graphical
-interface is not affected.
+When a scan ends, it writes its reports and then lists the findings in the terminal. With
+`--quiet` the terminal shows no findings.
 
 ```powershell
 # HTML and JSON report in the current folder
-wpsecscan https://your-wp-site.com --quiet
+wpsecscan https://your-wp-site.com
 
 # Another folder: it must be inside the current folder or your user folder
-wpsecscan https://your-wp-site.com --quiet --out reports\
+wpsecscan https://your-wp-site.com --out reports\
 
 # JSON only
-wpsecscan https://your-wp-site.com --quiet --json-only
+wpsecscan https://your-wp-site.com --json-only
 
 # Several sites from a file, five at a time; write each address with https://
-wpsecscan --file my-sites.txt --quiet --site-concurrency 5 --out reports\
+wpsecscan --file my-sites.txt --site-concurrency 5 --out reports\
 
 # With the aggressive checks (SQL injection, XSS, SSRF and others)
-wpsecscan https://your-wp-site.com --quiet --aggressive --owned
+wpsecscan https://your-wp-site.com --aggressive --owned
 
 # With a login; "-" asks for the password
-wpsecscan https://your-wp-site.com --quiet --auth-user admin --auth-pass -
+wpsecscan https://your-wp-site.com --auth-user admin --auth-pass -
 
 # With a WPScan API token for more plugin CVE data
-wpsecscan https://your-wp-site.com --quiet --wpscan-token <KEY>
+wpsecscan https://your-wp-site.com --wpscan-token <KEY>
 
 # See a sample report with made-up findings; no check runs
 wpsecscan --demo
 ```
 
 **Exit codes**: `0` = nothing above low · `1` = medium findings · `2` = critical or
-high findings · `130` = Ctrl+C. An error can also end with 1 or 2. A site that
+high findings · `64` = no address, or one that cannot be used · `130` = Ctrl+C. An error
+can also end with 1 or 2. A site that
 cannot be reached still gets a report with a score, and exit code 0 with `--fail-on critical`
 or `high`: read the report before you trust a green result.
 With `--fail-on critical|high|medium` a finished scan ends with 2
@@ -309,19 +307,15 @@ wpsecscan --daemon config.json           # own schedule, times in UTC; YAML need
 `kev` needs a pip install. With the Windows `.exe` it does not scan; it can only show
 matches from an older saved scan.
 
-`schedule install` uses Task Scheduler, launchd or systemd. In v2.9.1 it works with a
+`schedule install` uses Task Scheduler, launchd or systemd. In v2.9.2 it works with a
 pip install (on Linux and macOS only if `wpsecscan` is on your PATH), not with the `.exe`, and the weekly scan leaves no report on Windows (on macOS probably none either, not tried): see
 [docs/weekly-scans.md](docs/weekly-scans.md#schedule).
 
-`sites scan`, the weekly job and `portfolio` start scans without `--quiet`, so on a normal
-WordPress site they write no report (see [First scan](#first-scan)). `sites scan` and
-`portfolio` need a pip install; with the Windows `.exe` they scan nothing. Put a file named
-`.wpsecscan.toml` with the line `no_console = true` in the folder they start in (for the
-Linux job your home folder). The Linux job runs only while you are logged in, unless you
-run `loginctl enable-linger` once.
+`sites scan` and `portfolio` need a pip install; with the Windows `.exe` they scan nothing.
+The Linux job runs only while you are logged in, unless you run `loginctl enable-linger` once.
 
 `--api-server HOST:PORT` offers scans over HTTP. It needs a token of 16
-characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and takes a list of allowed hosts, `WPSECSCAN_API_ALLOWED_TARGETS`. In v2.9.1 that list is no barrier: whoever has the token can get around it;
+characters or more (`WPSECSCAN_API_TOKEN` or `--api-token`) and takes a list of allowed hosts, `WPSECSCAN_API_ALLOWED_TARGETS`;
 see [docs/api-reference.md](docs/api-reference.md). `--daemon` and `--api-server` ignore the other
 scan options of the command line, `--proxy` among them.
 
@@ -348,7 +342,7 @@ asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
   Windows and Linux; on a Mac the menu may not open, not tried).
   Do this with "Group by OWASP" off; a mark set in that view is lost.
 - **Filters**: only new, only confirmed, by severity, and hide annotated (with "Group by
-  OWASP" off). In v2.9.1 rows that a filter or the search has hidden do not come back when you
+  OWASP" off). In v2.9.2 rows that a filter or the search has hidden do not come back when you
   undo it, and `info` findings are hidden from the start: switch "Group by OWASP" on to see
   them all.
 - **Export and push**: File → Export As and File → Push to.
@@ -369,7 +363,6 @@ wpsecscan [URL] [options]
                                (default: current folder)
   --json-only / --html-only    Only one of the two default reports
   --quiet, -q                  No findings in the terminal; reports are still written
-                               (needed in v2.9.1, see First scan)
   --no-live                    No live dashboard (for logs and pipes)
 
   --aggressive                 Add the aggressive checks; needs ownership consent
@@ -450,7 +443,7 @@ and `sites add` do not read them.
   not hide your address.
 - A default scan asks outside services about your site: the
   [docs page](https://wpsecscan.com/docs/#default-scan) and the
-  [privacy page](https://wpsecscan.com/privacy/) name many of them. Usage analytics are off, and v2.9.1 records no events when you switch them on.
+  [privacy page](https://wpsecscan.com/privacy/) name many of them. Usage analytics are off, and v2.9.2 records no events when you switch them on.
 
 ## Troubleshooting
 

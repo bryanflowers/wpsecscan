@@ -34,7 +34,7 @@ The GUI has no snooze key. The `wpsecscan snooze` command lists, imports
 | `Ctrl+T` | Payload tester |
 | `Ctrl+E` | Expand all findings |
 | `Ctrl+R` | Re-run scan |
-| `Alt+D` | "Diff w/ last": in v2.9.1 it compares the scan with itself and shows no difference; use `Ctrl+D` |
+| `Alt+D` | "Diff w/ last": in v2.9.2 it compares the scan with itself and shows no difference; use `Ctrl+D` |
 | `Ctrl+D` | Compare two snapshots |
 | `Esc` | Close menu / cancel scan |
 

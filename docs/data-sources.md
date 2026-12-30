@@ -32,7 +32,7 @@ counts are in the feed header; several sources currently return nothing (see
 │  User's scanner — `wpsecscan db update`             │
 │   1. Try aggregated feed (single round-trip)        │
 │   2. Fall back to Wordfence direct (defence in depth)│
-│   3. Fall back to OSV.dev (finds nothing in v2.9.1) │
+│   3. Fall back to OSV.dev (finds nothing in v2.9.2) │
 │   4. Final fallback: embedded data/plugin_cves.json │
 └─────────────────────────────────────────────────────┘
 ```
@@ -105,7 +105,7 @@ By default `wpsecscan db update` does this:
 
 1. Tries the aggregated feed first (single round-trip)
 2. Falls back to Wordfence direct if our feed returned nothing (the Wordfence API has been withdrawn, so this step currently yields nothing)
-3. Falls back to OSV.dev if both of the above came back empty (in v2.9.1 this finds nothing, because it asks for package names that OSV does not know)
+3. Falls back to OSV.dev if both of the above came back empty (in v2.9.2 this finds nothing, because it asks for package names that OSV does not know)
 4. Final fallback: embedded `wpsecscan/data/plugin_cves.json`
 
 The schedule for automatic updates is set when the user runs
@@ -132,7 +132,7 @@ see [Current status](#current-status) for a dated snapshot.
   field; the scanner's local cache keeps only per-source counts.
 - **Forkable** — set `WPSECSCAN_AGGREGATED_FEED_URL` to your fork's
   `data-feed` branch raw URL; ship your own.
-- **No paid service is needed**. `WPSECSCAN_PATCHSTACK_TOKEN` adds nothing in v2.9.1.
+- **No paid service is needed**. `WPSECSCAN_PATCHSTACK_TOKEN` adds nothing in v2.9.2.
 
 ## Last verified
 

@@ -470,7 +470,6 @@ docs/api-reference.md	the SDKs include equivalent helpers
 docs/api-reference.md	Common codes: `scan_not_found`, `invalid_target`.
 docs/api-reference.md	The `X-Wpsec-Api-Version` response header
 docs/api-reference.md	Minimal OpenAPI 3 document
-docs/api-reference.md	for any other host returns `403` before a scan starts
 docs/api-reference.md	Past scans for a URL
 docs/auth.md	admin AJAX, site-health internals
 docs/auth.md	They are scoped per-tool
@@ -589,7 +588,6 @@ docs/first-scan.md	Tools → Settings → Compliance
 docs/first-scan.md	per-finding "fix it" snippets
 docs/first-scan.md	Star findings in the GUI to track
 docs/first-scan.md	Sucuri, Wordfence or Akamai
-docs/first-scan.md	Output appears in the terminal.
 docs/first-scan.md	(change with `--out`)
 docs/first-scan.md	GUI Diff view
 docs/first-scan.md	to pick a framework
@@ -868,12 +866,10 @@ site:src/pages/docs.astro	Burp Suite (scope export
 site:src/pages/docs.astro	for code-scanning UIs
 site:src/pages/docs.astro	SBOM, in-toto, CEF
 site:src/pages/docs.astro	only some two-factor plugins are recognised)
-site:src/pages/docs.astro	the console output remains
 site:src/pages/docs.astro	out_dir: /var/log/wpsecscan
 site:src/pages/docs.astro	add an exclusion via
 site:src/pages/docs.astro	schema of the JSON report
 site:src/pages/docs.astro	list of the hosts in the report, XML
-site:src/pages/docs.astro	the server returns <code>403</code> before a scan starts
 site:src/pages/docs.astro	for a print-friendly layout
 site:src/pages/docs.astro	For findings from the SQL injection and SSRF checks
 site:src/pages/docs.astro	can trigger scans and fetch past reports. It refuses
@@ -949,7 +945,6 @@ site:src/pages/index.astro	seven a short summary at most
 site:src/pages/index.astro	The JSON report marks
 site:src/pages/index.astro	pip install 'wpsecscan[yaml]'
 site:src/pages/index.astro	Otherwise the default scan runs instead and the report says why
-site:src/pages/index.astro	with an optional target allowlist
 site:src/pages/index.astro	requests for SQL injection and SSRF findings
 site:src/pages/index.astro	to every command-line scan
 site:src/pages/index.astro	all other limits are under

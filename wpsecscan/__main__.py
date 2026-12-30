@@ -19,6 +19,7 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 from rich.console import Console
+from rich.markup import escape as _rich_escape
 
 from . import __version__
 from . import consent as consent_mod
@@ -27,6 +28,7 @@ from . import diff as diff_mod
 from . import log as logmod
 from . import password_audit as pwaudit
 from . import ssh_audit as sshaudit
+from .http import Client
 from .reporters import console as console_reporter
 from .reporters import csv_out as csv_reporter
 from .reporters import dashboard as dashboard_reporter
@@ -36,6 +38,30 @@ from .reporters import markdown as md_reporter
 from .reporters import sarif as sarif_reporter
 from .reporters import xlsx_out as xlsx_reporter
 from .scanner import scan
+
+
+def _esc(value: object) -> str:
+    """A value for use inside console markup: shown as it is, never read as a tag.
+
+    Everything that can hold text from a site, a check, a file or an error
+    goes through here (tests/test_v292_repairs.py checks every console.print).
+    """
+    return _rich_escape(str(value))
+
+
+class _Later:
+    """Stands in for the console while files are written; shows its lines afterwards."""
+
+    def __init__(self) -> None:
+        self._lines: list[tuple[tuple, dict]] = []
+
+    def print(self, *args, **kwargs) -> None:
+        self._lines.append((args, kwargs))
+
+    def replay(self, console: Console) -> None:
+        for args, kwargs in self._lines:
+            console.print(*args, **kwargs)
+        self._lines.clear()
 
 
 def _safe_host(target: str) -> str:
@@ -322,13 +348,28 @@ async def _scan_one(target: str, args, console: Console):
                     f"{n_suppressed} finding(s) suppressed.[/yellow]"
                 )
         elif pol.get("_error") and not args.no_console:
-            console.print(f"[yellow]policy.yml: {pol['_error']}[/yellow]")
+            console.print(f"[yellow]policy.yml: {_esc(pol['_error'])}[/yellow]")
     except Exception:  # noqa: BLE001 — policy failures must not break the scan
         pass
 
-    if not args.no_console:
-        console_reporter.render(report, console)
+    # The files come first: whatever happens in the terminal, the reports are saved.
+    # And the findings are shown even when one of the files cannot be written.
+    later = _Later()
+    html_path: str | None = None
+    try:
+        html_path = _write_reports(target, report, args, later)
+    finally:
+        if not args.no_console:
+            console_reporter.render(report, console)
+        later.replay(console)
+    return console_reporter.exit_code(report, fail_on=args.fail_on), report, html_path
 
+
+def _write_reports(target: str, report, args, console: _Later) -> str | None:
+    """Write every report file and push that was asked for. Returns the HTML file's name.
+
+    Runs before the terminal output, so `console` only collects lines here.
+    """
     # FEAT-010: --ai-explain-for {client,dev,exec} attaches plain-English
     # rewrites to high+critical findings before any reporter renders.
     if getattr(args, "ai_explain_for", None):
@@ -337,7 +378,7 @@ async def _scan_one(target: str, args, console: Console):
             n = _ai.client_summarize_report(report, audience=args.ai_explain_for)
             if not args.no_console:
                 if n:
-                    console.print(f"[green]✓[/green] AI explainer ({args.ai_explain_for}): "
+                    console.print(f"[green]✓[/green] AI explainer ({_esc(args.ai_explain_for)}): "
                                    f"rewrote {n} finding(s) into plain English")
                 else:
                     console.print("[yellow]Note: --ai-explain-for produced no summaries "
@@ -378,14 +419,14 @@ async def _scan_one(target: str, args, console: Console):
                 _atomic_write_text(html_p, body)
         html_path = html_p.name
         if not args.no_console:
-            console.print(f"[green]✓[/green] HTML report: [bold]{html_p}[/bold]")
+            console.print(f"[green]✓[/green] HTML report: [bold]{_esc(html_p)}[/bold]")
 
     if not args.html_only:
         json_p = out_dir / f"{stem}.json"
         json_reporter.write(report, json_p,
                              ascii_only=bool(getattr(args, "json_ascii", False)))
         if not args.no_console:
-            console.print(f"[green]✓[/green] JSON report: [bold]{json_p}[/bold]")
+            console.print(f"[green]✓[/green] JSON report: [bold]{_esc(json_p)}[/bold]")
 
     # Persist a timestamped snapshot under ~/.wpsecscan/reports/ so
     # `wpsecscan compare URL` and the GUI trend window can find prior scans.
@@ -401,33 +442,33 @@ async def _scan_one(target: str, args, console: Console):
         csv_p = out_dir / f"{stem}.csv"
         csv_reporter.write(report, csv_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] CSV report: [bold]{csv_p}[/bold]")
+            console.print(f"[green]✓[/green] CSV report: [bold]{_esc(csv_p)}[/bold]")
 
     if args.sarif:
         sf = out_dir / f"{stem}.sarif"
         sarif_reporter.write(report, sf)
         if not args.no_console:
-            console.print(f"[green]✓[/green] SARIF report: [bold]{sf}[/bold]")
+            console.print(f"[green]✓[/green] SARIF report: [bold]{_esc(sf)}[/bold]")
 
     if args.md:
         md_p = out_dir / f"{stem}.md"
         md_reporter.write(report, md_p, top_n=args.md_top,
                             frontmatter=bool(getattr(args, "md_frontmatter", False)))
         if not args.no_console:
-            console.print(f"[green]✓[/green] Markdown report: [bold]{md_p}[/bold]")
+            console.print(f"[green]✓[/green] Markdown report: [bold]{_esc(md_p)}[/bold]")
 
     if args.xlsx:
         xlsx_p = out_dir / f"{stem}.xlsx"
         xlsx_reporter.write(report, xlsx_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] Excel report: [bold]{xlsx_p}[/bold]")
+            console.print(f"[green]✓[/green] Excel report: [bold]{_esc(xlsx_p)}[/bold]")
 
     if getattr(args, "burp_export", False):
         from .reporters import burp_export as _burp
         burp_p = out_dir / f"{stem}-burp-scope.xml"
         _burp.write(report, burp_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] Burp Suite scope: [bold]{burp_p}[/bold]")
+            console.print(f"[green]✓[/green] Burp Suite scope: [bold]{_esc(burp_p)}[/bold]")
 
     if getattr(args, "exec_pdf", False):
         from .reporters import exec_pdf as _epdf
@@ -436,7 +477,7 @@ async def _scan_one(target: str, args, console: Console):
         # If reportlab wasn't available, exec_pdf falls back to .html
         actual = pdf_p if pdf_p.exists() else pdf_p.with_suffix(".html")
         if not args.no_console:
-            console.print(f"[green]✓[/green] Executive summary: [bold]{actual}[/bold]")
+            console.print(f"[green]✓[/green] Executive summary: [bold]{_esc(actual)}[/bold]")
 
     if getattr(args, "docx", False):
         from .reporters import docx_report as _dx
@@ -444,7 +485,7 @@ async def _scan_one(target: str, args, console: Console):
         _dx.write(report, docx_p)
         actual = docx_p if docx_p.exists() else docx_p.with_suffix(".rtf")
         if not args.no_console:
-            console.print(f"[green]✓[/green] Word-compatible report: [bold]{actual}[/bold]")
+            console.print(f"[green]✓[/green] Word-compatible report: [bold]{_esc(actual)}[/bold]")
 
     # #50 — auditor PDF with full evidence chains
     if getattr(args, "auditor_pdf", False):
@@ -453,7 +494,7 @@ async def _scan_one(target: str, args, console: Console):
         _ap.write(report, ap_p)
         actual = ap_p if ap_p.exists() else ap_p.with_suffix(".html")
         if not args.no_console:
-            console.print(f"[green]✓[/green] Auditor report (full evidence): [bold]{actual}[/bold]")
+            console.print(f"[green]✓[/green] Auditor report (full evidence): [bold]{_esc(actual)}[/bold]")
 
     # #51 — SOC2 / ISO compliance-attestation matrix
     if getattr(args, "soc2_attestation", False):
@@ -461,7 +502,7 @@ async def _scan_one(target: str, args, console: Console):
         ca_p = out_dir / f"{stem}-compliance-attestation.html"
         _ca.write(report, ca_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] Compliance attestation matrix: [bold]{ca_p}[/bold]")
+            console.print(f"[green]✓[/green] Compliance attestation matrix: [bold]{_esc(ca_p)}[/bold]")
 
     # G89 — AI fix-PR diff + body for the highest-severity finding from CHECK_ID
     if getattr(args, "ai_fix_pr_diff", None):
@@ -472,7 +513,7 @@ async def _scan_one(target: str, args, console: Console):
                        for f in r.findings]
         if not candidates:
             if not args.no_console:
-                console.print(f"[yellow]--ai-fix-pr-diff: no findings for check_id={check_id}[/yellow]")
+                console.print(f"[yellow]--ai-fix-pr-diff: no findings for check_id={_esc(check_id)}[/yellow]")
         elif not _ai.is_configured():
             if not args.no_console:
                 console.print("[yellow]--ai-fix-pr-diff: no AI backend configured (set WPSECSCAN_OPENAI_API_KEY etc.)[/yellow]")
@@ -487,7 +528,7 @@ async def _scan_one(target: str, args, console: Console):
             if body:
                 body_p.write_text(body + "\n", encoding="utf-8")
             if not args.no_console:
-                console.print(f"[green]✓[/green] AI fix-PR drafted: {patch_p}, {body_p}")
+                console.print(f"[green]✓[/green] AI fix-PR drafted: {_esc(patch_p)}, {_esc(body_p)}")
 
     # #52 — board-room 1-page dashboard
     if getattr(args, "board_1pager", False):
@@ -495,7 +536,7 @@ async def _scan_one(target: str, args, console: Console):
         bp_p = out_dir / f"{stem}-board.html"
         _bp.write(report, bp_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] Board 1-pager: [bold]{bp_p}[/bold]")
+            console.print(f"[green]✓[/green] Board 1-pager: [bold]{_esc(bp_p)}[/bold]")
 
     # C49 — per-finding share link
     if getattr(args, "share_finding", None):
@@ -506,16 +547,16 @@ async def _scan_one(target: str, args, console: Console):
             share_p = out_dir / f"{stem}-{cid}-{idx}.share.json"
             _sl.write(report, cid, idx, share_p)
             if not args.no_console:
-                console.print(f"[green]✓[/green] Share-link: [bold]{share_p}[/bold]")
+                console.print(f"[green]✓[/green] Share-link: [bold]{_esc(share_p)}[/bold]")
         except (ValueError, Exception) as e:  # noqa: BLE001
-            console.print(f"[yellow]--share-finding failed: {e}[/yellow]")
+            console.print(f"[yellow]--share-finding failed: {_esc(e)}[/yellow]")
 
     # C54 — risk-score forecast
     if getattr(args, "risk_forecast", False):
         from .reporters import risk_forecast as _rf
         fc = _rf.forecast(report.target)
         if not args.no_console:
-            console.print(f"[cyan]{_rf.render_text(fc)}[/cyan]")
+            console.print(f"[cyan]{_esc(_rf.render_text(fc))}[/cyan]")
         (out_dir / f"{stem}-forecast.json").write_text(
             __import__("json").dumps(fc, indent=2), encoding="utf-8",
         )
@@ -526,7 +567,7 @@ async def _scan_one(target: str, args, console: Console):
         hm_p = out_dir / f"{stem}-heatmap.svg"
         _fh.write(report.target, hm_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] Finding heatmap SVG: [bold]{hm_p}[/bold]")
+            console.print(f"[green]✓[/green] Finding heatmap SVG: [bold]{_esc(hm_p)}[/bold]")
 
     # C53 — xlsx with pre-built pivot tables
     if getattr(args, "xlsx_pivot", False):
@@ -534,7 +575,7 @@ async def _scan_one(target: str, args, console: Console):
         xp_p = out_dir / f"{stem}-pivot.xlsx"
         _xp.write(report, xp_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] xlsx with pivots: [bold]{xp_p}[/bold]")
+            console.print(f"[green]✓[/green] xlsx with pivots: [bold]{_esc(xp_p)}[/bold]")
 
     # C56 — OpenVEX export
     if getattr(args, "vex_export", False):
@@ -542,7 +583,7 @@ async def _scan_one(target: str, args, console: Console):
         vex_p = out_dir / f"{stem}-vex.json"
         _vex.write(report, vex_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] OpenVEX: [bold]{vex_p}[/bold]")
+            console.print(f"[green]✓[/green] OpenVEX: [bold]{_esc(vex_p)}[/bold]")
 
     # C59 — D3FEND mapping
     if getattr(args, "d3fend_mapping", False):
@@ -550,7 +591,7 @@ async def _scan_one(target: str, args, console: Console):
         d3_p = out_dir / f"{stem}-d3fend.html"
         _d3.write(report, d3_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] D3FEND mapping: [bold]{d3_p}[/bold]")
+            console.print(f"[green]✓[/green] D3FEND mapping: [bold]{_esc(d3_p)}[/bold]")
 
     # C60 — GDPR DSR-ready user-data report
     if getattr(args, "gdpr_dsr_report", False):
@@ -558,7 +599,7 @@ async def _scan_one(target: str, args, console: Console):
         g_p = out_dir / f"{stem}-dsr.md"
         _gdpr.write(report, g_p)
         if not args.no_console:
-            console.print(f"[green]✓[/green] GDPR DSR report: [bold]{g_p}[/bold]")
+            console.print(f"[green]✓[/green] GDPR DSR report: [bold]{_esc(g_p)}[/bold]")
 
     # C57 — executive TL;DR
     if getattr(args, "executive_tldr", False):
@@ -566,7 +607,7 @@ async def _scan_one(target: str, args, console: Console):
         t_p = out_dir / f"{stem}-tldr.txt"
         _et.write(report, t_p)
         if not args.no_console:
-            console.print(f"[cyan]TL;DR:[/cyan] {_et.build(report)}")
+            console.print(f"[cyan]TL;DR:[/cyan] {_esc(_et.build(report))}")
 
     # C50 — one-liner patches alongside auto-PR script
     if getattr(args, "auto_pr_patches", False):
@@ -576,7 +617,7 @@ async def _scan_one(target: str, args, console: Console):
                                           min_sev=getattr(args, "push_min_sev", "medium"))
         if not args.no_console:
             if n:
-                console.print(f"[green]✓[/green] Auto-PR one-liner patches: {n} files in {patches_dir}")
+                console.print(f"[green]✓[/green] Auto-PR one-liner patches: {n} files in {_esc(patches_dir)}")
             else:
                 console.print("[yellow]--auto-pr-patches: no eligible one-liner findings or AI backend missing[/yellow]")
 
@@ -593,7 +634,7 @@ async def _scan_one(target: str, args, console: Console):
                 html_body = f"<p>WPSecScan score: {report.risk_score}/100 at {report.scanned_at}</p>"
             ok, msg = _ls.sync_confluence(html_body)
             if not args.no_console:
-                console.print(f"[cyan]live-sync confluence: {msg}[/cyan]")
+                console.print(f"[cyan]live-sync confluence: {_esc(msg)}[/cyan]")
         if backends in ("notion", "both"):
             text = (
                 f"WPSecScan — {report.target}\n"
@@ -603,7 +644,7 @@ async def _scan_one(target: str, args, console: Console):
             )
             ok, msg = _ls.sync_notion(text)
             if not args.no_console:
-                console.print(f"[cyan]live-sync notion: {msg}[/cyan]")
+                console.print(f"[cyan]live-sync notion: {_esc(msg)}[/cyan]")
 
     # #61 — live SIEM forwarders (Splunk HEC / Datadog Logs / Loki / Beats)
     if (getattr(args, "siem_splunk", None) or getattr(args, "siem_datadog", None)
@@ -616,9 +657,9 @@ async def _scan_one(target: str, args, console: Console):
             from . import siem as _siem
             for msg in _siem.forward_all(report, args):
                 if not args.no_console:
-                    console.print(f"[cyan]SIEM[/cyan] {msg}")
+                    console.print(f"[cyan]SIEM[/cyan] {_esc(msg)}")
         except Exception as e:  # noqa: BLE001
-            console.print(f"[yellow]SIEM forward failed: {e}[/yellow]")
+            console.print(f"[yellow]SIEM forward failed: {_esc(e)}[/yellow]")
 
     # #54 — user-supplied Jinja2 template
     if getattr(args, "report_template", None):
@@ -628,9 +669,9 @@ async def _scan_one(target: str, args, console: Console):
             ut_p = out_dir / f"{stem}-branded.html"
             _ut.write(report, tpl_path, ut_p)
             if not args.no_console:
-                console.print(f"[green]✓[/green] Branded report (custom template): [bold]{ut_p}[/bold]")
+                console.print(f"[green]✓[/green] Branded report (custom template): [bold]{_esc(ut_p)}[/bold]")
         except (FileNotFoundError, OSError, Exception) as e:  # noqa: BLE001
-            console.print(f"[yellow]--report-template failed: {e}[/yellow]")
+            console.print(f"[yellow]--report-template failed: {_esc(e)}[/yellow]")
 
     # N40 attestation
     if getattr(args, "attestation", None):
@@ -641,7 +682,7 @@ async def _scan_one(target: str, args, console: Console):
                     customer=args.attestation_customer)
         actual = att_p if att_p.exists() else att_p.with_suffix(".html")
         if not args.no_console:
-            console.print(f"[green]✓[/green] Attestation: [bold]{actual}[/bold]")
+            console.print(f"[green]✓[/green] Attestation: [bold]{_esc(actual)}[/bold]")
 
     # N41 auto-PR
     if getattr(args, "auto_pr", False) and getattr(args, "auto_pr_repo", None):
@@ -649,7 +690,7 @@ async def _scan_one(target: str, args, console: Console):
         pr_p = out_dir / f"{stem}-auto-pr.sh"
         _ap.write_script(report, pr_p, repo=args.auto_pr_repo)
         if not args.no_console:
-            console.print(f"[green]✓[/green] Auto-PR script (review before running): [bold]{pr_p}[/bold]")
+            console.print(f"[green]✓[/green] Auto-PR script (review before running): [bold]{_esc(pr_p)}[/bold]")
 
     # #35 — direct issue-tracker push with idempotency cache.
     push_results: list[tuple[str, list[dict]]] = []
@@ -662,7 +703,7 @@ async def _scan_one(target: str, args, console: Console):
             push_results.append(("jira", _ip.push_jira(target, payloads,
                                                           base_url=base, email=email)))
         except (ValueError, Exception) as e:  # noqa: BLE001
-            console.print(f"[yellow]--push-jira failed: {e}[/yellow]")
+            console.print(f"[yellow]--push-jira failed: {_esc(e)}[/yellow]")
     if getattr(args, "push_linear", None):
         try:
             from . import issue_push as _ip
@@ -670,7 +711,7 @@ async def _scan_one(target: str, args, console: Console):
             payloads = linear_payloads(report, args.push_linear, getattr(args, "push_min_sev", "high"))
             push_results.append(("linear", _ip.push_linear(target, payloads)))
         except Exception as e:  # noqa: BLE001
-            console.print(f"[yellow]--push-linear failed: {e}[/yellow]")
+            console.print(f"[yellow]--push-linear failed: {_esc(e)}[/yellow]")
     if getattr(args, "push_servicenow", None):
         try:
             from . import issue_push as _ip
@@ -678,7 +719,7 @@ async def _scan_one(target: str, args, console: Console):
             push_results.append(("servicenow", _ip.push_servicenow(target, payloads,
                                                                        instance=args.push_servicenow)))
         except Exception as e:  # noqa: BLE001
-            console.print(f"[yellow]--push-servicenow failed: {e}[/yellow]")
+            console.print(f"[yellow]--push-servicenow failed: {_esc(e)}[/yellow]")
     if getattr(args, "push_github", None):
         try:
             from . import issue_push as _ip
@@ -687,7 +728,7 @@ async def _scan_one(target: str, args, console: Console):
             push_results.append(("github", _ip.push_github(target, payloads,
                                                               repo=args.push_github)))
         except Exception as e:  # noqa: BLE001
-            console.print(f"[yellow]--push-github failed: {e}[/yellow]")
+            console.print(f"[yellow]--push-github failed: {_esc(e)}[/yellow]")
     # Item #67 — Redmine / Bugzilla / Trac (all re-use the github_payloads
     # shape — title + body — so the title/body templates stay consistent
     # across trackers.)
@@ -705,7 +746,7 @@ async def _scan_one(target: str, args, console: Console):
                                                                     base_url=base,
                                                                     project_id=project_id)))
             except Exception as e:  # noqa: BLE001
-                console.print(f"[yellow]--push-redmine failed: {e}[/yellow]")
+                console.print(f"[yellow]--push-redmine failed: {_esc(e)}[/yellow]")
     if getattr(args, "push_bugzilla", None):
         try:
             base, product, component = [s.strip() for s in args.push_bugzilla.split(",", 2)]
@@ -721,7 +762,7 @@ async def _scan_one(target: str, args, console: Console):
                                                                       product=product,
                                                                       component=component)))
             except Exception as e:  # noqa: BLE001
-                console.print(f"[yellow]--push-bugzilla failed: {e}[/yellow]")
+                console.print(f"[yellow]--push-bugzilla failed: {_esc(e)}[/yellow]")
     if getattr(args, "push_trac", None):
         try:
             base, username = [s.strip() for s in args.push_trac.split(",", 1)]
@@ -736,7 +777,7 @@ async def _scan_one(target: str, args, console: Console):
                                                               base_url=base,
                                                               username=username)))
             except Exception as e:  # noqa: BLE001
-                console.print(f"[yellow]--push-trac failed: {e}[/yellow]")
+                console.print(f"[yellow]--push-trac failed: {_esc(e)}[/yellow]")
     for system, results in push_results:
         ok = sum(1 for r in results if r.get("ok"))
         skipped = sum(1 for r in results if r.get("skipped"))
@@ -747,7 +788,7 @@ async def _scan_one(target: str, args, console: Console):
         # Log first failure body for diagnosis
         for r in results:
             if not r.get("ok"):
-                console.print(f"  [yellow]{system} error:[/yellow] {r.get('error', r)}")
+                console.print(f"  [yellow]{system} error:[/yellow] {_esc(r.get('error', r))}")
                 break
 
     # FEAT-003: --notion-database emits a Notion-API curl script
@@ -772,13 +813,13 @@ async def _scan_one(target: str, args, console: Console):
             encoding="utf-8",
         )
         if not args.no_console:
-            console.print(f"[green]✓[/green] Notion export script (review before running): [bold]{notion_p}[/bold]")
+            console.print(f"[green]✓[/green] Notion export script (review before running): [bold]{_esc(notion_p)}[/bold]")
 
-    return console_reporter.exit_code(report, fail_on=args.fail_on), report, html_path
+    return html_path
 
 
 async def _amain(args) -> int:
-    console = Console(no_color=args.no_color, legacy_windows=False)
+    console = Console(no_color=args.no_color, legacy_windows=False, emoji=False)
 
     # U11 (v2.8.1) — `--self-update` shortcut. Frozen .exe (PyInstaller)
     # cannot rewrite itself while running; print manual instructions in
@@ -818,17 +859,25 @@ async def _amain(args) -> int:
                 return 0
             for it in items:
                 console.print(
-                    f"  [bold]{it['attack_id']}[/bold]  "
-                    f"target={it.get('target') or '?'}  "
+                    f"  [bold]{_esc(it['attack_id'])}[/bold]  "
+                    f"target={_esc(it.get('target') or '?')}  "
                     f"progress={it['progress_pct']}%  "
-                    f"started_at={it.get('started_at') or '?'}"
+                    f"started_at={_esc(it.get('started_at') or '?')}"
                 )
             return 0
         # Otherwise it's an attack_id: export env var and let the runner pick up.
         import os as _os
         _os.environ["WPSECSCAN_RESUME_ATTACK"] = resume_arg
-        console.print(f"[dim]Resume mode: WPSECSCAN_RESUME_ATTACK={resume_arg}[/dim]")
+        console.print(f"[dim]Resume mode: WPSECSCAN_RESUME_ATTACK={_esc(resume_arg)}[/dim]")
         # The actual resume is opt-in per attack script; continue normal scan flow.
+
+    # A proxy that cannot be used stops the run before the first connection.
+    try:
+        Client._merge_proxy_auth(args.proxy or os.environ.get("WPSECSCAN_PROXY_URL"),
+                                 args.proxy_auth or os.environ.get("WPSECSCAN_PROXY_AUTH"))
+    except ValueError as e:
+        print(f"ERROR: {e}. Nothing was scanned.", file=sys.stderr)
+        return 64
 
     # J19: opportunistic update check (silent on no-update / on failure)
     if not getattr(args, "no_update_check", False):
@@ -836,7 +885,7 @@ async def _amain(args) -> int:
             from . import auto_update as _au
             note = _au.notice(__version__)
             if note and not args.no_console:
-                console.print(f"[yellow]Update available:[/yellow] {note}")
+                console.print(f"[yellow]Update available:[/yellow] {_esc(note)}")
         except Exception:  # noqa: BLE001
             pass
 
@@ -848,7 +897,7 @@ async def _amain(args) -> int:
             _os.environ["WPSECSCAN_REGION"] = args.region
         warn = _re.warn_if_unenforced()
         if warn and not args.no_console:
-            console.print(f"[yellow]Region warning:[/yellow] {warn}")
+            console.print(f"[yellow]Region warning:[/yellow] {_esc(warn)}")
     except Exception:  # noqa: BLE001
         pass
 
@@ -860,7 +909,7 @@ async def _amain(args) -> int:
         if not args.aggressive:
             console.print("[red]--prove requires --aggressive (proof needs a confirmed finding to act on).[/red]")
             target_hint = args.target or "<URL>"
-            console.print(f"[yellow]Hint: try  wpsecscan {target_hint} --aggressive --prove[/yellow]")
+            console.print(f"[yellow]Hint: try  wpsecscan {_esc(target_hint)} --aggressive --prove[/yellow]")
             return 64
 
     targets: list[str] = []
@@ -893,6 +942,19 @@ async def _amain(args) -> int:
             return 64
 
     worst = 0
+    usable: list[str] = []
+    for t in targets:
+        try:
+            consent_mod.normalise_target(t)
+        except ValueError as e:
+            # Only what follows an "@": a login in the address is not printed.
+            print(f"ERROR: {t.rsplit('@', 1)[-1]!r} is not scanned: {e}", file=sys.stderr)
+            worst = 64
+        else:
+            usable.append(t)
+    if not usable:
+        return worst
+    targets = usable
     all_reports: list = []  # list of (report, html_filename)
     site_concurrency = max(1, int(getattr(args, "site_concurrency", 1) or 1))
     if len(targets) > 1 and site_concurrency > 1:
@@ -955,11 +1017,11 @@ async def _amain(args) -> int:
                         elapsed = _time.monotonic() - batch_started_at
                         avg_per = elapsed / (i - 1)
                         remaining = avg_per * (len(targets) - i + 1)
-                        console.rule(f"[bold cyan]{t}  [dim]({i}/{len(targets)}, ~{_eta.format_eta(int(remaining))} remaining)[/dim]")
+                        console.rule(f"[bold cyan]{_esc(t)}  [dim]({i}/{len(targets)}, ~{_eta.format_eta(int(remaining))} remaining)[/dim]")
                     except (ImportError, ValueError, ZeroDivisionError):
-                        console.rule(f"[bold cyan]{t}  [dim]({i}/{len(targets)})[/dim]")
+                        console.rule(f"[bold cyan]{_esc(t)}  [dim]({i}/{len(targets)})[/dim]")
                 else:
-                    console.rule(f"[bold cyan]{t}  [dim]({i}/{len(targets)})[/dim]")
+                    console.rule(f"[bold cyan]{_esc(t)}  [dim]({i}/{len(targets)})[/dim]")
             # C2: clear J20/J21 per-scan state so a check auto-disabled on
             # target N doesn't stay disabled for target N+1 in a batch.
             try:
@@ -991,7 +1053,7 @@ async def _amain(args) -> int:
                 fail_on = getattr(args, "fail_on", "high") or "high"
                 threshold = _SR.get(fail_on.lower(), _SR.get("high", 3))
                 worst_rank = _SR.get(worst_sev.lower(), 0)
-                return 1 if worst_rank >= threshold else 0
+                return 64 if worst == 64 else 1 if worst_rank >= threshold else 0
 
     if (args.dashboard or args.agency_dashboard) and all_reports:
         out_dir = _outdir(args.out)
@@ -1001,7 +1063,7 @@ async def _amain(args) -> int:
         dashboard_reporter.write(all_reports, dpath, agency=agency_mode)
         if not args.no_console:
             label = "Agency dashboard" if agency_mode else "Batch dashboard"
-            console.print(f"[green]✓[/green] {label}: [bold]{dpath}[/bold]")
+            console.print(f"[green]✓[/green] {label}: [bold]{_esc(dpath)}[/bold]")
 
     # FEAT-019: --diff-since 7d — automatically pick the right historical
     # snapshot from ~/.wpsecscan/reports/{safe}-*.json and use it as the
@@ -1020,7 +1082,7 @@ async def _amain(args) -> int:
             if not m:
                 # v2.8.2 U#3 — was print-and-continue (exit 0), confusing CI
                 # scripts that expected a non-zero on parse failure.
-                console.print(f"[red]--diff-since: invalid WINDOW '{args.diff_since}' (use e.g. 7d, 24h, 2w)[/red]")
+                console.print(f"[red]--diff-since: invalid WINDOW '{_esc(args.diff_since)}' (use e.g. 7d, 24h, 2w)[/red]")
                 return 2
             else:
                 qty, unit = int(m.group(1)), m.group(2)
@@ -1032,21 +1094,21 @@ async def _amain(args) -> int:
                 older = [p for p in snaps if _dt_dur.fromtimestamp(
                     p.stat().st_mtime, tz=_tz_dur.utc) < cutoff]
                 if not older:
-                    console.print(f"[yellow]--diff-since {args.diff_since}: no snapshots older than that window for {target_url}[/yellow]")
+                    console.print(f"[yellow]--diff-since {_esc(args.diff_since)}: no snapshots older than that window for {_esc(target_url)}[/yellow]")
                 else:
                     baseline_path = older[-1]
                     baseline = _j_dur.loads(baseline_path.read_text(encoding="utf-8"))
                     current = json_reporter._enrich(all_reports[-1][0])
                     delta = _diff_dicts2(baseline, current)
-                    console.print(f"\n[bold cyan]--- DIFF vs {baseline_path.name} ({args.diff_since} window) ---[/bold cyan]")
+                    console.print(f"\n[bold cyan]--- DIFF vs {_esc(baseline_path.name)} ({_esc(args.diff_since)} window) ---[/bold cyan]")
                     console.print(f"[red]NEW    ({len(delta['new'])}):[/red]")
                     for f in delta["new"][:30]:
-                        console.print(f"  + [{f.get('severity','?').upper()}] {f.get('title','?')[:100]}")
+                        console.print(f"  + {_esc('[' + f.get('severity','?').upper() + ']')} {_esc(f.get('title','?')[:100])}")
                     console.print(f"[green]RESOLVED ({len(delta['resolved'])}):[/green]")
                     for f in delta["resolved"][:30]:
-                        console.print(f"  - [{f.get('severity','?').upper()}] {f.get('title','?')[:100]}")
+                        console.print(f"  - {_esc('[' + f.get('severity','?').upper() + ']')} {_esc(f.get('title','?')[:100])}")
         except (OSError, ValueError, TypeError) as e:
-            console.print(f"[red]--diff-since failed: {e}[/red]")
+            console.print(f"[red]--diff-since failed: {_esc(e)}[/red]")
 
     # D4: --diff-against — compare the most recent scan against a saved baseline.
     if args.diff_against and all_reports:
@@ -1060,29 +1122,29 @@ async def _amain(args) -> int:
             console.print("\n[bold cyan]--- DIFF vs baseline ---[/bold cyan]")
             console.print(f"[red]NEW    ({len(delta['new'])}):[/red]")
             for f in delta["new"][:30]:
-                console.print(f"  + [{f.get('severity','?').upper()}] {f.get('title','?')[:100]}")
+                console.print(f"  + {_esc('[' + f.get('severity','?').upper() + ']')} {_esc(f.get('title','?')[:100])}")
             if len(delta["new"]) > 30:
                 console.print(f"  [dim]... and {len(delta['new']) - 30} more[/dim]")
             console.print(f"[green]RESOLVED ({len(delta['resolved'])}):[/green]")
             for f in delta["resolved"][:30]:
-                console.print(f"  - [{f.get('severity','?').upper()}] {f.get('title','?')[:100]}")
+                console.print(f"  - {_esc('[' + f.get('severity','?').upper() + ']')} {_esc(f.get('title','?')[:100])}")
             if len(delta["resolved"]) > 30:
                 console.print(f"  [dim]... and {len(delta['resolved']) - 30} more[/dim]")
         except (OSError, ValueError, TypeError) as e:
-            console.print(f"[red]--diff-against failed: {e}[/red]")
+            console.print(f"[red]--diff-against failed: {_esc(e)}[/red]")
 
     # L30: --query — print findings matching the filter expression
     if getattr(args, "query", None) and all_reports:
         try:
             from . import report_query as _rq
             results = _rq.query(all_reports[-1][0], args.query)
-            console.print(f"\n[bold cyan]--- QUERY '{args.query}' ({len(results)} match) ---[/bold cyan]")
+            console.print(f"\n[bold cyan]--- QUERY '{_esc(args.query)}' ({len(results)} match) ---[/bold cyan]")
             for r in results[:100]:
-                console.print(f"  [{r.get('severity','?').upper()}] {r.get('check_id','?')}: {r.get('title','?')[:100]}")
+                console.print(f"  {_esc('[' + r.get('severity','?').upper() + ']')} {_esc(r.get('check_id','?'))}: {_esc(r.get('title','?')[:100])}")
             if len(results) > 100:
                 console.print(f"  [dim]... and {len(results) - 100} more match(es)[/dim]")
         except (ValueError, Exception) as e:  # noqa: BLE001
-            console.print(f"[red]--query failed: {e}[/red]")
+            console.print(f"[red]--query failed: {_esc(e)}[/red]")
 
     # F1: --shell — drop into a Python REPL with the last scan loaded.
     if args.shell and all_reports:
@@ -1822,16 +1884,19 @@ def main() -> None:
         except ValueError as e:
             print(f"ERROR: {e}", file=sys.stderr)
             sys.exit(64)
-        # Render to console + write reports under cwd or --out
-        console = Console(no_color=args.no_color, legacy_windows=False)
-        if not args.no_console:
-            console_reporter.render(report, console)
-        out_dir = _outdir(args.out)
-        stem = _stem(f"ssh-{args.ssh_audit.replace('@', '_at_')}", args.out)
-        if not args.json_only:
-            html_reporter.write(report, out_dir / f"{stem}.html")
-        if not args.html_only:
-            json_reporter.write(report, out_dir / f"{stem}.json")
+        # Write reports under cwd or --out, then render to console
+        console = Console(no_color=args.no_color, legacy_windows=False, emoji=False)
+        try:
+            out_dir = _outdir(args.out)
+            stem = _stem(f"ssh-{args.ssh_audit.replace('@', '_at_')}", args.out)
+            if not args.json_only:
+                html_reporter.write(report, out_dir / f"{stem}.html")
+            if not args.html_only:
+                json_reporter.write(report, out_dir / f"{stem}.json")
+        finally:
+            # Also when a file cannot be written: the findings are not lost.
+            if not args.no_console:
+                console_reporter.render(report, console)
         sys.exit(console_reporter.exit_code(report))
 
     # (O47 --completion is handled earlier, before logging setup)
@@ -1922,7 +1987,7 @@ def main() -> None:
     # Round-56 --demo short-circuit: synthetic scan, no HTTP, all artifacts.
     if getattr(args, "demo", False):
         from . import demo as _demo
-        console = Console(no_color=args.no_color, legacy_windows=False)
+        console = Console(no_color=args.no_color, legacy_windows=False, emoji=False)
         use_live = (not args.no_console
                     and not getattr(args, "no_live", False)
                     and bool(getattr(console, "is_terminal", False)))
@@ -1963,9 +2028,9 @@ def main() -> None:
         if not args.no_console:
             console_reporter.render(report, console)
             console.print()
-            console.print(f"[green]✓[/green] Demo artifacts written to: [bold]{out_dir}[/bold]")
+            console.print(f"[green]✓[/green] Demo artifacts written to: [bold]{_esc(out_dir)}[/bold]")
             for fmt, p in written.items():
-                console.print(f"   · {fmt:12} {p}")
+                console.print(f"   · {_esc(fmt):12} {_esc(p)}")
         sys.exit(0)
 
     # F2: --replay-har short-circuits — replay a HAR file and exit.
@@ -2870,8 +2935,8 @@ def _cmd_watch(args: list[str]) -> None:
     from . import history as _h
     from . import json_io as _ji  # type: ignore[unused-import]  # may be json_out
 
-    console = Console(no_color=False, legacy_windows=False)
-    console.print(f"[bold]wpsecscan watch[/bold] {target} every {interval}s "
+    console = Console(no_color=False, legacy_windows=False, emoji=False)
+    console.print(f"[bold]wpsecscan watch[/bold] {_esc(target)} every {interval}s "
                    f"(webhook={'set' if webhook else 'none'}, "
                    f"exit-on-new={exit_on_new})")
 
@@ -2911,26 +2976,26 @@ def _cmd_watch(args: list[str]) -> None:
                                           "User-Agent": "WPSecScan/watch"})
             _ur.urlopen(req, timeout=10.0).close()
         except Exception as e:  # noqa: BLE001 — webhook must never break the loop
-            console.print(f"[yellow]webhook post failed:[/yellow] {e}")
+            console.print(f"[yellow]webhook post failed:[/yellow] {_esc(e)}")
 
     while True:
         ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
             new, fixed, total, score = _asyncio.run(_one_pass())
         except Exception as e:  # noqa: BLE001
-            console.print(f"[{ts}] scan failed: {e}")
+            console.print(f"[{ts}] scan failed: {_esc(e)}")
             _time.sleep(interval)
             continue
         if new or fixed:
             console.print(
-                f"[{ts}] {target} — [red]+{len(new)} new[/red] "
+                f"[{ts}] {_esc(target)} — [red]+{len(new)} new[/red] "
                 f"[green]-{len(fixed)} fixed[/green] "
                 f"(total {total}, score {score}/100)"
             )
             for title in sorted(new)[:10]:
-                console.print(f"  [red]+[/red] {title}")
+                console.print(f"  [red]+[/red] {_esc(title)}")
             for title in sorted(fixed)[:10]:
-                console.print(f"  [green]-[/green] {title}")
+                console.print(f"  [green]-[/green] {_esc(title)}")
             if webhook:
                 lines = [f"*WPSecScan watch*: {target}",
                           f"+{len(new)} new, -{len(fixed)} fixed, total {total}, score {score}/100"]
@@ -2943,7 +3008,7 @@ def _cmd_watch(args: list[str]) -> None:
                 console.print("[red]exit-on-new tripwire fired[/red] — exiting")
                 sys.exit(3)
         else:
-            console.print(f"[{ts}] {target}: no change (total {total}, score {score}/100)")
+            console.print(f"[{ts}] {_esc(target)}: no change (total {total}, score {score}/100)")
         _time.sleep(interval)
 
 
@@ -3756,18 +3821,20 @@ def _cmd_owned(args: list[str]) -> None:
         print(f"file: {consent_mod.owned_path()}")
         return
     if sub in ("add", "remove") and len(args) >= 2:
+        before = consent_mod.load_owned()
         try:
             if sub == "add":
                 consent_mod.add_owned(args[1])
-            else:
-                consent_mod.remove_owned(args[1])
+            elif consent_mod.remove_owned(args[1]) == before:
+                print("not in the list, nothing was removed (see: wpsecscan owned list)")
+                return
         except ValueError as e:
             print(f"ERROR: {e}", file=sys.stderr)
             sys.exit(64)
         except OSError as e:
             print(f"ERROR: could not write {consent_mod.owned_path()}: {e}", file=sys.stderr)
             sys.exit(1)
-        entry = args[1].strip().lower() if args[1].strip().startswith("*.") else consent_mod.host_of(args[1])
+        entry = consent_mod._norm_entry(args[1])
         print(("added: " if sub == "add" else "removed: ") + entry)
         return
     print("usage: wpsecscan owned {add <host-or-url>|remove <host>|list}", file=sys.stderr)

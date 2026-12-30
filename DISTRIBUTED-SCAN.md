@@ -9,7 +9,7 @@ a Redis list that you fill.
 ### 1. Multi-target file (single host)
 
 ```
-wpsecscan --file targets.txt --quiet --site-concurrency 5 --dashboard --out reports/
+wpsecscan --file targets.txt --site-concurrency 5 --dashboard --out reports/
 ```
 
 - One URL per line in `targets.txt`, each with `https://` (blank lines and lines starting with `#` are
@@ -18,8 +18,6 @@ wpsecscan --file targets.txt --quiet --site-concurrency 5 --dashboard --out repo
   must be under the current folder or your home folder.
 - `--dashboard` writes one HTML page with the risk scores of all targets in the
   run.
-- `--quiet` is needed in v2.9.1: without it the scan of a normal WordPress site stops before
-  it writes a report, and the sites after it are not scanned.
 - For many targets, raise `--site-concurrency`.
 
 ### 2. Several hosts
@@ -28,10 +26,10 @@ Split the target list and run one part on each host:
 
 ```
 # host A
-wpsecscan --file targets.shard-1-of-4.txt --quiet --dashboard --out reports/
+wpsecscan --file targets.shard-1-of-4.txt --dashboard --out reports/
 
 # host B
-wpsecscan --file targets.shard-2-of-4.txt --quiet --dashboard --out reports/
+wpsecscan --file targets.shard-2-of-4.txt --dashboard --out reports/
 ```
 
 Each host writes its own dashboard (`--dashboard`); there is no command to merge
@@ -46,7 +44,7 @@ strategy:
   matrix:
     shard: [1, 2, 3, 4]
 steps:
-  - run: wpsecscan --file targets.shard-${{ matrix.shard }}.txt --quiet --dashboard --out reports/
+  - run: wpsecscan --file targets.shard-${{ matrix.shard }}.txt --dashboard --out reports/
   - uses: actions/upload-artifact@v4
     if: always()
     with:
