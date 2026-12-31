@@ -134,7 +134,7 @@ async def check(client: Client, ctx: dict) -> list[Finding]:
                 "later compares-equal). Convert each table to utf8mb4 with:\n"
                 "  ALTER TABLE wp_xxx CONVERT TO CHARACTER SET utf8mb4 "
                 "COLLATE utf8mb4_unicode_520_ci;\n"
-                "Run wpsecscan/wpsecscan-companion's DB convert helper for safety."
+                "Back up the database before you convert."
             ),
             url=client.url("/wp-admin/"),
             extra={"bad_tables": [t["table"] for t in bad]},

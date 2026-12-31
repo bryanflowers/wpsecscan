@@ -21,6 +21,28 @@ Carried over from v2.8.5, not addressed in v2.9.0:
 
 Plus the v2.8.3 / v2.8.2 carry-overs.
 
+## [v2.9.3] — 2026-12-31
+
+Small repair release. No new checks and no new options. Update if you use the
+GUI.
+
+### Security
+
+- **Marketplace window of the GUI**: the built-in catalogue held six sample
+  entries for drop-in files that were never published. Four of their source
+  links pointed to an address on GitHub that this project does not control, and
+  one of those entries named a place to save its file where the scanner would
+  have run it as a check. All six entries are removed. The built-in catalogue
+  is empty now, and the window says so. In v2.9.2 and older, do not open or use
+  those entries.
+- The buttons "Copy source URL" and "Open source in browser" of that window now
+  act only on links that start with `https://`.
+
+### Fixed
+
+- The fix text of the companion check for database character sets named a
+  helper that does not exist. It now says to back up the database first.
+
 ## [v2.9.2] — 2026-12-30
 
 Repair release for three faults. No new checks and no new options. Update if you

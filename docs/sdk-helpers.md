@@ -90,7 +90,7 @@ data = jm.load_versioned(
 )
 ```
 
-Do not write this file back: `wpsecscan replay-prompt` in v2.9.2 cannot read the
+Do not write this file back: `wpsecscan replay-prompt` in v2.9.3 cannot read the
 upgraded form and ends with an error.
 
 ## `wpsecscan.cli_error`

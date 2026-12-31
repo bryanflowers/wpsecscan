@@ -84,7 +84,7 @@ source, read it, and install it. We have not shown that the published
 your own PyInstaller build as a sign of tampering.
 
 ```
-git clone --branch v2.9.2 https://github.com/bryanflowers/wpsecscan.git
+git clone --branch v2.9.3 https://github.com/bryanflowers/wpsecscan.git
 cd wpsecscan
 
 # Linux / macOS (needs Python 3.10 or newer; Debian and Ubuntu also python3-venv)

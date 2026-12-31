@@ -1,6 +1,6 @@
 {
-  "release": "2.9.2",
-  "read_on": "2026-12-30",
+  "release": "2.9.3",
+  "read_on": "2026-12-31",
   "default_scan": {
     "short": "A default scan is not passive: besides page requests it sends up to 16 wrong logins to the login page (5 of them as `admin`), one XML-RPC request that holds 50 more login attempts, attack test strings such as a script tag, false host names to your home page, POST requests such as fake payment notices, and write methods such as PUT and DELETE. It also asks for about 100 files that should be secret, such as `.env` and database backups, tries to connect to 24 service ports of the server, such as SSH, databases and Redis, and asks outside services about your site.",
     "items": [
@@ -3210,8 +3210,9 @@
       ]
     },
     "marketplace": {
-      "text": "The catalogue is empty, so there is nothing to list or install. The marketplace window of the GUI shows six sample entries whose links lead nowhere: do not use them.",
+      "text": "The catalogue is empty, so there is nothing to list or install. Up to v2.9.2 the marketplace window of the GUI showed six sample entries for drop-in files that were never published, and four of their links pointed to an address that this project does not control: do not use them, and update.",
       "proof": [
+        "wpsecscan/data/marketplace.json:4",
         "docs/marketplace.json:6",
         "wpsecscan/marketplace_v27.py:178"
       ]

@@ -108,6 +108,21 @@ def entries_by_category(category: str | None = None) -> list[dict]:
     return [e for e in cat.get("entries", []) if e.get("category") == category]
 
 
+def safe_source_url(entry: dict) -> str:
+    """The entry's source link if it is a plain https:// address, else "".
+
+    The remote catalogue is data from the network. The GUI hands a source link
+    to the browser, and on Windows that goes through the shell, so anything but
+    https is refused."""
+    src = entry.get("source") if isinstance(entry, dict) else None
+    if not isinstance(src, str):
+        return ""
+    src = src.strip()
+    if not src.lower().startswith("https://") or any(c.isspace() for c in src):
+        return ""
+    return src
+
+
 def describe_catalogue(cat: dict) -> str:
     """One-line status for a catalogue: entry count, or a clear empty-state
     message when neither the built-in nor the remote index has entries."""

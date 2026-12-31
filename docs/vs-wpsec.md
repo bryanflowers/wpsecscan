@@ -13,10 +13,10 @@ GUI, not a web UI.
 | **Source code** | Open (audit + fork) |
 | **Scan count** | 294 checks. Some do nothing or less than their name says |
 | **Compliance** | Check-level mappings for 12 frameworks (PCI 4.0, NIST 800-53, ISO 27001, HIPAA, SOC 2, FedRAMP, GDPR, HITRUST, CMMC, NIST CSF 2.0, CIS v8, ISO 27001:2022; ISO 27001 is counted twice); OWASP and ATT&CK tags on all checks but one |
-| **AI augmentation** | Optional, your own key (OpenAI, Anthropic or Ollama), with secret masking, off by default. The AI remediation helper does not work in v2.9.2 |
+| **AI augmentation** | Optional, your own key (OpenAI, Anthropic or Ollama), with secret masking, off by default. The AI remediation helper does not work in v2.9.3 |
 | **Authenticated scan** | Password or Application Password (finds little today, see [auth](auth.md)); companion-plugin token |
 | **Multi-site list** | Yes (`wpsecscan sites`; the GUI shows a read-only summary box) |
-| **Scheduling** | `schedule install` sets a weekly scan in Windows Task Scheduler, launchd or systemd (pip install). In v2.9.2 it [leaves no report on Windows](weekly-scans.md#schedule), probably none on macOS (not tried), and on Linux runs only while you are logged in (or after `loginctl enable-linger` once) |
+| **Scheduling** | `schedule install` sets a weekly scan in Windows Task Scheduler, launchd or systemd (pip install). In v2.9.3 it [leaves no report on Windows](weekly-scans.md#schedule), probably none on macOS (not tried), and on Linux runs only while you are logged in (or after `loginctl enable-linger` once) |
 | **Email alerts** | No |
 | **Slack** | A webhook field in the GUI sends a message in Slack's form. Teams addresses are refused |
 | **Jira / Linear / GitHub Issues filing** | Yes |
@@ -36,7 +36,7 @@ DELETE. It also asks for about 100 files that should be secret, such as `.env`
 and database backups, tries to connect to 24 service ports of the server, such
 as SSH, databases and Redis, and asks outside services about your site.
 
-What does not work in v2.9.2 is listed under
+What does not work in v2.9.3 is listed under
 [known limits](https://wpsecscan.com/docs/#known-limits).
 
 ## Try it
@@ -52,6 +52,6 @@ wpsecscan schedule install --time 03:00
 ```
 
 These commands add your site to the list and schedule a weekly scan of it.
-In v2.9.2 the weekly scan leaves no report on Windows, and probably none on macOS (not tried). On Linux it
+In v2.9.3 the weekly scan leaves no report on Windows, and probably none on macOS (not tried). On Linux it
 runs only while you are logged in, unless you run `loginctl enable-linger` once. There is no email report, and scans do send lookups to third parties. See
 [weekly-scans.md](weekly-scans.md).

@@ -6,7 +6,7 @@ distribution channels are PyPI (`pip install wpsecscan`), the GitHub
 release assets, and a source install.
 
 The folders `ansible`, `datadog`, `grafana`, `installer`, `openapi`, `postman`,
-`prometheus`, `sdks` and `sentinel` hold code that does not work with v2.9.2.
+`prometheus`, `sdks` and `sentinel` hold code that does not work with v2.9.3.
 
 ## VS Code extension
 
@@ -19,7 +19,7 @@ sketch without a build set-up; it does not run as it is).
 
 **Status:** two browser-extension sources: `browser-extension/` (overlay on
 wp-admin) and `editor/browser-extension/` (right-click scan launcher).
-Neither works with v2.9.2; see the
+Neither works with v2.9.3; see the
 [known limits](https://wpsecscan.com/docs/#known-limits).
 `editor/mobile-app/README.md` is a design note. None of these is published.
 

@@ -17,7 +17,7 @@ GUI reports and OS schedule files can be elsewhere.
 | `owned_targets.json` | Hosts you may run `--aggressive` against (`{"hosts": [...]}`) | yes (use `wpsecscan owned`) |
 | `pci_evidence/<host>.json` | PCI evidence packs | auto |
 | `plugins/*.py` | User-supplied custom checks | yes |
-| `locales/<code>.json` | Your own translations; in v2.9.2 only the title of the GUI's Tools menu is translated | yes |
+| `locales/<code>.json` | Your own translations; in v2.9.3 only the title of the GUI's Tools menu is translated | yes |
 
 ## Environment variables
 

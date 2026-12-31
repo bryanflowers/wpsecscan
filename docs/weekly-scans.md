@@ -4,7 +4,7 @@ WPSecScan can keep a list of sites and scan them on a schedule.
 
 The schedule needs a pip install. It does not work with the Windows `.exe`. It
 sends no email, no digest and no CVE alert: `wpsecscan digest send` and
-`wpsecscan digest test` end with an error. What does not work in v2.9.2 is
+`wpsecscan digest test` end with an error. What does not work in v2.9.3 is
 listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 
 ## Add sites

@@ -106,7 +106,7 @@ All AI is opt-in via env vars (see [ai.md](ai.md)). Override:
 | Subcommand | Purpose |
 |------------|---------|
 | `wpsecscan sites add/list/scan/remove` | Manage the persistent site list. `sites scan` needs a pip install |
-| `wpsecscan schedule install/uninstall` | Weekly scan of `--weekly` sites and daily database update (pip install). In v2.9.2 the weekly scan leaves no report on Windows, probably none on macOS (not tried), and on Linux runs only while you are logged in (or after `loginctl enable-linger` once): see [weekly scans](weekly-scans.md#schedule) |
+| `wpsecscan schedule install/uninstall` | Weekly scan of `--weekly` sites and daily database update (pip install). In v2.9.3 the weekly scan leaves no report on Windows, probably none on macOS (not tried), and on Linux runs only while you are logged in (or after `loginctl enable-linger` once): see [weekly scans](weekly-scans.md#schedule) |
 | `wpsecscan digest ...` | Saves digest settings; sending does not work in this version |
 | `wpsecscan owned add/remove/list` | Manage the owned-targets list |
 | `wpsecscan push PROVIDER REPORT.json` | Hand a saved report to one of 16 integrations. Only `defectdojo` gets all of it, as SARIF. `shortcut`, `plane` and `wiz` get the high and critical findings (`wiz` posts them without a login to an address you give); `circleci`, `azure-devops`, `buildkite`, `chat`, `hosting` and `automation` a short summary; Datadog refuses what `datadog` sends, because a required field is missing; `gitlab-ci` and `nuclei` write local files (Nuclei refuses the files of `nuclei`, because they name no author), `osv-enrich` and `exploitdb-xref` save nothing, `sentry` only reads your releases |

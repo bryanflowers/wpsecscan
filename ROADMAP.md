@@ -5,7 +5,7 @@ There is no dated roadmap.
 - Releases are on the
   [releases page](https://github.com/bryanflowers/wpsecscan/releases);
   [CHANGELOG.md](CHANGELOG.md) describes most of them.
-- What v2.9.2 does not do is listed at
+- What v2.9.3 does not do is listed at
   <https://wpsecscan.com/docs/#known-limits>.
 - Ideas and bug reports go to
   [GitHub issues](https://github.com/bryanflowers/wpsecscan/issues).

@@ -110,7 +110,7 @@ to your target. This list is not complete:
 
 - Wordfence Intelligence (CVE DB)
 - Patchstack (CVE DB, if token set)
-- OSV.dev (CVE DB fallback, finds nothing in v2.9.2)
+- OSV.dev (CVE DB fallback, finds nothing in v2.9.3)
 - GitHub (update check; `--no-update-check` turns it off for a command-line scan)
 - crt.sh (certificate transparency lookups)
 - api.wordpress.org (latest WordPress version, core checksums)

@@ -99,9 +99,9 @@ def test_dom_xss_headless_emits_install_hint_without_playwright():
 
 def test_marketplace_loads_catalogue():
     from wpsecscan import marketplace
-    cat = marketplace.load_catalogue()
-    assert isinstance(cat["entries"], list)
-    assert len(cat["entries"]) >= 3
+    cat = marketplace.load_catalogue(include_remote=False)
+    # v2.9.3: the built-in catalogue is empty (see tests/test_v293_marketplace.py)
+    assert cat["entries"] == []
     # Filter by category
     sigs = marketplace.entries_by_category("signature")
     assert all(e["category"] == "signature" for e in sigs)

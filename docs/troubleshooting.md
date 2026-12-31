@@ -2,7 +2,7 @@
 
 For network errors a scan normally prints no error name. The failed requests
 get no answer, and checks find little or nothing. What does not work in
-v2.9.2 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
+v2.9.3 is listed under [known limits](https://wpsecscan.com/docs/#known-limits).
 
 ## FATAL: closing tag '[/wp-login.php]' ...
 

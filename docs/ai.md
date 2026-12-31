@@ -68,7 +68,7 @@ wpsecscan ai-options set timeline_narrator true
 wpsecscan ai-options set realtime_kev_correlation true
 ```
 
-In v2.9.2 AI calls are not recorded, so `wpsecscan ai-cost` shows no costs.
+In v2.9.3 AI calls are not recorded, so `wpsecscan ai-cost` shows no costs.
 
 ## `wpsecscan ai`
 
@@ -80,7 +80,7 @@ wpsecscan ai control-map REPORT.json --framework pci   # or iso27001; hipaa list
 wpsecscan ai visual-diff OLD.json NEW.json     # findings added and removed
 ```
 
-In v2.9.2 `ai remediation`, `ai plan`, `ai drift` and `ai waf-rule` always
+In v2.9.3 `ai remediation`, `ai plan`, `ai drift` and `ai waf-rule` always
 answer `skipped`.
 
 ## Running without AI

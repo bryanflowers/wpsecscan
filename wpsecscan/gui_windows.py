@@ -1343,10 +1343,11 @@ def open_marketplace(app) -> None:
         if not sel:
             return
         e = next((x for x in entries if x.get("id") == sel[0] or x.get("name") == sel[0]), None)
-        if e and e.get("source"):
+        src = _mp.safe_source_url(e) if e else ""
+        if src:
             try:
                 win.clipboard_clear()
-                win.clipboard_append(e["source"])
+                win.clipboard_append(src)
             except tk.TclError:
                 pass
 
@@ -1355,9 +1356,10 @@ def open_marketplace(app) -> None:
         if not sel:
             return
         e = next((x for x in entries if x.get("id") == sel[0] or x.get("name") == sel[0]), None)
-        if e and e.get("source"):
+        src = _mp.safe_source_url(e) if e else ""
+        if src:
             import webbrowser
-            webbrowser.open(e["source"])
+            webbrowser.open(src)
 
     btns = ttk.Frame(body)
     btns.pack(fill="x", pady=(8, 0))

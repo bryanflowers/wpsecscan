@@ -25,7 +25,7 @@
 when you supply credentials. The aggressive checks are left out unless you ask
 for them and say that you own the target or may test it (see [Safety](#safety)).
 
-This README describes the code of v2.9.2. Some checks and commands do less than
+This README describes the code of v2.9.3. Some checks and commands do less than
 their name says: read the [known limits](https://wpsecscan.com/docs/#known-limits)
 before you rely on a clean report.
 
@@ -307,7 +307,7 @@ wpsecscan --daemon config.json           # own schedule, times in UTC; YAML need
 `kev` needs a pip install. With the Windows `.exe` it does not scan; it can only show
 matches from an older saved scan.
 
-`schedule install` uses Task Scheduler, launchd or systemd. In v2.9.2 it works with a
+`schedule install` uses Task Scheduler, launchd or systemd. In v2.9.3 it works with a
 pip install (on Linux and macOS only if `wpsecscan` is on your PATH), not with the `.exe`, and the weekly scan leaves no report on Windows (on macOS probably none either, not tried): see
 [docs/weekly-scans.md](docs/weekly-scans.md#schedule).
 
@@ -342,7 +342,7 @@ asset; see [docs/wp-plugin.md](docs/wp-plugin.md).
   Windows and Linux; on a Mac the menu may not open, not tried).
   Do this with "Group by OWASP" off; a mark set in that view is lost.
 - **Filters**: only new, only confirmed, by severity, and hide annotated (with "Group by
-  OWASP" off). In v2.9.2 rows that a filter or the search has hidden do not come back when you
+  OWASP" off). In v2.9.3 rows that a filter or the search has hidden do not come back when you
   undo it, and `info` findings are hidden from the start: switch "Group by OWASP" on to see
   them all.
 - **Export and push**: File → Export As and File → Push to.
@@ -443,7 +443,7 @@ and `sites add` do not read them.
   not hide your address.
 - A default scan asks outside services about your site: the
   [docs page](https://wpsecscan.com/docs/#default-scan) and the
-  [privacy page](https://wpsecscan.com/privacy/) name many of them. Usage analytics are off, and v2.9.2 records no events when you switch them on.
+  [privacy page](https://wpsecscan.com/privacy/) name many of them. Usage analytics are off, and v2.9.3 records no events when you switch them on.
 
 ## Troubleshooting
 

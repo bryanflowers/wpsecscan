@@ -24,7 +24,7 @@ From this point on:
   nightly feed. It replaces the built-in list, and today the feed lacks 23 of the 26
   entries on that list (see [known limits](known-limits.json)).
 - **Mondays at 03:00** local time the sites added with `--weekly` are scanned
-  (pip install). In v2.9.2 this scan leaves no report on Windows, and probably none
+  (pip install). In v2.9.3 this scan leaves no report on Windows, and probably none
   on macOS (not tried). See [weekly scans](weekly-scans.md#schedule).
 - On Linux both timers run only while you are logged in, unless you run
   `loginctl enable-linger` once.
@@ -56,13 +56,13 @@ wpsecscan db signatures   # exploit_signatures.json from GitHub raw (no check re
 
 ### CVE alerts
 
-In v2.9.2 `wpsecscan db subscribe WEBHOOK_URL` saves a webhook and
+In v2.9.3 `wpsecscan db subscribe WEBHOOK_URL` saves a webhook and
 `wpsecscan db alert-check` runs, but no alert is sent.
 `wpsecscan db unsubscribe WEBHOOK_URL` removes a saved webhook.
 
 ## API keys
 
-No key is needed. `WPSECSCAN_PATCHSTACK_TOKEN` adds nothing in v2.9.2: the address it is
+No key is needed. `WPSECSCAN_PATCHSTACK_TOKEN` adds nothing in v2.9.3: the address it is
 used with returns a web page, not data.
 
 OSV.dev needs no key. The Wordfence API the scanner used is withdrawn.

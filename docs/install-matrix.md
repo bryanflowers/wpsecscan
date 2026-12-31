@@ -63,7 +63,7 @@ consent.
 
 ## Verifying
 
-The v2.9.2 release carries `SHA256SUMS.txt` and Sigstore `.sig`/`.pem`
+The v2.9.3 release carries `SHA256SUMS.txt` and Sigstore `.sig`/`.pem`
 files. See [verify-release.md](verify-release.md).
 
 ## Per-channel verification
